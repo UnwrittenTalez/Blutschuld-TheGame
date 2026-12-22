@@ -1,7 +1,9 @@
 extends Node3D
-## Einstieg: baut die Altstadt und stellt eine Flugkamera bereit (bis Phase 2 die Spielfigur bringt).
-## Argumente nach "--": --bs-shots speichert Pruefbilder und beendet sich,
-## --bs-hell hellt die Nacht zum Pruefen auf (Bilder mit Endung _hell).
+## Einstieg: baut die Altstadt und setzt die Spielfigur hinein.
+## Argumente nach "--": --bs-shots speichert Pruefbilder (Flugkamera) und beendet sich,
+## --bs-hell hellt die Nacht zum Pruefen auf (Bilder mit Endung _hell),
+## --bs-selftest spielt den Selbsttest ab (SELFTEST-Zeilen wie UE), --bs-fly Flugkamera statt Spielfigur,
+## --bs-combat-shots Kampfbilder p2_* speichern.
 
 const SHOT_DIR := "res://production/qa/evidence/"
 ## Name, Standort (Nord, Ost, Hoehe in m), Blickziel (Nord, Ost, Hoehe)
@@ -18,6 +20,7 @@ const SHOTS := [
 
 var layout: WorldLayout
 var camera: Camera3D
+var player: PlayerCharacter
 var _yaw := 0.0
 var _pitch := 0.0
 var _speed := 8.0
@@ -38,16 +41,48 @@ func _ready() -> void:
 		env.environment.ambient_light_energy = 6.0
 		env.environment.fog_enabled = false
 		env.environment.volumetric_fog_enabled = false
+	var args := OS.get_cmdline_user_args()
+	var fly := "--bs-shots" in args or "--bs-fly" in args
 	camera = Camera3D.new()
 	camera.fov = 70.0
 	camera.far = 14000.0
 	add_child(camera)
 	_look(WorldLayout.to_3d(layout.player_start, 170.0), WorldLayout.to_3d(WorldLayout.m(300, -6), 150.0))
 	camera.make_current()
+	var director := get_node("/root/Director") as NightDirector
+	director.layout = layout
+	if not fly:
+		_spawn_player(director)
 	_build_terrain()
 	print("BS_WORLD aufbau_ms=", Time.get_ticks_msec() - t)
-	if "--bs-shots" in OS.get_cmdline_user_args():
+	if "--bs-shots" in args:
 		_take_shots()
+	elif "--bs-selftest" in args:
+		var st := SelfTest.new()
+		st.game = get_node("/root/Game") as GameState
+		st.director = director
+		st.player = player
+		st.world_root = self
+		add_child(st)
+	elif "--bs-combat-shots" in args:
+		_combat_shots(director)
+
+func _spawn_player(director: NightDirector) -> void:
+	player = PlayerCharacter.new()
+	player.name = "Spielfigur"
+	add_child(player)
+	player.place_at(layout.player_start, layout.player_start_yaw)
+	player.global_position.y = 0.05
+	player.camera.make_current()
+	camera.current = false
+	var input := PlayerInput.new()
+	input.player = player
+	add_child(input)
+	var hud := CombatHud.new()
+	hud.player = player
+	hud.director = director
+	hud.game = player.game
+	add_child(hud)
 
 func _build_terrain() -> void:
 	if not DirAccess.dir_exists_absolute(TerrainBuilder.DATA_DIR):
@@ -81,7 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_speed = minf(_speed * 1.25, 200.0)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_speed = maxf(_speed / 1.25, 1.0)
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and camera.current:
 		_yaw -= event.relative.x * 0.0025
 		_pitch = clampf(_pitch - event.relative.y * 0.0025, -1.5, 1.5)
 		camera.rotation = Vector3(_pitch, _yaw, 0.0)
@@ -89,7 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _process(delta: float) -> void:
-	if camera == null:
+	if camera == null or not camera.current:
 		return
 	var move := Vector3.ZERO
 	move.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
@@ -109,4 +144,60 @@ func _take_shots() -> void:
 		print("BS_SHOT ", s[0], " fps=", Engine.get_frames_per_second(), " objekte=",
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), " aufrufe=",
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()
+
+## Kampfbilder: Gegner vor der Figur, leichter Schlag, Deckung, Pistole (p2_*).
+func _combat_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	var game := player.game
+	for w in Weapons.all():
+		if not game.campaign.weapons.has(w.id) and w.id != Weapons.PISTOL_ID:
+			game.campaign.weapons.append(w.id)
+	game.campaign.pistol = true
+	game.campaign.pistol_loaded = true
+	game.campaign.bullets = 3
+	for i in 30:
+		await get_tree().process_frame
+	var foe := NPC.new()
+	foe.init_npc(BS.NPCKind.BOUND, "Gebundener", "bildfeind", BS.NPCState.IDLE)
+	add_child(foe)
+	foe.global_position = WorldLayout.to_3d(player.pos2d() + player.facing2d() * 200.0, 5.0)
+	foe.face_2d(-player.facing2d())
+	var shots := [["p2_01_saebel", "saebel", "attack"], ["p2_02_deckung", "stockdegen", "block"], ["p2_03_hammer", "hammer", "heavy"], ["p2_04_pistole", "faeuste", "pistol"]]
+	for s: Array in shots:
+		player.equip_weapon(s[1], false)
+		player.release_block()
+		player.stamina = player.max_stamina
+		player.attack_cd = 0.0
+		player.heavy_cd = 0.0
+		foe.health = foe.max_health
+		foe.state = BS.NPCState.IDLE
+		foe.velocity = Vector3.ZERO
+		foe.global_position = WorldLayout.to_3d(player.pos2d() + player.facing2d() * 170.0, 5.0)
+		foe.face_2d(-player.facing2d())
+		# Kamera schraeg von der Seite, damit Gegner und Waffe sichtbar sind
+		player.control_yaw = player.yaw_ue() - 55.0
+		player.control_pitch = -18.0
+		match s[2]:
+			"attack":
+				player.do_attack()
+				for i in 4:
+					await get_tree().physics_frame
+			"block":
+				player.press_block()
+				for i in 20:
+					await get_tree().physics_frame
+			"heavy":
+				player.do_heavy()
+				for i in 30:
+					await get_tree().physics_frame
+			"pistol":
+				player.fire_pistol()
+				for i in 6:
+					await get_tree().physics_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(SHOT_DIR + s[0] + ".png"))
+		print("BS_SHOT ", s[0])
+		for i in 40:
+			await get_tree().physics_frame
 	get_tree().quit()

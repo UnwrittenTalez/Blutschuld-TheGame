@@ -1,0 +1,43 @@
+{
+  "_quelle": "UE Characters/BSNPC.cpp (InitFrom, TickCombat, TryBlock). Geschwindigkeiten in cm/s, Zeiten in s, Schaden in Vitalitaet.",
+  "kinds": {
+    "pedestrian":   { "walk_speed": 150.0, "run_speed": 430.0, "max_health": 45.0 },
+    "bound":        { "walk_speed": 150.0, "run_speed": 480.0, "max_health": 90.0,  "damage": 13.0, "guard_chance": 0.18, "wind_up": 0.52, "heavy_chance": 0.25 },
+    "beggar":       { "walk_speed": 110.0, "run_speed": 300.0, "max_health": 40.0 },
+    "rat":          { "walk_speed": 150.0, "run_speed": 430.0, "max_health": 10.0 },
+    "watchman":     { "walk_speed": 160.0, "run_speed": 460.0, "max_health": 80.0,  "damage": 10.0, "guard_chance": 0.4,  "wind_up": 0.52, "heavy_chance": 0.0 },
+    "lichtwache":   { "walk_speed": 170.0, "run_speed": 470.0, "max_health": 110.0, "damage": 11.0, "guard_chance": 0.5,  "wind_up": 0.6,  "heavy_chance": 0.0 },
+    "vampire":      { "walk_speed": 180.0, "run_speed": 540.0, "max_health": 220.0, "damage": 16.0, "guard_chance": 0.35, "wind_up": 0.38, "heavy_chance": 0.25 },
+    "ally":         { "walk_speed": 150.0, "run_speed": 430.0, "max_health": 45.0 },
+    "lamplighter":  { "walk_speed": 170.0, "run_speed": 420.0, "max_health": 50.0 },
+    "photographer": { "walk_speed": 120.0, "run_speed": 380.0, "max_health": 40.0 }
+  },
+  "combat": {
+    "heavy_wind_extra": 0.35,
+    "heavy_damage_mul": 1.7,
+    "reach": 230.0,
+    "heavy_reach": 260.0,
+    "miss_text_range": 320.0,
+    "attack_start_range": 175.0,
+    "chase_min_range": 120.0,
+    "attack_cooldown": 1.35,
+    "attack_cooldown_vampire": 0.9,
+    "attack_cooldown_random": 0.5,
+    "strike_time": 0.25,
+    "guard_react_range": 300.0,
+    "guard_cooldown": 0.9,
+    "guard_min": 0.7,
+    "guard_max": 1.4,
+    "guard_hp": 3.0,
+    "guard_break_cooldown": 3.0,
+    "guard_break_stagger": 1.3,
+    "max_attackers": 2,
+    "busy_range": 450.0,
+    "circle_range": 650.0,
+    "circle_radius": 330.0,
+    "stun_recover_health": 0.4,
+    "stun_lethal": 5.0,
+    "stun_nonlethal": 14.0,
+    "hit_push": 380.0
+  }
+}

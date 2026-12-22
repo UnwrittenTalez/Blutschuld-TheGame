@@ -1,0 +1,1197 @@
+{
+ "quests": [
+  {
+   "id": "q01_asche",
+   "title": "Asche im Kirchhof",
+   "type": "main",
+   "act": 1,
+   "nights": [
+    1,
+    1
+   ],
+   "district": "altstadt",
+   "place": "St. Nikolai-Friedhof vor dem Steintor",
+   "autostart": true,
+   "night_minutes": 20,
+   "summary": "Du erwachst in einem Sarg in der Gruft der Nikolaikapelle. Neben dir ein Pflock, ein H\u00e4ufchen Asche, an der Wand in Blut: TRAU KEINEM HOF. Der erste Hunger, die erste Flucht vor den Gebundenen des Rats. Dr. Haller in der Osterstra\u00dfe stellt um drei Uhr seine Nachtglocke ab \u2013 wenn du bis dahin durchh\u00e4ltst.",
+   "decision": "Erstes Opfer: eine Ratte, der Totengr\u00e4ber oder Witwe Petzold mit der Suppe.",
+   "on_start": [
+    {
+     "op": "toast",
+     "text": "Der Hunger brennt in deiner Kehle. Drau\u00dfen liegt der Kirchhof im Nebel \u2013 und jemand sucht dich.",
+     "seconds": 5
+    }
+   ],
+   "events": [
+    {
+     "id": "vierter_gebundener",
+     "at": "21:00",
+     "effects": [
+      {
+       "op": "spawn",
+       "kind": "bound",
+       "name": "Gebundener des Rats",
+       "faction": "rat",
+       "route": 7,
+       "toast": "Ein vierter Gebundener des Rats geht die Steinstra\u00dfe hinauf."
+      }
+     ]
+    },
+    {
+     "id": "nachtwaechter_elf",
+     "at": "23:00",
+     "effects": [
+      {
+       "op": "toast",
+       "text": "Ein Nachtw\u00e4chter singt die Stunde: \u00bbH\u00f6rt, ihr Herrn, und lasst euch sagen, die Glock' hat elf geschlagen \u2026\u00ab",
+       "seconds": 5
+      }
+     ]
+    },
+    {
+     "id": "haller_licht",
+     "at": "03:00",
+     "effects": [
+      {
+       "op": "open_door",
+       "id": "haller_door"
+      },
+      {
+       "op": "set_flag",
+       "flag": "haller_offen"
+      },
+      {
+       "op": "invite",
+       "id": "haller_door"
+      },
+      {
+       "op": "toast",
+       "text": "03:00 \u2013 In der Osterstra\u00dfe brennt Licht hinter Hallers Fensterl\u00e4den. Die T\u00fcr ist nur angelehnt.",
+       "seconds": 5
+      },
+      {
+       "op": "sound",
+       "name": "bell"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "id": "trinken",
+     "type": "blood_min",
+     "value": 60,
+     "text": "\u203a Stille deinen Hunger: trink, bis BLUT 60 erreicht"
+    },
+    {
+     "id": "tor",
+     "type": "reach",
+     "target": "steintor",
+     "text": "\u203a Verlasse den Kirchhof \u00fcber die Br\u00fccke am Steintor",
+     "hint": "Der Kirchhof liegt vor der Stadt. Nach S\u00fcden, \u00fcber die Br\u00fccke am Steintor, beginnt die Altstadt."
+    },
+    {
+     "id": "warten",
+     "type": "time_min",
+     "value": "03:00",
+     "text": "\u203a \u00dcberlebe in der Altstadt bis 03:00 \u00b7 Blutspuren {lore}/3 \u00b7 [E] an Laternen: Hahn zu",
+     "hint": "Bleib in dunklen Gassen. Blutspuren glimmen in der Blutsicht [F]."
+    },
+    {
+     "id": "praxis",
+     "type": "reach",
+     "target": "haller_door",
+     "text": "\u203a Erreiche Dr. Hallers Praxis in der Osterstra\u00dfe vor Sonnenaufgang",
+     "requires": [
+      {
+       "type": "blood_min",
+       "value": 40,
+       "text": "\u203a Trink noch einmal. Haller l\u00e4sst Ausgehungerte nicht herein",
+       "toast": "Haller durch den T\u00fcrspalt: \u00bbNicht so. Erst trinken. Ich will leben.\u00ab"
+      }
+     ],
+     "on_complete": [
+      {
+       "op": "start_quest",
+       "quest": "q02_sonnenaufgang"
+      },
+      {
+       "op": "dialog",
+       "id": "haller_tuer"
+      }
+     ],
+     "hint": "Osterstra\u00dfe im S\u00fcdosten der Altstadt: vom Markt an der K\u00f6belinger Stra\u00dfe vorbei, das Haus mit dem Praxisschild."
+    }
+   ],
+   "on_complete": [
+    {
+     "op": "set_flag",
+     "flag": "nacht1_ueberlebt"
+    }
+   ]
+  },
+  {
+   "id": "q02_sonnenaufgang",
+   "title": "Der erste Sonnenaufgang",
+   "type": "main",
+   "act": 1,
+   "nights": [
+    1,
+    2
+   ],
+   "district": "altstadt",
+   "place": "Steintor \u2192 Osterstra\u00dfe",
+   "summary": "Ein Wettlauf gegen die Sonne durch die Gassen der Altstadt. Dr. Haller nimmt dich auf: ein Keller ohne Fenster, Aderlassblut in Steingutflaschen \u2013 und eine Frage, die du ihm beantworten musst.",
+   "decision": "Haller binden oder bezahlen.",
+   "steps": [
+    {
+     "id": "entscheidung",
+     "type": "manual",
+     "text": "\u203a Sprich mit Dr. Haller"
+    }
+   ],
+   "on_complete": [
+    {
+     "op": "set_flag",
+     "flag": "reisen_frei"
+    },
+    {
+     "op": "unlock_shelter",
+     "shelter": "shelter_schenke"
+    },
+    {
+     "op": "set_shelter",
+     "shelter": "shelter_haller"
+    },
+    {
+     "op": "toast",
+     "text": "Ab der n\u00e4chsten Nacht kannst du die Stadt bereisen: Droschke am Markt, Leinekahn am Hohen Ufer.",
+     "seconds": 5
+    }
+   ]
+  },
+  {
+   "id": "q03_das_waisengericht",
+   "title": "Das Waisengericht",
+   "type": "main",
+   "act": 1,
+   "nights": [
+    3,
+    3
+   ],
+   "autostart": true,
+   "district": "altstadt",
+   "place": "Ballhof",
+   "summary": "Verh\u00f6r durch Rat und Hof auf neutralem Boden. Eine Waise ohne Erzeuger und ohne Register ist nach dem Leinevertrag zu vernichten \u2013 es sei denn, jemand b\u00fcrgt.",
+   "decision": "Wessen Schutz du heimlich annimmst: Rat, Hof oder keinen.",
+   "on_start": [
+    {
+     "op": "toast",
+     "text": "Unter dem Sargdeckel steckt ein Zettel, gesiegelt mit rotem und blauem Wachs: \u00bbBallhof. Halb zw\u00f6lf. Erscheinen ist Pflicht.\u00ab",
+     "seconds": 7
+    }
+   ],
+   "events": [
+    {
+     "id": "gericht_offen",
+     "at": "23:30",
+     "effects": [
+      {
+       "op": "set_flag",
+       "flag": "gericht_tagt"
+      },
+      {
+       "op": "spawn",
+       "kind": "ally",
+       "name": "Vorsitzender Richter",
+       "special": "gericht_richter",
+       "marker": "ballhof_anklagebank",
+       "dx": 1.2,
+       "dy": 9.8,
+       "state": "stand"
+      },
+      {
+       "op": "spawn",
+       "kind": "ally",
+       "name": "Magdalena Kroll",
+       "special": "gericht_kroll",
+       "marker": "ballhof_anklagebank",
+       "dx": -3.2,
+       "dy": 3.7,
+       "state": "stand"
+      },
+      {
+       "op": "spawn",
+       "kind": "ally",
+       "name": "Amalie von Wedelstein",
+       "special": "gericht_amalie",
+       "marker": "ballhof_anklagebank",
+       "dx": 5.6,
+       "dy": 3.7,
+       "state": "stand"
+      },
+      {
+       "op": "toast",
+       "text": "23:30 \u2013 Im Ballhof brennen alle Leuchter. Das Waisengericht tagt.",
+       "seconds": 5
+      },
+      {
+       "op": "sound",
+       "name": "bell"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "id": "warten",
+     "type": "flag",
+     "target": "gericht_tagt",
+     "marker": "ballhof",
+     "text": "\u203a Um halb zw\u00f6lf tagt das Gericht im Ballhof. Bis dahin: trinken \u2013 aber halte den Schleier niedrig",
+     "hint": "Der Ballhof ist die gro\u00dfe Fachwerkhalle n\u00f6rdlich vom Markt."
+    },
+    {
+     "id": "vortreten",
+     "type": "reach",
+     "target": "ballhof_anklagebank",
+     "text": "\u203a Geh in den Ballhof und tritt vor die Anklagebank",
+     "on_complete": [
+      {
+       "op": "dialog",
+       "id": "waisengericht"
+      }
+     ],
+     "hint": "Im Ballhof: die eiserne Anklagebank mitten im Saal, vor der Richterbank."
+    },
+    {
+     "id": "urteil",
+     "type": "flag",
+     "target": "urteil_aufschub",
+     "text": "\u203a Das Gericht hat gesprochen"
+    }
+   ],
+   "on_complete": [
+    {
+     "op": "npc_remove",
+     "special": "gericht_richter"
+    },
+    {
+     "op": "toast",
+     "text": "Aufschub bis zur Nacht des ersten Zuges. Jeder Mord wird dir ab jetzt angerechnet.",
+     "seconds": 6
+    }
+   ]
+  },
+  {
+   "id": "q04_der_name_im_blut",
+   "title": "Der Name im Blut",
+   "type": "main",
+   "act": 1,
+   "nights": [
+    4,
+    4
+   ],
+   "autostart": true,
+   "district": "altstadt",
+   "place": "Ratssaal im Alten Rathaus",
+   "summary": "Magdalena Kroll l\u00e4dt dich in den Ratssaal. Dort h\u00e4ngt das Gem\u00e4lde der Nacht von 1824 \u2013 und darauf ein Mann, dessen Gesicht jemand \u00fcbermalt hat.",
+   "decision": "Weitere Tr\u00e4ume zulassen (\u00f6ffnet die Erbe-Ader) oder unterdr\u00fccken.",
+   "on_start": [
+    {
+     "op": "set_flag",
+     "flag": "rat_audienz"
+    },
+    {
+     "op": "toast",
+     "text": "Ein Ratsdiener bringt eine Karte: \u00bbDie K\u00e4mmerin erwartet Sie im Ratssaal. Sehen Sie sich an, wof\u00fcr Ihr Erzeuger gestorben ist. \u2013 M. K.\u00ab",
+     "seconds": 7
+    }
+   ],
+   "steps": [
+    {
+     "id": "saal",
+     "type": "reach",
+     "target": "ratssaal_vertrag",
+     "text": "\u203a Folge der Einladung: das Gem\u00e4lde im Ratssaal (Rathausportal am Markt)",
+     "hint": "Das Rathausportal liegt an der Nordseite des Alten Rathauses, zum Markt hin. Das Gem\u00e4lde h\u00e4ngt an der Stirnwand."
+    },
+    {
+     "id": "bild",
+     "type": "flag",
+     "target": "gemaelde_gesehen",
+     "marker": "ratssaal_vertrag",
+     "text": "\u203a Sieh dir das Gem\u00e4lde genau an [E]"
+    }
+   ],
+   "on_complete": [
+    {
+     "op": "toast",
+     "text": "Schlaf heute in deinem Unterschlupf. Das Blut will dir etwas zeigen.",
+     "seconds": 6
+    }
+   ]
+  },
+  {
+   "id": "q05_akte_brandt",
+   "title": "Akte Brandt",
+   "type": "main",
+   "act": 2,
+   "nights": [
+    5,
+    6
+   ],
+   "autostart": true,
+   "district": "altstadt",
+   "place": "Archiv unter dem Alten Rathaus",
+   "summary": "Einbruch ins Blutregister. Zwischen Juni und August 1815 fehlt eine Seite \u2013 und Magdalena Kroll wei\u00df, wer sie hat.",
+   "decision": "Akte stehlen oder gegen eine Lebensschuld bei Kroll tauschen.",
+   "on_start": [
+    {
+     "op": "toast",
+     "text": "Haller, beim Verbinden einer Bisswunde: \u00bbBrandt. Den Namen hat Elias im Schlaf gesagt. Wenn irgendwo etwas steht, dann im Register unter dem Rathaus.\u00ab",
+     "seconds": 7
+    }
+   ],
+   "steps": [
+    {
+     "id": "hin",
+     "type": "reach",
+     "target": "rathaus_archiv",
+     "text": "\u203a Zum Alten Rathaus: die Archivtreppe an der K\u00f6belinger Stra\u00dfe",
+     "hint": "Das Alte Rathaus steht s\u00fcdlich der Marktkirche, die Archivtreppe f\u00fchrt an der S\u00fcdseite hinab."
+    },
+    {
+     "id": "vorbei",
+     "type": "flag",
+     "target": "archiv_spaehen",
+     "marker": "rathaus_archiv",
+     "text": "\u203a Am Ratsdiener vorbei: bestechen, einsch\u00fcchtern oder niederschlagen [E]",
+     "hint": "Der Ratsdiener sitzt auf der Treppe. Geld, F\u00e4uste oder ein scharfer Blick."
+    },
+    {
+     "id": "register",
+     "type": "reach",
+     "target": "archiv_register",
+     "text": "\u203a Finde im Archiv das Blutregister",
+     "hint": "Ganz hinten im Archiv, auf einem Pult zwischen den Regalen, unter einem Kerzenst\u00e4nder."
+    },
+    {
+     "id": "brandt",
+     "type": "flag",
+     "target": "register_brandt",
+     "marker": "archiv_register",
+     "text": "\u203a Such im Register nach Brandt [E]",
+     "on_complete": [
+      {
+       "op": "spawn",
+       "kind": "ally",
+       "name": "Magdalena Kroll",
+       "special": "kroll_archiv",
+       "marker": "archiv_register",
+       "dx": 3.7,
+       "dy": -0.4,
+       "state": "stand",
+       "if_not_flag": "akte_entschieden"
+      },
+      {
+       "op": "dialog",
+       "id": "kroll_archiv",
+       "if_not_flag": "akte_entschieden"
+      }
+     ]
+    },
+    {
+     "id": "wahl",
+     "type": "flag",
+     "target": "akte_entschieden",
+     "marker": "npc:kroll_archiv",
+     "text": "\u203a Kroll hat die Seite. Entscheide."
+    }
+   ],
+   "on_complete": [
+    {
+     "op": "npc_remove",
+     "special": "kroll_archiv"
+    }
+   ]
+  },
+  {
+   "id": "q06_ball_der_masken",
+   "title": "Ball der Masken",
+   "type": "main",
+   "act": 2,
+   "nights": [
+    8,
+    8
+   ],
+   "district": "herrenhausen",
+   "place": "Gro\u00dfer Garten Herrenhausen",
+   "summary": "Social Stealth mit Amalie zwischen Hecken und Fackeln: Wer hat Elias vernichtet? Die Spur f\u00fchrt zu Viktor Sand, \u00bbDer Torschreiber\u00ab, Vollstrecker beider Seiten.",
+   "decision": "Sand \u00f6ffentlich entlarven, erpressen oder heimlich trinken.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q07_unter_den_muehlen",
+   "title": "Unter den M\u00fchlen",
+   "type": "main",
+   "act": 2,
+   "nights": [
+    10,
+    10
+   ],
+   "district": "masch",
+   "place": "Leinem\u00fchlen und Kasematten",
+   "summary": "Abstieg zu den Ertrunkenen, Kampf gegen Verwilderte. Fiete zeigt dir: Waisen werden nicht vernichtet, sondern unter das Leineschloss gebracht.",
+   "decision": "Fietes Revolte beitreten oder sie verraten.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q08_razzia",
+   "title": "Razzia",
+   "type": "main",
+   "act": 2,
+   "nights": [
+    11,
+    11
+   ],
+   "district": "altstadt",
+   "place": "dein Unterschlupf",
+   "summary": "Die Lichtwache st\u00fcrmt dein Versteck \u2013 Mira ist dabei.",
+   "decision": "Mira sehen lassen, was du bist, ihre Erinnerung l\u00f6schen oder sie binden.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q09_unter_dem_schloss",
+   "title": "Unter dem Schloss",
+   "type": "main",
+   "act": 2,
+   "nights": [
+    12,
+    12
+   ],
+   "district": "altstadt",
+   "place": "Blutraum",
+   "summary": "Wendepunkt: Elias' Erinnerung an das zugemauerte Gew\u00f6lbe von 1694. Der Schl\u00e4fer spricht zum ersten Mal.",
+   "decision": "Seine Gabe annehmen oder ablehnen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q10_die_tochter",
+   "title": "Die Tochter",
+   "type": "main",
+   "act": 2,
+   "nights": [
+    14,
+    14
+   ],
+   "district": "neustadt",
+   "place": "Waterlooplatz",
+   "summary": "Treffen mit Hanna Wehrle im Schatten der Waterloos\u00e4ule, zwischen Kanonen und Wachtposten.",
+   "decision": "Ihr Elias' Wahrheit geben oder sie in eine Falle locken.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q11_alle_schulden_werden_fae",
+   "title": "Alle Schulden werden f\u00e4llig",
+   "type": "main",
+   "act": 3,
+   "nights": [
+    15,
+    17
+   ],
+   "district": "altstadt",
+   "place": "ganze Stadt",
+   "summary": "Dynamische Kette: Jeder Gl\u00e4ubiger fordert ein \u2013 Zahl und Art h\u00e4ngen vom Schuldbuch ab.",
+   "decision": "Wen du bezahlst, wen du betr\u00fcgst.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q12_der_preis_der_liebe",
+   "title": "Der Preis der Liebe",
+   "type": "main",
+   "act": 3,
+   "nights": [
+    18,
+    18
+   ],
+   "district": "altstadt",
+   "place": "je nach Partner",
+   "summary": "Amalie oder Fiete wird von der eigenen Seite unter Druck gesetzt, dich auszuliefern.",
+   "decision": "Partner retten, opfern oder durch den Blutbund zwingen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "q13_die_nacht_des_ersten_zug",
+   "title": "Die Nacht des ersten Zuges",
+   "type": "main",
+   "act": 3,
+   "nights": [
+    20,
+    20
+   ],
+   "district": "altstadt",
+   "place": "Leineschloss",
+   "summary": "Finale am 22. Oktober: Die Stadt ist festlich erleuchtet, alle Fraktionen und die Lichtwache schlagen gleichzeitig zu. Abstieg durch Weinkeller, Kasematten und das Gew\u00f6lbe von 1694.",
+   "decision": "Die finale Entscheidung \u2013 wem geh\u00f6ren Hannovers N\u00e4chte?",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "hof_etikette",
+   "title": "Etikette",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "altstadt",
+   "place": "Neust\u00e4dter Hof",
+   "summary": "Auf einem Hofkonzert im Leineschloss trinken, ohne dass es jemand merkt.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "hof"
+  },
+  {
+   "id": "hof_hofbank",
+   "title": "Die Hofbank",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "neustadt",
+   "place": "Neust\u00e4dter Hof",
+   "summary": "Einen Bankier beherrschen und die Kredite des Rats einfrieren.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "hof"
+  },
+  {
+   "id": "hof_erbe",
+   "title": "Der Erbe des Grafen",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "herrenhausen",
+   "place": "Neust\u00e4dter Hof",
+   "summary": "Amalies Rivalen t\u00f6ten oder verschonen.",
+   "decision": "Belohnung: Kammer im Leineschloss, Wille-Gaben, Gro\u00dfe Schuld des Grafen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "hof"
+  },
+  {
+   "id": "rat_inventur",
+   "title": "Inventur",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "altstadt",
+   "place": "Rat der Altstadt",
+   "summary": "Drei unregistrierte Vampire aufsp\u00fcren und ausliefern.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "rat"
+  },
+  {
+   "id": "rat_ohren",
+   "title": "Ohren im Ballsaal",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "herrenhausen",
+   "place": "Rat der Altstadt",
+   "summary": "Den Maskenball belauschen lassen.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "rat"
+  },
+  {
+   "id": "rat_akte_null",
+   "title": "Akte Null",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "altstadt",
+   "place": "Rat der Altstadt",
+   "summary": "Deine eigene Akte l\u00f6schen oder dich eintragen lassen.",
+   "decision": "Belohnung: Archivzugang, Schleier-Senkung, Schatten-Gaben.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "rat"
+  },
+  {
+   "id": "ertrunkene_rote_schrift",
+   "title": "Rote Schrift",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "altstadt",
+   "place": "Die Ertrunkenen",
+   "summary": "Grenzen mit Blutzeichen an die Leinebr\u00fccken malen.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "ertrunkene"
+  },
+  {
+   "id": "ertrunkene_verwilderte",
+   "title": "Die Verwilderten",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "masch",
+   "place": "Die Ertrunkenen",
+   "summary": "Eine verwilderte Waise im M\u00fchlgraben z\u00e4hmen oder t\u00f6ten.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "ertrunkene"
+  },
+  {
+   "id": "ertrunkene_stromabwaerts",
+   "title": "Stromabw\u00e4rts",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "glocksee",
+   "place": "Die Ertrunkenen",
+   "summary": "Den Gasometer an der Glocksee sabotieren und die Altstadt in Dunkelheit st\u00fcrzen.",
+   "decision": "Belohnung: Schnellreise \u00fcber die Leinearme, Fleisch-Gaben, Fietes Loyalit\u00e4t.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "ertrunkene"
+  },
+  {
+   "id": "lichtwache_informant",
+   "title": "Informant",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "glocksee",
+   "place": "Die Lichtwache",
+   "summary": "Hanna einen Vampir preisgeben (ab Menschlichkeit 7).",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "lichtwache"
+  },
+  {
+   "id": "lichtwache_gegenlicht",
+   "title": "Gegenlicht",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "altstadt",
+   "place": "Die Lichtwache",
+   "summary": "Mit Mira eine falsche Meldung in die Zeitung setzen.",
+   "decision": "\u2014",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "lichtwache"
+  },
+  {
+   "id": "lichtwache_vaters_stimme",
+   "title": "Vaters Stimme",
+   "type": "faction",
+   "act": 2,
+   "nights": [
+    5,
+    18
+   ],
+   "district": "neustadt",
+   "place": "Die Lichtwache",
+   "summary": "Hanna Elias' Erinnerungen durch dein Blut erleben lassen.",
+   "decision": "Belohnung: Zugang zum geheimen Ende.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ],
+   "faction": "lichtwache"
+  },
+  {
+   "id": "side_friederikenstift",
+   "title": "Die Herde vom Friederikenstift",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "neustadt",
+   "place": "Calenberger Neustadt",
+   "summary": "Lena, W\u00e4rterin im 1840 gegr\u00fcndeten Krankenhaus, bietet sich als feste Spenderin an \u2013 und wird s\u00fcchtig nach deinem Biss.",
+   "decision": "Sie entw\u00f6hnen und die Quelle verlieren, oder die Sucht nutzen: beste Blutnote, Menschlichkeit -1.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_glut",
+   "title": "Glut",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "glocksee",
+   "place": "Glocksee & Linden",
+   "summary": "In einer Arbeiterkneipe wird Branntwein mit \u00bbGlut\u00ab versetzt, einem Laudanum, das Blut f\u00fcr Vampire s\u00fcchtig macht. Dahinter steckt ein H\u00f6fling.",
+   "decision": "Kneipe schlie\u00dfen (der Hof wird Feind) oder einsteigen (Blutquelle, neue Schuld).",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_letzte_runde",
+   "title": "Letzte Runde",
+   "type": "side",
+   "act": 1,
+   "nights": [
+    2,
+    20
+   ],
+   "autostart": true,
+   "district": "altstadt",
+   "place": "Markt",
+   "summary": "Ein Kutschenunfall am Markt. Dein alter Kollege Karl verblutet unter einer Laterne \u2013 und das Blut auf dem Pflaster ruft dich.",
+   "decision": "Helfen (Hunger steigt, Karl erkennt dich) oder gehen.",
+   "steps": [
+    {
+     "id": "warten",
+     "type": "time_min",
+     "value": "22:00",
+     "text": "\u203a Gegen zehn Uhr wird es am Markt laut \u2026",
+     "on_complete": [
+      {
+       "op": "spawn",
+       "kind": "ally",
+       "name": "Karl Bremer",
+       "special": "karl",
+       "marker": "letzte_runde",
+       "dx": 1.2,
+       "state": "sleep",
+       "if_not_flag": "karl_entschieden"
+      },
+      {
+       "op": "toast",
+       "text": "Am Markt kreischen Pferde. Eine Droschke hat einen Mann unter die R\u00e4der genommen \u2013 einen Laternenanz\u00fcnder.",
+       "seconds": 6
+      },
+      {
+       "op": "sound",
+       "name": "horn"
+      }
+     ]
+    },
+    {
+     "id": "hin",
+     "type": "talk",
+     "target": "karl",
+     "marker": "npc:karl",
+     "text": "\u203a Ein Mann liegt unter der Laterne am Markt",
+     "hint": "Auf dem Markt, unter einer Laterne vor der Marktkirche."
+    },
+    {
+     "id": "wahl",
+     "type": "flag",
+     "target": "karl_entschieden",
+     "text": "\u203a Entscheide, was mit Karl geschieht"
+    }
+   ]
+  },
+  {
+   "id": "side_tote_hohes_ufer",
+   "title": "Die Tote am Hohen Ufer",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "altstadt",
+   "place": "Altstadt",
+   "summary": "Eine leergetrunkene Leiche, eine Daguerreotypie zeigt am Tatort deinen grauen Schleier: Jemand will dir einen Mord anh\u00e4ngen.",
+   "decision": "Den T\u00e4ter ausliefern, t\u00f6ten oder gegen eine Lebensschuld laufen lassen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_portraetmaler",
+   "title": "Der Portr\u00e4tmaler",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "neustadt",
+   "place": "Calenberger Neustadt",
+   "summary": "Ein Hofmaler bindet seine Modelle mit Blut und malt sie, bis nichts mehr von ihnen \u00fcbrig ist. Er will dich als Muse.",
+   "decision": "Modell sitzen (Erbe-Erinnerungen) oder die Modelle befreien und ihn zum Feind machen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_mira",
+   "title": "Mira sucht dich",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "altstadt",
+   "place": "ganze Stadt",
+   "summary": "Suchanzeigen in der Zeitung, eine Andacht in der Marktkirche, ein Brief in deiner alten Kammer (4 Teile).",
+   "decision": "Kontakt aufnehmen, aus der Ferne sch\u00fctzen, Erinnerung l\u00f6schen oder sie binden.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_leeres_grab",
+   "title": "Das leere Grab",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "neustadt",
+   "place": "Calenberger Neustadt",
+   "summary": "Der K\u00fcster der Neust\u00e4dter Kirche behauptet, in Leibniz' Grab liege jemand anderes, und bittet dich nachzusehen.",
+   "decision": "Die Wahrheit ans Licht bringen, das Grab versiegeln oder das Wissen an den Hof verkaufen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_grenadier",
+   "title": "Der alte Grenadier",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "neustadt",
+   "place": "Calenberger Neustadt",
+   "summary": "Gerhard, 71 und sterbend, k\u00e4mpfte bei Waterloo und kannte Elias. Er bittet dich, ihn zu verwandeln.",
+   "decision": "Verwandeln (eine neue Waise), Gnadentod oder ihn gehen lassen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  },
+  {
+   "id": "side_hinrichs_schenke",
+   "title": "Hinrichs Schenke",
+   "type": "side",
+   "act": 1,
+   "nights": [
+    2,
+    20
+   ],
+   "autostart": true,
+   "district": "altstadt",
+   "place": "Broyhan-Schenke am Holzmarkt",
+   "summary": "Gebundene eines H\u00f6flings erpressen Schutzgeld von Hinrich. Jede Nacht nehmen sie die Kasse und schlagen die G\u00e4ste.",
+   "decision": "Die Bande hinauswerfen \u2013 lebend oder nicht.",
+   "on_start": [
+    {
+     "op": "toast",
+     "text": "Hinrich Ohlendorf hat nach dir gefragt. In der Broyhan-Schenke stimmt etwas nicht.",
+     "seconds": 5
+    }
+   ],
+   "steps": [
+    {
+     "id": "fragen",
+     "type": "flag",
+     "target": "hinrich_bande",
+     "marker": "npc:schenke",
+     "text": "\u203a Sprich mit Hinrich in der Broyhan-Schenke am Holzmarkt",
+     "on_complete": [
+      {
+       "op": "spawn",
+       "kind": "bound",
+       "name": "Eintreiber des Hofs",
+       "special": "eintreiber",
+       "faction": "hof",
+       "marker": "exit_schenke",
+       "dx": 3.4,
+       "dy": 0.3,
+       "count": 3,
+       "state": "alert",
+       "if_not_flag": "eintreiber_besiegt"
+      },
+      {
+       "op": "toast",
+       "text": "Die T\u00fcr fliegt auf. Drei Kerle in Livree, Blendlaternen in der Hand: \u00bbDie Kasse, Ohlendorf. Und wer ist das da?\u00ab",
+       "seconds": 5,
+       "if_not_flag": "eintreiber_besiegt"
+      },
+      {
+       "op": "sound",
+       "name": "door",
+       "if_not_flag": "eintreiber_besiegt"
+      }
+     ],
+     "hint": "Holzmarkt, s\u00fcdwestlich vom Markt Richtung Leine. Hinrich steht hinter dem Tresen."
+    },
+    {
+     "id": "kampf",
+     "type": "var_min",
+     "target": "down_eintreiber",
+     "value": 3,
+     "marker": "npc:eintreiber",
+     "text": "\u203a Wirf die Eintreiber hinaus: {var:down_eintreiber}/3 am Boden \u00b7 LMB Kombo, RMB schwerer Hieb, UMSCHALT ausweichen",
+     "on_complete": [
+      {
+       "op": "set_flag",
+       "flag": "eintreiber_besiegt"
+      }
+     ]
+    },
+    {
+     "id": "dank",
+     "type": "flag",
+     "target": "hinrich_dank",
+     "marker": "npc:schenke",
+     "text": "\u203a Sprich mit Hinrich"
+    }
+   ],
+   "on_complete": [
+    {
+     "op": "relation",
+     "name": "Graf von Wedelstein",
+     "value": -1
+    },
+    {
+     "op": "toast",
+     "text": "Der Hof wird erfahren, wer seine Eintreiber in den Dreck geworfen hat.",
+     "seconds": 5
+    }
+   ]
+  },
+  {
+   "id": "side_eintreiber",
+   "title": "Eintreiber",
+   "type": "side",
+   "act": 2,
+   "nights": [
+    2,
+    20
+   ],
+   "district": "altstadt",
+   "place": "alle Viertel",
+   "summary": "Kleine Schulden anderer Vampire eintreiben (wiederholbar).",
+   "decision": "Eintreiben, weiterverkaufen oder erlassen.",
+   "draft": true,
+   "steps": [
+    {
+     "id": "inhalt",
+     "type": "manual",
+     "text": "\u203a (Mission folgt)"
+    }
+   ]
+  }
+ ]
+}

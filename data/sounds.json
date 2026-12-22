@@ -1,0 +1,382 @@
+{
+ "amb_keller": [
+  "/Game/SmallSoundKit/SSKWav/AmbienceWav/Amb_Dungeon_Catacombs_Cracking_01.Amb_Dungeon_Catacombs_Cracking_01",
+  "/Game/SmallSoundKit/SSKWav/AmbienceWav/Amb_Dungeon_Cave_Drip_01.Amb_Dungeon_Cave_Drip_01",
+  "/Game/CavesAndDungeons/WAV/WAV_An_Unwelcome_Presence_Loop_A.WAV_An_Unwelcome_Presence_Loop_A",
+  "/Game/CavesAndDungeons/WAV/WAV_Ash_and_Dust_Loop_A.WAV_Ash_and_Dust_Loop_A",
+  "/Game/CavesAndDungeons/WAV/WAV_Decrepit_Cathedral_Loop_A.WAV_Decrepit_Cathedral_Loop_A",
+  "/Game/CavesAndDungeons/WAV/WAV_Halls_of_the_Damned_Loop_A.WAV_Halls_of_the_Damned_Loop_A"
+ ],
+ "amb_regen": [
+  "/Game/SmallSoundKit/SSKWav/AmbienceWav/Amb_Rain_Drops_Hitting_Roof_Outside_01.Amb_Rain_Drops_Hitting_Roof_Outside_01",
+  "/Game/SFX_Essentials_FREE_SAMPLE/SFX_Essentials_06_RAIN/Wavs/RAINConc_InsJ_Ambience_Rain_Light_01_LOOP.RAINConc_InsJ_Ambience_Rain_Light_01_LOOP"
+ ],
+ "amb_stadt": [
+  "/Game/SFX_Essentials_FREE_SAMPLE/SFX_Essentials_19_AMBIENCE_02/Wavs/AMBMisc_InsJ_Ambience_Night-Wildlife_07-03_LOOP_EQ.AMBMisc_InsJ_Ambience_Night-Wildlife_07-03_LOOP_EQ"
+ ],
+ "amboss": [
+  "/Game/METALLIC/WAVS/METALLIC_01.METALLIC_01",
+  "/Game/METALLIC/WAVS/METALLIC_02.METALLIC_02",
+  "/Game/METALLIC/WAVS/METALLIC_03.METALLIC_03",
+  "/Game/METALLIC/WAVS/METALLIC_04.METALLIC_04",
+  "/Game/METALLIC/WAVS/METALLIC_05.METALLIC_05",
+  "/Game/METALLIC/WAVS/METALLIC_06.METALLIC_06",
+  "/Game/METALLIC/WAVS/METALLIC_07.METALLIC_07",
+  "/Game/METALLIC/WAVS/METALLIC_08.METALLIC_08",
+  "/Game/METALLIC/WAVS/METALLIC_09.METALLIC_09",
+  "/Game/METALLIC/WAVS/METALLIC_10.METALLIC_10",
+  "/Game/METALLIC/WAVS/METALLIC_11.METALLIC_11",
+  "/Game/METALLIC/WAVS/METALLIC_12.METALLIC_12",
+  "/Game/METALLIC/WAVS/METALLIC_13.METALLIC_13",
+  "/Game/METALLIC/WAVS/METALLIC_14.METALLIC_14",
+  "/Game/METALLIC/WAVS/METALLIC_15.METALLIC_15",
+  "/Game/METALLIC/WAVS/METALLIC_16.METALLIC_16",
+  "/Game/METALLIC/WAVS/METALLIC_17.METALLIC_17",
+  "/Game/METALLIC/WAVS/METALLIC_18.METALLIC_18",
+  "/Game/METALLIC/WAVS/METALLIC_19.METALLIC_19"
+ ],
+ "bark": [
+  "/Game/Anima_Sfx_Pack/WAV/Dog/Animal_Dog_Backyard_1_Wav.Animal_Dog_Backyard_1_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Dog/Animal_Dog_Backyard_2_Wav.Animal_Dog_Backyard_2_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Dog/Animal_Dog_Close_Wav.Animal_Dog_Close_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Dog/Animal_Dog_Doberman_Wav.Animal_Dog_Doberman_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Dog/Animal_Dog_Shepherd_Wav.Animal_Dog_Shepherd_Wav"
+ ],
+ "bite": [
+  "/Game/SmallSoundKit/SSKWav/DarkWav/Blood_01.Blood_01",
+  "/Game/SmallSoundKit/SSKWav/DarkWav/Squirts_Blood_01.Squirts_Blood_01"
+ ],
+ "block": [
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_Short_1.Sword_Attack_Short_1",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_Short_2.Sword_Attack_Short_2"
+ ],
+ "burn": [
+  "/Game/SmallSoundKit/SSKWav/MagicWav/Mgc_Fire_Impact_01.Mgc_Fire_Impact_01"
+ ],
+ "clang": [
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_1.Sword_Attack_1",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_10.Sword_Attack_10",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_11.Sword_Attack_11",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_12.Sword_Attack_12",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_13.Sword_Attack_13",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_2.Sword_Attack_2",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_3.Sword_Attack_3",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_4.Sword_Attack_4",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_5.Sword_Attack_5",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_6.Sword_Attack_6",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_7.Sword_Attack_7",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_8.Sword_Attack_8",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Attack/Sword_Attack_9.Sword_Attack_9"
+ ],
+ "door": [
+  "/Game/SmallSoundKit/SSKWav/DoorsWav/Drs_Wood_Door_Close_01.Drs_Wood_Door_Close_01",
+  "/Game/SmallSoundKit/SSKWav/DoorsWav/Drs_Wood_Door_Open_01.Drs_Wood_Door_Open_01",
+  "/Game/SmallSoundKit/SSKWav/DoorsWav/Drs_Wood_DoubleDoor_Close_01.Drs_Wood_DoubleDoor_Close_01",
+  "/Game/SmallSoundKit/SSKWav/DoorsWav/Drs_Wood_DoubleDoor_Open_01.Drs_Wood_DoubleDoor_Open_01"
+ ],
+ "eule": [
+  "/Game/Anima_Sfx_Pack/WAV/Bird/Bird_Owl_01_Wav.Bird_Owl_01_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Bird/Bird_Owl_02_Wav.Bird_Owl_02_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Bird/Bird_Owl_03_Wav.Bird_Owl_03_Wav",
+  "/Game/SFX_Essentials_FREE_SAMPLE/SFX_Essentials_16_BIRDS/Wavs/BIRDPrey_InsJ_Owl_Tawny-Male_Hooting_01-01_DRY.BIRDPrey_InsJ_Owl_Tawny-Male_Hooting_01-01_DRY"
+ ],
+ "hit": [
+  "/Game/SmallSoundKit/SSKWav/DarkWav/Blood_Guts_01.Blood_Guts_01",
+  "/Game/SmallSoundKit/SSKWav/DarkWav/Squishing_Short_01.Squishing_Short_01"
+ ],
+ "katze": [
+  "/Game/Anima_Sfx_Pack/WAV/Cat/Animal_Cat_Miaw_01_Wav.Animal_Cat_Miaw_01_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Cat/Animal_Cat_Miaw_02_Wav.Animal_Cat_Miaw_02_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Cat/Animal_Cat_Miaw_03_Wav.Animal_Cat_Miaw_03_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Cat/Animal_Cat_Miaw_04_Wav.Animal_Cat_Miaw_04_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Cat/Animal_Cat_Miaw_Shy_01_Wav.Animal_Cat_Miaw_Shy_01_Wav"
+ ],
+ "katze_wut": [
+  "/Game/Anima_Sfx_Pack/WAV/Cat/Animal_Cat_Miaw_Angry_01_Wav.Animal_Cat_Miaw_Angry_01_Wav"
+ ],
+ "kraehe": [
+  "/Game/Anima_Sfx_Pack/WAV/Bird/Bird_Crow_01_Wav.Bird_Crow_01_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Bird/Bird_Crow_02_Wav.Bird_Crow_02_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Bird/Bird_Crow_03_Wav.Bird_Crow_03_Wav"
+ ],
+ "loop_fluss": [
+  "/Game/Essential_Ambience_SK/WAV/Water/Ambience_River_1.Ambience_River_1"
+ ],
+ "loop_markt": [
+  "/Game/Essential_Ambience_SK/WAV/Human/Ambience_Human_Walla.Ambience_Human_Walla"
+ ],
+ "loop_schenke": [
+  "/Game/Essential_Ambience_SK/WAV/Room/Ambience_Restaurant_3_Walla.Ambience_Restaurant_3_Walla"
+ ],
+ "musik_kampf": [
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_we_try_to_survive_amidst_total_chaos_wav.juanjo_-_we_try_to_survive_amidst_total_chaos_wav"
+ ],
+ "musik_keller": [
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_distorted_core_wav.juanjo_-_distorted_core_wav"
+ ],
+ "musik_nacht": [
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_across_the_hills__you_ll_find_me_wav.juanjo_-_across_the_hills__you_ll_find_me_wav",
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_end_wav.juanjo_-_end_wav",
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_evading_the_morn_wav.juanjo_-_evading_the_morn_wav",
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_horizon_wav.juanjo_-_horizon_wav",
+  "/Game/Fantasy_Music_Ambience/WAVs/juanjo_-_what_we_re_made_of_wav.juanjo_-_what_we_re_made_of_wav"
+ ],
+ "npc_angriff": [
+  "/Game/MaleCharVocLITE/Wavs/Combat/Attacks/VOXEfrt_Attack_HA_MaleCharVoc_03_Wav.VOXEfrt_Attack_HA_MaleCharVoc_03_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Attacks/VOXEfrt_Attack_HA_MaleCharVoc_104_Wav.VOXEfrt_Attack_HA_MaleCharVoc_104_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Attacks/VOXEfrt_Attack_HA_MaleCharVoc_110_Wav.VOXEfrt_Attack_HA_MaleCharVoc_110_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Attacks/VOXEfrt_Attack_HA_MaleCharVoc_21_Wav.VOXEfrt_Attack_HA_MaleCharVoc_21_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Attacks/VOXEfrt_Attack_HA_MaleCharVoc_59_Wav.VOXEfrt_Attack_HA_MaleCharVoc_59_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Attacks/VOXEfrt_Attack_HA_MaleCharVoc_83_Wav.VOXEfrt_Attack_HA_MaleCharVoc_83_Wav"
+ ],
+ "npc_m_schreck": [
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_breath_shock_alert_01.voice_male_b_breath_shock_alert_01",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_breath_shock_alert_02.voice_male_b_breath_shock_alert_02"
+ ],
+ "npc_m_tod": [
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_01.voice_male_b_death_low_01",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_02.voice_male_b_death_low_02",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_03.voice_male_b_death_low_03",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_04.voice_male_b_death_low_04",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_05.voice_male_b_death_low_05",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_06.voice_male_b_death_low_06",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_07.voice_male_b_death_low_07",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_08.voice_male_b_death_low_08",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_09.voice_male_b_death_low_09",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_death_low_10.voice_male_b_death_low_10"
+ ],
+ "npc_treffer": [
+  "/Game/MaleCharVocLITE/Wavs/Combat/Hit_Reactions/VOXReac_HitReaction_HA_MaleCharVoc_01_Wav.VOXReac_HitReaction_HA_MaleCharVoc_01_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Hit_Reactions/VOXReac_HitReaction_HA_MaleCharVoc_04_Wav.VOXReac_HitReaction_HA_MaleCharVoc_04_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Hit_Reactions/VOXReac_HitReaction_HA_MaleCharVoc_31_Wav.VOXReac_HitReaction_HA_MaleCharVoc_31_Wav",
+  "/Game/MaleCharVocLITE/Wavs/Combat/Hit_Reactions/VOXReac_HitReaction_HA_MaleCharVoc_36_Wav.VOXReac_HitReaction_HA_MaleCharVoc_36_Wav"
+ ],
+ "npc_w_keuchen": [
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_breath_out_of_air_01.voice_female_a_breath_out_of_air_01",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_breath_quick_01.voice_female_a_breath_quick_01",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_breath_quick_02.voice_female_a_breath_quick_02"
+ ],
+ "npc_w_schrei": [
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_01.voice_female_b_scream_01",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_02.voice_female_b_scream_02",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_03.voice_female_b_scream_03",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_04.voice_female_b_scream_04",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_05.voice_female_b_scream_05",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_06.voice_female_b_scream_06",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_07.voice_female_b_scream_07",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_08.voice_female_b_scream_08",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_09.voice_female_b_scream_09",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_10.voice_female_b_scream_10",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_11.voice_female_b_scream_11",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_12.voice_female_b_scream_12",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_13.voice_female_b_scream_13",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_scream_14.voice_female_b_scream_14"
+ ],
+ "npc_w_tod": [
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_01.voice_female_b_death_01",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_02.voice_female_b_death_02",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_03.voice_female_b_death_03",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_04.voice_female_b_death_04",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_05.voice_female_b_death_05",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_06.voice_female_b_death_06",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_07.voice_female_b_death_07",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_08.voice_female_b_death_08",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_09.voice_female_b_death_09",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_10.voice_female_b_death_10",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_11.voice_female_b_death_11",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_12.voice_female_b_death_12",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_13.voice_female_b_death_13",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_death_14.voice_female_b_death_14"
+ ],
+ "npc_w_treffer": [
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_01.voice_female_b_hurt_pain_mild_01",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_02.voice_female_b_hurt_pain_mild_02",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_03.voice_female_b_hurt_pain_mild_03",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_04.voice_female_b_hurt_pain_mild_04",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_05.voice_female_b_hurt_pain_mild_05",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_06.voice_female_b_hurt_pain_mild_06",
+  "/Game/HumanVocalizations/HumanFemaleB/Wavs/voice_female_b_hurt_pain_mild_07.voice_female_b_hurt_pain_mild_07"
+ ],
+ "pferd": [
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_01_Wav.Animal_Horse_01_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_02_Wav.Animal_Horse_02_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_03_Wav.Animal_Horse_03_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_04_Wav.Animal_Horse_04_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_05_Wav.Animal_Horse_05_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_06_Wav.Animal_Horse_06_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_07_Wav.Animal_Horse_07_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_08_Wav.Animal_Horse_08_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_09_Wav.Animal_Horse_09_Wav"
+ ],
+ "pferd_schritt": [
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_Walk_01_Wav.Animal_Horse_Walk_01_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_Walk_02_Wav.Animal_Horse_Walk_02_Wav",
+  "/Game/Anima_Sfx_Pack/WAV/Horse/Animal_Horse_Walk_03_Wav.Animal_Horse_Walk_03_Wav"
+ ],
+ "pistol": [
+  "/Game/FreeWeaponSFX/Wav/Handgun/Gunshots/sfx_wpn_hgn_gunshot_01.sfx_wpn_hgn_gunshot_01",
+  "/Game/FreeWeaponSFX/Wav/Handgun/Gunshots/sfx_wpn_hgn_gunshot_02.sfx_wpn_hgn_gunshot_02",
+  "/Game/FreeWeaponSFX/Wav/Handgun/Gunshots/sfx_wpn_hgn_gunshot_03.sfx_wpn_hgn_gunshot_03"
+ ],
+ "schritt_erde": [
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_1.Footstep_Dirt_Boots_Walk_1",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_2.Footstep_Dirt_Boots_Walk_2",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_3.Footstep_Dirt_Boots_Walk_3",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_4.Footstep_Dirt_Boots_Walk_4",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_5.Footstep_Dirt_Boots_Walk_5",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_6.Footstep_Dirt_Boots_Walk_6",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_7.Footstep_Dirt_Boots_Walk_7",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Walk_8.Footstep_Dirt_Boots_Walk_8"
+ ],
+ "schritt_erde_lauf": [
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_1.Footstep_Dirt_Boots_Run_1",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_2.Footstep_Dirt_Boots_Run_2",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_3.Footstep_Dirt_Boots_Run_3",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_4.Footstep_Dirt_Boots_Run_4",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_5.Footstep_Dirt_Boots_Run_5",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_6.Footstep_Dirt_Boots_Run_6",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_7.Footstep_Dirt_Boots_Run_7",
+  "/Game/Essential_Foosteps_SK/WAV/Dirt/Footstep_Dirt_Boots_Run_8.Footstep_Dirt_Boots_Run_8"
+ ],
+ "schritt_holz": [
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_1.Footstep_Wood_Boots_Walk_1",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_2.Footstep_Wood_Boots_Walk_2",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_3.Footstep_Wood_Boots_Walk_3",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_4.Footstep_Wood_Boots_Walk_4",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_5.Footstep_Wood_Boots_Walk_5",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_6.Footstep_Wood_Boots_Walk_6",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_7.Footstep_Wood_Boots_Walk_7",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Walk_8.Footstep_Wood_Boots_Walk_8"
+ ],
+ "schritt_holz_lauf": [
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_1.Footstep_Wood_Boots_Run_1",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_2.Footstep_Wood_Boots_Run_2",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_3.Footstep_Wood_Boots_Run_3",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_4.Footstep_Wood_Boots_Run_4",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_5.Footstep_Wood_Boots_Run_5",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_6.Footstep_Wood_Boots_Run_6",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_7.Footstep_Wood_Boots_Run_7",
+  "/Game/Essential_Foosteps_SK/WAV/Wood/Footstep_Wood_Boots_Run_8.Footstep_Wood_Boots_Run_8"
+ ],
+ "schritt_stein": [
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_1.Footstep_Concrete_Boots_Walk_1",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_2.Footstep_Concrete_Boots_Walk_2",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_3.Footstep_Concrete_Boots_Walk_3",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_4.Footstep_Concrete_Boots_Walk_4",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_5.Footstep_Concrete_Boots_Walk_5",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_6.Footstep_Concrete_Boots_Walk_6",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_7.Footstep_Concrete_Boots_Walk_7",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Walk_8.Footstep_Concrete_Boots_Walk_8"
+ ],
+ "schritt_stein_lauf": [
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_1.Footstep_Concrete_Boots_Run_1",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_2.Footstep_Concrete_Boots_Run_2",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_3.Footstep_Concrete_Boots_Run_3",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_4.Footstep_Concrete_Boots_Run_4",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_5.Footstep_Concrete_Boots_Run_5",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_6.Footstep_Concrete_Boots_Run_6",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_7.Footstep_Concrete_Boots_Run_7",
+  "/Game/Essential_Foosteps_SK/WAV/Concrete/Footstep_Concrete_Boots_Run_8.Footstep_Concrete_Boots_Run_8"
+ ],
+ "shot": [
+  "/Game/FreeWeaponSFX/Wav/Shotgun/Gunshots/sfx_wpn_sgn_gunshot_01.sfx_wpn_sgn_gunshot_01",
+  "/Game/FreeWeaponSFX/Wav/Shotgun/Gunshots/sfx_wpn_sgn_gunshot_02.sfx_wpn_sgn_gunshot_02",
+  "/Game/FreeWeaponSFX/Wav/Shotgun/Gunshots/sfx_wpn_sgn_gunshot_03.sfx_wpn_sgn_gunshot_03"
+ ],
+ "spieler_m_angriff": [
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_01.voice_male_b_attack_set1_01",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_02.voice_male_b_attack_set1_02",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_03.voice_male_b_attack_set1_03",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_04.voice_male_b_attack_set1_04",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_05.voice_male_b_attack_set1_05",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_06.voice_male_b_attack_set1_06",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_attack_set1_07.voice_male_b_attack_set1_07"
+ ],
+ "spieler_m_treffer": [
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_01.voice_male_b_hurt_pain_set_1_01",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_02.voice_male_b_hurt_pain_set_1_02",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_03.voice_male_b_hurt_pain_set_1_03",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_04.voice_male_b_hurt_pain_set_1_04",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_05.voice_male_b_hurt_pain_set_1_05",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_06.voice_male_b_hurt_pain_set_1_06",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_1_07.voice_male_b_hurt_pain_set_1_07",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_01.voice_male_b_hurt_pain_set_2_01",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_02.voice_male_b_hurt_pain_set_2_02",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_03.voice_male_b_hurt_pain_set_2_03",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_04.voice_male_b_hurt_pain_set_2_04",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_05.voice_male_b_hurt_pain_set_2_05",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_06.voice_male_b_hurt_pain_set_2_06",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_07.voice_male_b_hurt_pain_set_2_07",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_08.voice_male_b_hurt_pain_set_2_08",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_09.voice_male_b_hurt_pain_set_2_09",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_10.voice_male_b_hurt_pain_set_2_10",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_11.voice_male_b_hurt_pain_set_2_11",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_12.voice_male_b_hurt_pain_set_2_12",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_13.voice_male_b_hurt_pain_set_2_13",
+  "/Game/HumanVocalizations/HumanMaleB/Wavs/voice_male_b_hurt_pain_set_2_14.voice_male_b_hurt_pain_set_2_14"
+ ],
+ "spieler_w_angriff": [
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_01.voice_female_a_attack_01",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_02.voice_female_a_attack_02",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_03.voice_female_a_attack_03",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_04.voice_female_a_attack_04",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_05.voice_female_a_attack_05",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_06.voice_female_a_attack_06",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_07.voice_female_a_attack_07",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_08.voice_female_a_attack_08",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_09.voice_female_a_attack_09",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_10.voice_female_a_attack_10",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_11.voice_female_a_attack_11",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_12.voice_female_a_attack_12",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_13.voice_female_a_attack_13",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_attack_14.voice_female_a_attack_14"
+ ],
+ "spieler_w_treffer": [
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_01.voice_female_a_hurt_pain_01",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_02.voice_female_a_hurt_pain_02",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_03.voice_female_a_hurt_pain_03",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_04.voice_female_a_hurt_pain_04",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_05.voice_female_a_hurt_pain_05",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_06.voice_female_a_hurt_pain_06",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_07.voice_female_a_hurt_pain_07",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_08.voice_female_a_hurt_pain_08",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_09.voice_female_a_hurt_pain_09",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_10.voice_female_a_hurt_pain_10",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_11.voice_female_a_hurt_pain_11",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_12.voice_female_a_hurt_pain_12",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_13.voice_female_a_hurt_pain_13",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_14.voice_female_a_hurt_pain_14",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_15.voice_female_a_hurt_pain_15",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_16.voice_female_a_hurt_pain_16",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_17.voice_female_a_hurt_pain_17",
+  "/Game/HumanVocalizations/HumanFemaleA/Wavs/voice_female_a_hurt_pain_18.voice_female_a_hurt_pain_18"
+ ],
+ "swish": [
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Swoosh/Swoosh_1.Swoosh_1",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Swoosh/Swoosh_2.Swoosh_2",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Swoosh/Swoosh_3.Swoosh_3",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Swoosh/Swoosh_4.Swoosh_4",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Swoosh/Swoosh_5.Swoosh_5",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Swoosh/Swoosh_6.Swoosh_6",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Medium/Standard/MOVEActv_Medium_HA_WHOOSH_04_Wav.MOVEActv_Medium_HA_WHOOSH_04_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Medium/Standard/MOVEActv_Medium_HA_WHOOSH_09_Wav.MOVEActv_Medium_HA_WHOOSH_09_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Medium/Standard/MOVEActv_Medium_HA_WHOOSH_17_Wav.MOVEActv_Medium_HA_WHOOSH_17_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Short/Standard/MOVEActv_Short_HA_WHOOSH_01_Wav.MOVEActv_Short_HA_WHOOSH_01_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Short/Standard/MOVEActv_Short_HA_WHOOSH_08_Wav.MOVEActv_Short_HA_WHOOSH_08_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Short/Standard/MOVEActv_Short_HA_WHOOSH_11_Wav.MOVEActv_Short_HA_WHOOSH_11_Wav"
+ ],
+ "swish_schwer": [
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Medium/Heavy/MOVEActv_MediumHeavy_HA_WHOOSH_04_Wav.MOVEActv_MediumHeavy_HA_WHOOSH_04_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Medium/Heavy/MOVEActv_MediumHeavy_HA_WHOOSH_09_Wav.MOVEActv_MediumHeavy_HA_WHOOSH_09_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Medium/Heavy/MOVEActv_MediumHeavy_HA_WHOOSH_17_Wav.MOVEActv_MediumHeavy_HA_WHOOSH_17_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Short/Heavy/MOVEActv_ShortHeavy_HA_WHOOSH_01_Wav.MOVEActv_ShortHeavy_HA_WHOOSH_01_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Short/Heavy/MOVEActv_ShortHeavy_HA_WHOOSH_08_Wav.MOVEActv_ShortHeavy_HA_WHOOSH_08_Wav",
+  "/Game/WhooshSFXPackLite/Wavs/Whooshes_SFX_Pack_Lite/Short/Heavy/MOVEActv_ShortHeavy_HA_WHOOSH_11_Wav.MOVEActv_ShortHeavy_HA_WHOOSH_11_Wav"
+ ],
+ "ziehen": [
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Unsheathe/Sword_Unsheathe_1.Sword_Unsheathe_1",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Unsheathe/Sword_Unsheathe_2.Sword_Unsheathe_2",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Unsheathe/Sword_Unsheathe_3.Sword_Unsheathe_3",
+  "/Game/RealisticSwordSoundEffects/Wavs/Sword_Unsheathe/Sword_Unsheathe_4.Sword_Unsheathe_4"
+ ]
+}

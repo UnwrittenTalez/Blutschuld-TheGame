@@ -58,6 +58,37 @@ Gebaut: Altstadt (1660 Bauteile des Grundrisses), Materialien, Terrain3D-Geländ
 Noch offen gegenüber UE: Innenräume, andere Bezirke, Tageslauf, verlöschende Fensterkerzen, drehendes Mühlrad, schiefe alte Häuser, Vignette.
 Das Abnahmekriterium (SELFTEST-Zeilen) prüft Spielabläufe; für Phase 1 allein gibt es in UE keine Sollwerte.
 
+## Stand Phase 2 (22.12.2026)
+
+Gebaut: Autoloads `Game` (`src/core/game_state.gd`, Kampagne und Speichern als JSON in `user://saves/`) und `Director` (`src/core/night_director.gd`, Phase-2-Teil: Meldungen, Schleier, Zeugen, Trefferstopp, Zeitlupe).
+Daten: `data/quests.json`, `dialogs.json`, `sounds.json` 1:1 aus UE; Waffen, Gaben, Bluttraeume, Spielwerte und Gegnerwerte als JSON (Aufbau: `docs/DATEN.md`).
+Spielfigur `src/characters/player_character.gd`: Bewegung, Ducken, Rennen, Ausweichen mit Konter, Schattenschritt, leichte Kombo, schwerer Hieb, Blocken/Parieren, Ausdauer, Waffenwechsel, Pistole, Zielerfassung, Blutgaben, Leichen tragen; zwei Kameras (V).
+Gegner `src/characters/npc.gd`: Kampfteil von BSNPC (Treffer, Deckung, Blutung, Taumeln, Bewusstlosigkeit, Wuchtschlag, hoechstens zwei Angreifer).
+Figuren und Waffen sind Platzhalter aus Grundformen, bis die eigenen Modelle (Meshy/Mesh2Motion) da sind. Pruefbilder: `production/qa/evidence/p2_*.png`.
+
+- Steuerung wie UE: WASD, Maus, Linksklick/Q leicht, Rechtsklick/R schwer, Alt/Daumentaste blocken, Umschalt tippen = ausweichen, halten = rennen, Strg/C ducken, X Waffe, G Pistole, Mitte/T Ziel, E aufheben, 1-4 Gaben, V Kamera.
+- Selbsttest: `godot --headless --path . -- --bs-selftest`. Kampfbilder: `godot --path . -- --bs-combat-shots`. Flugkamera: `-- --bs-fly`.
+
+Abgleich mit `Saved/Logs/SelfTest.log` (UE):
+
+| SELFTEST-Zeile | UE | Godot |
+|---|---|---|
+| Spieldaten | 20 Gaben, 35 Quests, 40 Dialoge, 3 Bluttraeume | gleich |
+| Neues Spiel | Jakob Albers, Aussehen 1, Modell HeldM | gleich |
+| Leichter Angriff 1 | Kombo 0, 90 -> 90 (Schlag vorgemerkt, Figur taumelte) | Kombo 1, 90 -> 69 |
+| Leichter Angriff 2/3 | 69 -> 45, 45 -> 10 | gleich |
+| Nach schwerem Hieb | Zustand 13, Leben -37, besiegt 1 | gleich |
+| Ausweichen | unverwundbar=1 | gleich |
+| Saebel | 90 -> 42, blutet 1, Ausdauer 85, Deckung 0, Abstand 150, Zustand 8, Sicht 1, Kombo 1 | gleich |
+| Parade | 2, taumelt 1, 100 -> 100 | gleich |
+| Block | 1, Wuchtschlag 0, Ausdauer 100 -> 84, blockt 0 | gleich |
+| Totschlaeger | 13 -> 13, bewusstlos 1 | gleich |
+| Pistole | Abstand 450, Sicht 1, Zustand 8, erfasst 1, 80 -> 10, geladen 0, Schleier 0 -> 5 | gleich |
+| Nachladen / Nach dem Laden | 1 / geladen 1, Kugeln 1 | gleich |
+
+Offen fuer spaetere Phasen: Raeume und Waffe aufheben in der Gruft (Phase 4), Naechte 2-5, Quests, Dialoge, Kuss/Biss, Wahrnehmung (Phase 3), HUD mit Uebersetzungstabellen (Phase 5).
+Die Abweichung beim ersten leichten Schlag kommt aus der Gegner-KI: in UE trifft der Gegner zuerst. Die Folgewerte stimmen ueberein.
+
 ## Assets
 
 - Modelle: Meshy-FBX aus `<UE_5.8>/Assets/Charaktere` → glTF (Blender) → Mesh2Motion (Skelett/Animation) → `assets/characters/`.

@@ -1,0 +1,3360 @@
+{
+ "dialogs": [
+  {
+   "id": "haller_tuer",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Dr. Friedrich Haller",
+     "text": "Herein, schnell. Fass nichts an. \u2013 Ich wei\u00df, was du bist. Ich habe so etwas schon einmal gesehen, 1824, in der Nacht, als man die beiden St\u00e4dte vereinigte. \u00dcber diese Nacht rede ich nicht. Der Keller hat keine Fenster, da kommt keine Sonne hin. Aber umsonst ist nichts, auch nicht f\u00fcr Tote.",
+     "options": [
+      {
+       "text": "Ich bezahle. Was kostet ein Keller ohne Fenster?",
+       "next": "bezahlen"
+      },
+      {
+       "text": "Trink von mir. Dann geh\u00f6rst du zu mir \u2013 und ich passe auf dich auf.",
+       "next": "binden"
+      },
+      {
+       "text": "Keine Zeit f\u00fcr Vortr\u00e4ge, Doktor. Riegel zu.",
+       "tag": "ungeduldig",
+       "next": "bezahlen"
+      },
+      {
+       "text": "Ich k\u00f6nnte dich einfach austrinken. Hier. Jetzt.",
+       "tag": "bestie",
+       "next": "bestie"
+      }
+     ]
+    },
+    {
+     "id": "bezahlen",
+     "speaker": "Dr. Friedrich Haller",
+     "text": "Zehn Taler. Oder du schuldest mir etwas. Unter euresgleichen nennt man das wohl eine Gef\u00e4lligkeit.",
+     "options": [
+      {
+       "text": "Hier. Zehn Taler aus der Lohnt\u00fcte der Gasgesellschaft.",
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 10
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -10
+        },
+        {
+         "op": "decision",
+         "quest": "q02_sonnenaufgang",
+         "value": "bezahlt"
+        },
+        {
+         "op": "give",
+         "item": "bloodbags",
+         "value": 1
+        },
+        {
+         "op": "complete_quest",
+         "quest": "q02_sonnenaufgang"
+        },
+        {
+         "op": "ending",
+         "value": "win"
+        }
+       ]
+      },
+      {
+       "text": "Schreib es an. Ich schulde dir etwas.",
+       "effects": [
+        {
+         "op": "add_debt",
+         "party": "Dr. Friedrich Haller",
+         "size": "klein",
+         "owe": "true",
+         "reason": "Ein Keller ohne Fenster in deiner ersten Nacht."
+        },
+        {
+         "op": "relation",
+         "name": "Dr. Friedrich Haller",
+         "value": 1
+        },
+        {
+         "op": "decision",
+         "quest": "q02_sonnenaufgang",
+         "value": "schuld"
+        },
+        {
+         "op": "complete_quest",
+         "quest": "q02_sonnenaufgang"
+        },
+        {
+         "op": "ending",
+         "value": "win"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "binden",
+     "speaker": "Dr. Friedrich Haller",
+     "text": "Dein Blut? \u2026 Ich bin einundsechzig. Ich habe Angst vor dem Sterben, nicht vor dir. Wenn ich das tue, dann weil ich es will. Erkl\u00e4r mir, was es mit mir macht.",
+     "options": [
+      {
+       "text": "Du wirst st\u00e4rker und alterst langsamer. Und du wirst abh\u00e4ngig \u2013 von mir. Das ist die Wahrheit.",
+       "effects": [
+        {
+         "op": "add_bound",
+         "name": "Dr. Friedrich Haller",
+         "skill": "wundarzt",
+         "consent": "true"
+        },
+        {
+         "op": "relation",
+         "name": "Dr. Friedrich Haller",
+         "value": 2
+        },
+        {
+         "op": "decision",
+         "quest": "q02_sonnenaufgang",
+         "value": "gebunden"
+        },
+        {
+         "op": "give",
+         "item": "bloodbags",
+         "value": 2
+        },
+        {
+         "op": "complete_quest",
+         "quest": "q02_sonnenaufgang"
+        },
+        {
+         "op": "ending",
+         "value": "win"
+        }
+       ]
+      },
+      {
+       "text": "Du musst es nicht verstehen. Trink.",
+       "tag": "einschuechtern",
+       "effects": [
+        {
+         "op": "add_bound",
+         "name": "Dr. Friedrich Haller",
+         "skill": "wundarzt",
+         "consent": "false"
+        },
+        {
+         "op": "relation",
+         "name": "Dr. Friedrich Haller",
+         "value": -2
+        },
+        {
+         "op": "decision",
+         "quest": "q02_sonnenaufgang",
+         "value": "gebunden_zwang"
+        },
+        {
+         "op": "complete_quest",
+         "quest": "q02_sonnenaufgang"
+        },
+        {
+         "op": "ending",
+         "value": "win"
+        }
+       ]
+      },
+      {
+       "text": "Vergiss es. Ich bezahle lieber.",
+       "next": "bezahlen"
+      }
+     ]
+    },
+    {
+     "id": "bestie",
+     "speaker": "Dr. Friedrich Haller",
+     "text": "Er weicht nicht zur\u00fcck. \u00bbDann tu es. Aber um halb sieben stehst du drau\u00dfen in der Sonne \u2013 und niemand in Hannover macht dir die T\u00fcr auf.\u00ab",
+     "options": [
+      {
+       "text": "\u2026 Nein. Verzeih. Das war nicht ich.",
+       "next": "bezahlen"
+      },
+      {
+       "text": "Du hast recht. Riegel zu.",
+       "next": "bezahlen"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schenke",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Hinrich Ohlendorf",
+     "text": "Na, so sp\u00e4t noch auf der Runde? Setz dich ans Feuer, drau\u00dfen ist's kalt. Ein Broyhan geht aufs Haus \u2013 du siehst aus, als h\u00e4ttest du seit Tagen nichts gegessen.",
+     "options": [
+      {
+       "text": "Was ist los, Hinrich? Du bist blass wie ich.",
+       "conds": [
+        {
+         "type": "quest_active",
+         "flag": "side_hinrichs_schenke"
+        },
+        {
+         "type": "not_flag",
+         "flag": "hinrich_bande"
+        }
+       ],
+       "next": "bande"
+      },
+      {
+       "text": "Die kommen nicht wieder, Hinrich.",
+       "conds": [
+        {
+         "type": "var_min",
+         "target": "down_eintreiber",
+         "value": 3
+        },
+        {
+         "type": "not_flag",
+         "flag": "hinrich_dank"
+        }
+       ],
+       "next": "dank"
+      },
+      {
+       "text": "Was erz\u00e4hlt man sich, Hinrich?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Nur einen Krug Wasser, Hinrich.",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "relation",
+         "name": "Hinrich Ohlendorf",
+         "value": 0.5
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Ich such jemanden. Ein Herr im schwarzen Rock, Advokatenh\u00e4nde, vielleicht hier gewesen?",
+       "minutes": 5,
+       "next": "frage"
+      },
+      {
+       "text": "Hast du einen Keller, in dem man den Tag verschl\u00e4ft?",
+       "minutes": 4,
+       "next": "keller"
+      },
+      {
+       "text": "Branntwein. Schnell.",
+       "tag": "ungeduldig",
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -1
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Komm mal hinter dem Tresen hervor.",
+       "tag": "bestie",
+       "effects": [
+        {
+         "op": "add_schleier",
+         "value": 4,
+         "reason": "Hinrich greift nach dem Kn\u00fcppel und ruft nach der Wache."
+        },
+        {
+         "op": "relation",
+         "name": "Hinrich Ohlendorf",
+         "value": -2
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "frage",
+     "speaker": "Hinrich Ohlendorf",
+     "text": "Schwarzer Rock? \u2026 Doch. Vor einer Woche. Hat mit Goldst\u00fccken bezahlt, als w\u00e4r's Kupfer, und nach dem Torschreiber am Steintor gefragt. Hat das Bier nicht anger\u00fchrt. Wie du gerade.",
+     "options": [
+      {
+       "text": "Danke, Hinrich.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "hinweis_elias_steintor"
+        },
+        {
+         "op": "relation",
+         "name": "Hinrich Ohlendorf",
+         "value": 1
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "keller",
+     "speaker": "Hinrich Ohlendorf",
+     "text": "Den Bierkeller? Da unten ist's dunkel wie im Grab und kalt wie im Dezember. Wenn du was brauchst \u2026 frag ich nicht, warum. Aber der Rat z\u00e4hlt mit, wer bei mir ein und aus geht.",
+     "options": [
+      {
+       "text": "Ich nehme ihn. Und ich schulde dir was.",
+       "effects": [
+        {
+         "op": "unlock_shelter",
+         "shelter": "shelter_schenke"
+        },
+        {
+         "op": "add_debt",
+         "party": "Hinrich Ohlendorf",
+         "size": "klein",
+         "owe": "true",
+         "reason": "Der Bierkeller unter der Broyhan-Schenke"
+        },
+        {
+         "op": "relation",
+         "name": "Hinrich Ohlendorf",
+         "value": 1
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Sp\u00e4ter vielleicht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "bande",
+     "speaker": "Hinrich Ohlendorf",
+     "text": "Er senkt die Stimme. \u00bbLeute vom Hof. Kommen jede Nacht, nehmen die Kasse, schlagen meine G\u00e4ste. Der Rat sagt, das ist Sache des Grafen. Der Graf sagt, er wei\u00df von nichts.\u00ab Drau\u00dfen knirschen Stiefel. \u00bbDa. Da sind sie schon.\u00ab",
+     "options": [
+      {
+       "text": "Stell dich hinter den Tresen.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "hinrich_bande"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "dank",
+     "speaker": "Hinrich Ohlendorf",
+     "text": "Hinrich stellt einen Krug vor dich, den du nicht trinken wirst. \u00bbEin Broyhan auf Lebenszeit. Und der Keller geh\u00f6rt dir, wann immer du willst. Wer so zuschl\u00e4gt, fragt man nicht, warum er kein Bier mag.\u00ab",
+     "options": [
+      {
+       "text": "Danke, Hinrich.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "hinrich_dank"
+        },
+        {
+         "op": "unlock_shelter",
+         "shelter": "shelter_schenke"
+        },
+        {
+         "op": "relation",
+         "name": "Hinrich Ohlendorf",
+         "value": 2
+        },
+        {
+         "op": "give",
+         "item": "money",
+         "value": 6
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "Hinrich Ohlendorf",
+     "text": "Er wischt den Tresen, ohne hinzusehen. \u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Danke, Hinrich.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fiete",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Fiete Ahlers",
+     "text": "Noch 'ne Waise. Willkommen unter den M\u00fchlen, Lichtbringer. Hier gibt's keine H\u00f6fe, keine Vertr\u00e4ge, kein Register. Nur Leute, die's eigentlich nicht geben d\u00fcrfte \u2013 und 'n Lied auf den K\u00f6nig, wenn einer Lust hat.",
+     "options": [
+      {
+       "text": "Ich will wissen, wer mich gemacht hat.",
+       "effects": [
+        {
+         "op": "relation",
+         "name": "Fiete Ahlers",
+         "value": 1
+        },
+        {
+         "op": "set_flag",
+         "flag": "ertrunkene_kontakt"
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Ich brauche einen Ort f\u00fcr den Tag.",
+       "effects": [
+        {
+         "op": "unlock_shelter",
+         "shelter": "shelter_muehle"
+        },
+        {
+         "op": "relation",
+         "name": "Fiete Ahlers",
+         "value": 1
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Spar dir das Seemannsgarn. Was willst du daf\u00fcr?",
+       "tag": "ungeduldig",
+       "effects": [
+        {
+         "op": "add_debt",
+         "party": "Fiete Ahlers",
+         "faction": "ertrunkene",
+         "size": "klein",
+         "owe": "true",
+         "reason": "M\u00fchlenkeller der Ertrunkenen"
+        },
+        {
+         "op": "unlock_shelter",
+         "shelter": "shelter_muehle"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ballhof",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Pf\u00f6rtner des Ballhofs",
+     "text": "Neutraler Boden seit dem Leinevertrag. Heute tagt hier niemand. Komm wieder, wenn das Gericht dich ruft \u2013 und das wird es.",
+     "options": [
+      {
+       "text": "Verstanden.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torschreiber",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Torschreiberei",
+     "text": "Die L\u00e4den sind zu. Durch einen Spalt siehst du ein aufgeschlagenes Kontorbuch: Ein- und Ausg\u00e4nge der Nacht, sauber verbucht \u2013 in roter Tinte, die nicht ganz trocknen will.",
+     "options": [
+      {
+       "text": "Die letzte Zeile lesen.",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "torbuch_gelesen"
+        },
+        {
+         "op": "toast",
+         "text": "\u00bb3. Oktober. Eine Waise. Kirchhof St. Nikolai. Erledigt: \u2013\u00ab Die Spalte ist leer.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "marktkirche_turm",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Turmpforte der Marktkirche",
+     "text": "97 Meter Backstein \u00fcber dir. Oben schl\u00e4ft der T\u00fcrmer neben der Feuerglocke. Die Pforte ist verriegelt.",
+     "options": [
+      {
+       "text": "Den Riegel mit Gewalt aufbrechen.",
+       "tag": "bestie",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "turm_offen"
+        },
+        {
+         "op": "add_schleier",
+         "value": 3,
+         "reason": "Holz splittert, irgendwo bellt ein Hund."
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Umkehren.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rathaus_archiv",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Ratsdiener",
+     "text": "Ein Mann mit Blendlaterne und roter Armbinde sitzt auf der Treppe. \u00bbDas Archiv ist geschlossen. Die K\u00e4mmerin empf\u00e4ngt nur, wer im Register steht. Stehst du im Register?\u00ab",
+     "options": [
+      {
+       "text": "F\u00fcnf Taler, und du hast mich nie gesehen.",
+       "conds": [
+        {
+         "type": "quest_active",
+         "flag": "q05_akte_brandt"
+        },
+        {
+         "type": "money_min",
+         "value": 5
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -5
+        },
+        {
+         "op": "set_flag",
+         "flag": "archiv_spaehen"
+        },
+        {
+         "op": "toast",
+         "text": "Die M\u00fcnzen verschwinden. Er dreht sich zur Wand und z\u00e4hlt die Steine.",
+         "seconds": 4
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "[Ihn niederschlagen]",
+       "conds": [
+        {
+         "type": "quest_active",
+         "flag": "q05_akte_brandt"
+        }
+       ],
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "archiv_spaehen"
+        },
+        {
+         "op": "add_schleier",
+         "value": 5,
+         "reason": "Der Ratsdiener schl\u00e4gt mit dem Kopf auf die Stufe."
+        },
+        {
+         "op": "toast",
+         "text": "Ein Schlag, ein dumpfes Ger\u00e4usch. Die Blendlaterne rollt die Treppe hinunter.",
+         "seconds": 4
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Noch nicht.",
+       "next": "end"
+      },
+      {
+       "text": "Geh schlafen.",
+       "tag": "einschuechtern",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "archiv_spaehen"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "muehle",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Leinem\u00fchle",
+     "text": "Das Wasserrad mahlt im Dunkeln. In das nasse Holz ist ein Zeichen geritzt: eine Welle \u00fcber einer Krone, durchgestrichen.",
+     "options": [
+      {
+       "text": "Das Zeichen der Ertrunkenen. Merken.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "zeichen_ertrunkene"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gasometer_ventil",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Hauptschieber der Gasanstalt",
+     "text": "Ein mannshohes Handrad, rot gestrichen. Von hier aus l\u00e4uft das Gas in die ganze Altstadt. Du kennst diesen Schieber aus deiner Lehrzeit.",
+     "options": [
+      {
+       "text": "Zudrehen und das Gest\u00e4nge verbiegen.",
+       "conds": [
+        {
+         "type": "night_min",
+         "value": 15
+        }
+       ],
+       "effects": [
+        {
+         "op": "sabotage_gasometer"
+        },
+        {
+         "op": "add_schleier",
+         "value": 6,
+         "reason": "Die Heizer schreien Alarm."
+        },
+        {
+         "op": "relation",
+         "name": "Fiete Ahlers",
+         "value": 2
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Noch nicht. Nicht vor der Nacht der Schulden.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kneipe",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Wirtin der Arbeiterkneipe",
+     "text": "Heute nicht. Und wenn doch, dann nicht so. Du riechst nach Keller und nach Kirchhof.",
+     "options": [
+      {
+       "text": "Schon gut.",
+       "next": "end"
+      },
+      {
+       "text": "Sieh mir in die Augen.",
+       "tag": "einschuechtern",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "kneipe_eingelassen"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "friederikenstift",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "W\u00e4rterin Lena",
+     "text": "Nachtwache im Friederikenstift. Sie mustert dich lange. \u00bbSie sind krank. Das sehe ich. Kommen Sie wieder, wenn der Doktor schl\u00e4ft.\u00ab",
+     "options": [
+      {
+       "text": "Ich komme wieder.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "lena_getroffen"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hanna_saeule",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Waterloos\u00e4ule",
+     "text": "Sechsundvierzig Meter Sandstein, oben die Viktoria. Ein Posten der Garde dreht seine Runde. Hier, sagt man, trifft sich die Lichtmeisterin mit ihren Spitzeln.",
+     "options": [
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grenadier",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Gerhard, alter Grenadier",
+     "text": "\u00bbWaterloo. Achtzehnhundertf\u00fcnfzehn. Ich hab einen wie dich gesehen, damals, zwischen den Toten. Brandt hie\u00df der, der mit ihm sprach. Komm n\u00e4her, Kind. Ich hab nicht mehr viel Zeit.\u00ab",
+     "options": [
+      {
+       "text": "Erz\u00e4hl mir von Brandt.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "grenadier_getroffen"
+        },
+        {
+         "op": "potency",
+         "value": 0.25
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "portraetmaler",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Atelier",
+     "text": "Hinter der T\u00fcr riecht es nach Lein\u00f6l und Eisen. Auf einer Staffelei: eine junge Frau, so blass gemalt, dass die Leinwand durchscheint.",
+     "options": [
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bahnhof_halle",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Bahnhof",
+     "text": "Zwischen Ger\u00fcsten und Baugruben steht die h\u00f6lzerne Halle. In zwanzig N\u00e4chten f\u00e4hrt von hier der erste Zug nach Lehrte. \u00dcberall Kalklicht der Lichtwache.",
+     "options": [
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ball",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Lakai mit Maske",
+     "text": "\u00bbOhne Einladung des Grafen kein Zutritt zum Gro\u00dfen Garten. Und ohne Maske schon gar nicht.\u00ab",
+     "options": [
+      {
+       "text": "Ich komme wieder.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gasanstalt",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Gasanstalt Glocksee",
+     "text": "Retorten gl\u00fchen, Koksstaub liegt in der Luft. Hinter einem neuen Bretterzaun brennt Kalklicht: das Labor der Lichtwache.",
+     "options": [
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gruft_asche",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Gruft der Nikolaikapelle",
+     "text": "Ein H\u00e4ufchen Asche auf dem Steinboden, daneben ein Pflock aus Eschenholz und ein Fetzen schwarzer Rock. Das war Elias. Der, der dich gemacht hat. \u00dcber dir an der Wand, in seinem Blut: TRAU KEINEM HOF.",
+     "options": [
+      {
+       "text": "Eine Handvoll Asche einstecken.",
+       "conds": [
+        {
+         "type": "not_flag",
+         "flag": "asche_elias"
+        }
+       ],
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "asche_elias"
+        },
+        {
+         "op": "potency",
+         "value": 0.25
+        },
+        {
+         "op": "toast",
+         "text": "Die Asche ist noch warm. Sie riecht nach Tinte und Lindenbl\u00fcten.",
+         "seconds": 5
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Den Pflock mitnehmen.",
+       "conds": [
+        {
+         "type": "not_flag",
+         "flag": "pflock_elias"
+        }
+       ],
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "pflock_elias"
+        },
+        {
+         "op": "toast",
+         "text": "Eschenholz, frisch geschnitzt. Wer das tat, wusste genau, was er tat.",
+         "seconds": 5
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Gehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "haller_praxis",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Dr. Friedrich Haller",
+     "text": "Haller wischt sich die H\u00e4nde an der Sch\u00fcrze ab. \u00bbDu lebst. Na ja \u2013 du wei\u00dft, was ich meine. Unten im Keller steht eine Flasche f\u00fcr dich. Wie jede Nacht.\u00ab",
+     "options": [
+      {
+       "text": "Erz\u00e4hl mir von 1824, Doktor.",
+       "minutes": 4,
+       "next": "1824"
+      },
+      {
+       "text": "Ich gehe hinunter in den Keller.",
+       "effects": [
+        {
+         "op": "enter",
+         "id": "int_hallerkeller"
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Gute Nacht, Doktor.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "1824",
+     "speaker": "Dr. Friedrich Haller",
+     "text": "\u00bbNein.\u00ab Er schweigt lange. \u00bbIch war Wundarzt im Rathaus, in jener Nacht. Ich habe Wunden gen\u00e4ht, die sich von selbst wieder schlossen. Und einen Mann im schwarzen Rock gesehen, der nicht atmete. Mehr sage ich nicht.\u00ab",
+     "options": [
+      {
+       "text": "Danke, Doktor.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "haller_1824"
+        },
+        {
+         "op": "relation",
+         "name": "Dr. Friedrich Haller",
+         "value": 0.5
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "archiv_register",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Das Blutregister",
+     "text": "Ein Folioband, in Schweinsleder gebunden, auf einem Pult. Spalten in sauberer Kanzleischrift: Name \u2013 Erzeuger \u2013 Hof \u2013 Datum \u2013 Erledigt. Die Tinte ist rotbraun.",
+     "options": [
+      {
+       "text": "Den eigenen Eintrag suchen.",
+       "minutes": 5,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "register_eigener_eintrag"
+        },
+        {
+         "op": "toast",
+         "text": "\u00bb3. Okt. 1843. {name}, {anzuender} der Gasgesellschaft. Erzeuger: unbekannt. Hof: keiner. Waise \u2013 zu vernichten.\u00ab Die Spalte \u00bbErledigt\u00ab ist leer.",
+         "seconds": 7
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Nach dem Namen Brandt suchen.",
+       "minutes": 5,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "register_brandt"
+        },
+        {
+         "op": "toast",
+         "text": "Zwischen Juni und August 1815 ist eine Seite herausgeschnitten. Sauber, mit einem Federmesser.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Die Seite mit deinem Namen herausrei\u00dfen.",
+       "tag": "bestie",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "register_seite_gestohlen"
+        },
+        {
+         "op": "add_schleier",
+         "value": 5,
+         "reason": "Das Rei\u00dfen von Papier hallt durch das Gew\u00f6lbe."
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Das Buch zuschlagen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ratssaal_vertrag",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Gem\u00e4lde im Ratssaal",
+     "text": "\u00bbDie Vereinigung der St\u00e4dte, 1824\u00ab, in \u00d6l. Ein Saal voller Kerzen, zwei Tische, zwei H\u00f6fe. Zwischen ihnen ein Advokat im schwarzen Rock, die Feder in der Hand. Sein Gesicht ist \u00fcbermalt, die Farbe dar\u00fcber noch nicht ganz trocken.",
+     "options": [
+      {
+       "text": "N\u00e4her herantreten.",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "gemaelde_gesehen"
+        },
+        {
+         "op": "dream",
+         "id": "traum_1824"
+        },
+        {
+         "op": "toast",
+         "text": "Unter dem Firnis siehst du seine Hand. Deine Hand. Das Blut erinnert sich \u2013 ein Blutraum wartet auf den Tag.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ballhof_anklagebank",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Anklagebank des Waisengerichts",
+     "text": "Ein K\u00e4fig aus Eisenst\u00e4ben mitten im Saal, die Bank darin von Fingern\u00e4geln zerkratzt. Hier stehen Waisen vor Rat und Hof. Rechts das rote Banner der Altstadt, links das blaue des Grafen.",
+     "options": [
+      {
+       "text": "Die Kratzer lesen.",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "anklagebank_gelesen"
+        },
+        {
+         "op": "toast",
+         "text": "Namen, Striche, ein Datum: 1824. Und tiefer als alles andere: ICH HABE NICHT GEFRAGT, OB ICH STERBEN WILL.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "int_gewoelbe",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Wandteppich",
+     "text": "Hinter dem Wandteppich zieht es kalt. Die Mauer darunter ist j\u00fcnger als das Schloss: grobe Ziegel, eilig gesetzt, der M\u00f6rtel br\u00f6ckelt. In einen Stein ist eine Jahreszahl geritzt: 1694.",
+     "options": [
+      {
+       "text": "Die Ziegel herausbrechen.",
+       "minutes": 15,
+       "conds": [
+        {
+         "type": "blood_min",
+         "value": 30
+        }
+       ],
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "schloss_gewoelbe"
+        },
+        {
+         "op": "add_schleier",
+         "value": 3,
+         "reason": "Steine poltern durch das schlafende Schloss."
+        },
+        {
+         "op": "toast",
+         "text": "Ein Loch, gerade gro\u00df genug. Dahinter Dunkel, und ein Geruch nach altem Blut.",
+         "seconds": 5
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Den Teppich zur\u00fcckh\u00e4ngen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gewoelbe_schlaefer",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Der Schl\u00e4fer",
+     "text": "Ein Sarkophag, mit drei Eisenb\u00e4ndern verschlossen. Darunter atmet etwas \u2013 langsam, einmal in der Minute. Der Stein ist warm.",
+     "options": [
+      {
+       "text": "Die Hand auf den Stein legen.",
+       "conds": [
+        {
+         "type": "not_flag",
+         "flag": "schlaefer_beruehrt"
+        }
+       ],
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "schlaefer_beruehrt"
+        },
+        {
+         "op": "potency",
+         "value": 0.5
+        },
+        {
+         "op": "add_humanity",
+         "value": -0.5
+        },
+        {
+         "op": "toast",
+         "text": "Eine Stimme in deinem Blut, alt wie die Leine: \u00bbDu riechst nach ihm. Nach Elias. Komm wieder, wenn du Hunger hast.\u00ab",
+         "seconds": 7
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Die Eisenb\u00e4nder l\u00f6sen.",
+       "tag": "bestie",
+       "effects": [
+        {
+         "op": "toast",
+         "text": "Das Eisen ist mit Silber verl\u00f6tet. Es brennt dir die Finger bis auf die Knochen.",
+         "seconds": 5
+        },
+        {
+         "op": "add_humanity",
+         "value": -0.25
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Zur\u00fcckweichen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rittersaal_fluegel",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Fl\u00fcgel im Rittersaal",
+     "text": "Ein Fl\u00fcgel von Broadwood, aufgeklappt. Auf dem Notenpult liegt keine Partitur, sondern die G\u00e4steliste des n\u00e4chsten Hofkonzerts: drei Namen abgehakt, neben zwei weiteren ein Blutstropfen.",
+     "options": [
+      {
+       "text": "Die Liste lesen.",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "gaesteliste_gesehen"
+        },
+        {
+         "op": "toast",
+         "text": "Neben den Blutstropfen: \u00bbAmalie v. W.\u00ab und \u00bbDer Torschreiber\u00ab.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Einen Ton anschlagen.",
+       "effects": [
+        {
+         "op": "sound",
+         "name": "bell"
+        },
+        {
+         "op": "add_schleier",
+         "value": 1,
+         "reason": "Ein einzelner Ton hallt durch das Schloss."
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Weitergehen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kirche_andacht",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Anschlagtafel der Marktkirche",
+     "text": "Bekanntmachungen des Konsistoriums, eine Andacht f\u00fcr die Opfer der Cholera \u2013 und eine Suchanzeige, frisch angeheftet: \u00bbWer hat {vorname} Albers, {anzuender} der Altstadt, seit dem 3. Oktober gesehen? Nachricht an Mira, Setzerei Culemann.\u00ab",
+     "options": [
+      {
+       "text": "Die Anzeige abnehmen und einstecken.",
+       "conds": [
+        {
+         "type": "not_flag",
+         "flag": "mira_anzeige"
+        }
+       ],
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "mira_anzeige"
+        },
+        {
+         "op": "add_humanity",
+         "value": 0.25
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Sie h\u00e4ngen lassen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torschreiber_buch",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Kontorbuch der Torschreiberei",
+     "text": "Ein- und Ausg\u00e4nge jeder Nacht, sauber verbucht: Waisen, Gebundene, Fremde aus Hof und Rat. Am Rand jeder Seite ein K\u00fcrzel in roter Tinte: V. S.",
+     "options": [
+      {
+       "text": "Die Nacht des 3. Oktober aufschlagen.",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "torbuch_innen"
+        },
+        {
+         "op": "toast",
+         "text": "\u00bbElias v. E., Advokat. Eingang 23 Uhr. Ausgang: \u2013\u00ab Darunter, mit anderer Hand: \u00bbAuftrag beider Seiten. Erledigt.\u00ab",
+         "seconds": 7
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Die Seite herausschneiden.",
+       "tag": "einschuechtern",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "torbuch_seite"
+        },
+        {
+         "op": "add_schleier",
+         "value": 2,
+         "reason": "Viktor Sand wird merken, dass eine Seite fehlt."
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Das Buch liegen lassen.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "muehle_falltuer",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Fallt\u00fcr der Leinem\u00fchle",
+     "text": "Unter der Fallt\u00fcr rauscht der M\u00fchlgraben. Eine nasse Leiter f\u00fchrt hinab in die alten Kasematten \u2013 zu den Ertrunkenen.",
+     "options": [
+      {
+       "text": "Hinabsteigen.",
+       "conds": [
+        {
+         "type": "flag",
+         "flag": "reisen_frei"
+        }
+       ],
+       "effects": [
+        {
+         "op": "travel",
+         "district": "masch"
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Nicht heute Nacht.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "karl",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Karl Bremer",
+     "text": "Karl, dein alter Kollege von der Gasgesellschaft, liegt unter der Laterne, das Bein unter dem Rad zerquetscht. Das Blut auf dem Pflaster riecht \u2026 gut. Er erkennt dich. \u00bb{vorname}? Du lebst? Sie haben gesagt, du bist in die Leine gefallen \u2026\u00ab",
+     "options": [
+      {
+       "text": "Halt still, Karl. Ich binde das ab.",
+       "minutes": 10,
+       "next": "helfen"
+      },
+      {
+       "text": "Du hast mich nie gesehen. Schlaf.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "karl_entschieden"
+        },
+        {
+         "op": "decision",
+         "quest": "side_letzte_runde",
+         "value": "vergessen"
+        },
+        {
+         "op": "add_humanity",
+         "value": -0.25
+        },
+        {
+         "op": "npc_remove",
+         "special": "karl"
+        },
+        {
+         "op": "toast",
+         "text": "Als die Nachtw\u00e4chter kommen, erz\u00e4hlt Karl von einem Schatten mit roten Augen. Niemand glaubt ihm.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Nur einen Schluck. Er stirbt ohnehin.",
+       "tag": "bestie",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "karl_entschieden"
+        },
+        {
+         "op": "decision",
+         "quest": "side_letzte_runde",
+         "value": "getrunken"
+        },
+        {
+         "op": "give",
+         "item": "blood",
+         "value": 35
+        },
+        {
+         "op": "add_humanity",
+         "value": -2
+        },
+        {
+         "op": "npc_kill",
+         "special": "karl"
+        },
+        {
+         "op": "toast",
+         "text": "Als du aufsiehst, atmet Karl nicht mehr. Seine Laternenstange liegt neben ihm im Rinnstein.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "helfen",
+     "speaker": "Karl Bremer",
+     "text": "Deine H\u00e4nde sind voller Blut, und du hast nicht davon getrunken. Karl presst die Z\u00e4hne zusammen. \u00bbDu warst immer p\u00fcnktlicher als wir alle. Ich sag keinem was. Keinem.\u00ab Der Hunger in dir br\u00fcllt.",
+     "options": [
+      {
+       "text": "Geh nach Hause, Karl.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "karl_entschieden"
+        },
+        {
+         "op": "set_flag",
+         "flag": "karl_gerettet"
+        },
+        {
+         "op": "decision",
+         "quest": "side_letzte_runde",
+         "value": "geholfen"
+        },
+        {
+         "op": "give",
+         "item": "blood",
+         "value": -12
+        },
+        {
+         "op": "add_humanity",
+         "value": 1
+        },
+        {
+         "op": "add_schleier",
+         "value": 3,
+         "reason": "Karl wird erz\u00e4hlen, wen er gesehen hat."
+        },
+        {
+         "op": "relation",
+         "name": "Karl Bremer",
+         "value": 3
+        },
+        {
+         "op": "npc_remove",
+         "special": "karl"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "waisengericht",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Vorsitzender Richter",
+     "text": "Ein alter Mann mit Per\u00fccke und Augen wie Kerzenwachs. \u00bbDie Waise vom Kirchhof St. Nikolai. Ohne Erzeuger, ohne Hof, ohne Eintrag im Register. Nach dem Leinevertrag von 1824 ist sie zu vernichten \u2013 es sei denn, jemand b\u00fcrgt. Was hast du zu sagen?\u00ab",
+     "options": [
+      {
+       "text": "Ich wusste nicht, was mit mir geschah. Ich habe niemanden get\u00f6tet.",
+       "conds": [
+        {
+         "type": "first_victim",
+         "value": ""
+        }
+       ],
+       "effects": [
+        {
+         "op": "add_humanity",
+         "value": 0.25
+        }
+       ],
+       "next": "kroll"
+      },
+      {
+       "text": "Ich habe get\u00f6tet. Ich wollte es nicht.",
+       "next": "kroll"
+      },
+      {
+       "text": "Mein Erzeuger hat euren Vertrag geschrieben. Fragt euch lieber, wer ihn gepf\u00e4hlt hat.",
+       "next": "kroll"
+      },
+      {
+       "text": "Versucht doch, mich zu vernichten.",
+       "tag": "bestie",
+       "effects": [
+        {
+         "op": "add_schleier",
+         "value": 4,
+         "reason": "Im Gerichtssaal werden St\u00fchle ger\u00fcckt."
+        }
+       ],
+       "next": "kroll"
+      }
+     ]
+    },
+    {
+     "id": "kroll",
+     "speaker": "Magdalena Kroll",
+     "text": "Die K\u00e4mmerin des Rats erhebt sich, eine Akte unter dem Arm. \u00bbDer Rat b\u00fcrgt. Die Altstadt braucht jemanden, der ihre Laternen kennt \u2013 und ihre Schieber. Du wirst eingetragen, und wenn der erste Zug f\u00e4hrt, geh\u00f6rst du uns.\u00ab",
+     "options": [
+      {
+       "text": "Ich nehme den Schutz des Rats an.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "schutz_rat"
+        },
+        {
+         "op": "relation",
+         "name": "Magdalena Kroll",
+         "value": 2
+        },
+        {
+         "op": "decision",
+         "quest": "q03_das_waisengericht",
+         "value": "rat"
+        },
+        {
+         "op": "add_debt",
+         "party": "Magdalena Kroll",
+         "faction": "rat",
+         "size": "gross",
+         "owe": "true",
+         "reason": "B\u00fcrgschaft vor dem Waisengericht"
+        }
+       ],
+       "next": "hof"
+      },
+      {
+       "text": "Ich brauche keinen B\u00fcrgen, der mich besitzen will.",
+       "next": "hof"
+      }
+     ]
+    },
+    {
+     "id": "hof",
+     "speaker": "Amalie von Wedelstein",
+     "text": "Eine junge Frau in Grau, eine Maske an einem Band ums Handgelenk. \u00bbDer Graf sammelt, was der Rat wegwerfen will. Er bietet keinen Preis \u2013 er bietet eine Einladung. Die Seitenpforte des Leineschlosses steht dir offen.\u00ab",
+     "options": [
+      {
+       "text": "Ich nehme die Einladung des Hofs an.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "schutz_hof"
+        },
+        {
+         "op": "set_flag",
+         "flag": "eingeladen_hof"
+        },
+        {
+         "op": "relation",
+         "name": "Amalie von Wedelstein",
+         "value": 2
+        },
+        {
+         "op": "decision",
+         "quest": "q03_das_waisengericht",
+         "value": "hof"
+        }
+       ],
+       "next": "urteil"
+      },
+      {
+       "text": "Keinem von euch.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "schutz_keiner"
+        },
+        {
+         "op": "add_humanity",
+         "value": 0.5
+        },
+        {
+         "op": "decision",
+         "quest": "q03_das_waisengericht",
+         "value": "keiner"
+        }
+       ],
+       "next": "urteil"
+      }
+     ]
+    },
+    {
+     "id": "urteil",
+     "speaker": "Vorsitzender Richter",
+     "text": "\u00bbDas Gericht vertagt sich. Urteil: Aufschub bis zur Nacht des ersten Zuges. Bis dahin steht die Waise unter der Beobachtung beider Seiten. Jeder Mord wird ihr angerechnet.\u00ab Der Hammer f\u00e4llt. Irgendwo hinter dir lacht jemand leise.",
+     "options": [
+      {
+       "text": "[Den Ballhof verlassen]",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "urteil_aufschub"
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kroll_archiv",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "Magdalena Kroll",
+     "text": "Hinter dir raschelt Papier. Magdalena Kroll steht zwischen den Regalen, eine herausgeschnittene Seite zwischen zwei Fingern. \u00bbSuchst du das hier? Brandt war Elias' Erzeuger. Und Elias war der Einzige, der den Vertrag h\u00e4tte brechen k\u00f6nnen.\u00ab",
+     "options": [
+      {
+       "text": "Gib sie mir. Ich schulde dir daf\u00fcr.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "akte_brandt"
+        },
+        {
+         "op": "set_flag",
+         "flag": "akte_entschieden"
+        },
+        {
+         "op": "decision",
+         "quest": "q05_akte_brandt",
+         "value": "lebensschuld"
+        },
+        {
+         "op": "add_debt",
+         "party": "Magdalena Kroll",
+         "faction": "rat",
+         "size": "leben",
+         "owe": "true",
+         "reason": "Die Seite \u00fcber Brandt aus dem Blutregister"
+        },
+        {
+         "op": "relation",
+         "name": "Magdalena Kroll",
+         "value": 1
+        },
+        {
+         "op": "toast",
+         "text": "\u00bbBrandt, Advokat. Verwandelt Juni 1815 bei Waterloo. \u00dcbergeben an das Gew\u00f6lbe unter dem Schloss.\u00ab Darunter Elias' Unterschrift.",
+         "seconds": 8
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Ich nehme sie mir.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "akte_brandt"
+        },
+        {
+         "op": "set_flag",
+         "flag": "akte_entschieden"
+        },
+        {
+         "op": "decision",
+         "quest": "q05_akte_brandt",
+         "value": "gestohlen"
+        },
+        {
+         "op": "relation",
+         "name": "Magdalena Kroll",
+         "value": -3
+        },
+        {
+         "op": "add_schleier",
+         "value": 8,
+         "reason": "Kroll ruft nach ihren Gebundenen."
+        },
+        {
+         "op": "spawn",
+         "kind": "bound",
+         "name": "Gebundener des Rats",
+         "special": "archivwache",
+         "faction": "rat",
+         "marker": "archiv_register",
+         "dx": -0.2,
+         "dy": -10.9,
+         "count": 2,
+         "state": "alert"
+        },
+        {
+         "op": "npc_remove",
+         "special": "kroll_archiv"
+        },
+        {
+         "op": "toast",
+         "text": "Du rei\u00dft ihr die Seite aus der Hand. Kroll ist fort, bevor du sie greifen kannst \u2013 aber ihre Gebundenen nicht.",
+         "seconds": 6
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Behalte sie. Ich finde Brandt auch ohne dich.",
+       "effects": [
+        {
+         "op": "set_flag",
+         "flag": "akte_entschieden"
+        },
+        {
+         "op": "decision",
+         "quest": "q05_akte_brandt",
+         "value": "verzichtet"
+        },
+        {
+         "op": "relation",
+         "name": "Magdalena Kroll",
+         "value": 1
+        },
+        {
+         "op": "add_humanity",
+         "value": 0.5
+        }
+       ],
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_buerger",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "{npc} bleibt stehen und mustert dich im Laternenlicht. \u00bbJa? So sp\u00e4t noch unterwegs? Sie sehen blass aus.\u00ab",
+     "options": [
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Ich suche den Weg \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "weg",
+     "speaker": "{npc}",
+     "text": "\u00bbWohin willst du denn um diese Zeit?\u00ab",
+     "options": [
+      {
+       "text": "Zur Broyhan-Schenke?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Broyhan-Schenke liegt am Holzmarkt, s\u00fcdwestlich vom Markt, Richtung Leine. \u00dcber der T\u00fcr h\u00e4ngt ein Krug."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zu Dr. Haller?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Dr. Hallers Praxis ist in der Osterstra\u00dfe im S\u00fcdosten der Altstadt. Vom Markt an der K\u00f6belinger Stra\u00dfe vorbei, das Haus mit dem Praxisschild."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Ballhof?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Der Ballhof ist die gro\u00dfe Fachwerkhalle n\u00f6rdlich vom Markt, am Ballhofplatz."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Alten Rathaus?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Alte Rathaus steht s\u00fcdlich der Marktkirche. Das Portal zeigt zum Markt, die Archivtreppe liegt hinten an der K\u00f6belinger Stra\u00dfe."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Marktkirche?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Marktkirche siehst du von \u00fcberall, der hohe Turm mitten in der Altstadt. Das S\u00fcdportal ist nachts nur angelehnt."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Steintor?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Steintor liegt im Norden, die Steinstra\u00dfe hinauf. Die Torschreiberei ist das Steinhaus rechts vor dem Tor, dahinter der Nikolaikirchhof."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Leinem\u00fchle?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Leinem\u00fchle steht im Westen am Hohen Ufer. Geh dem Wasserrad nach, man h\u00f6rt es von weitem."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Leineschloss?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Leineschloss liegt im S\u00fcdwesten an der Leine. Die S\u00e4ulen mit der Freitreppe zeigen zur Leinstra\u00dfe, die Seitenpforte ist an der Ostseite."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Schon gut.",
+       "next": "start"
+      }
+     ]
+    },
+    {
+     "id": "wegantwort",
+     "speaker": "{npc}",
+     "text": "{npc} beschreibt dir den Weg, mit H\u00e4nden und F\u00fc\u00dfen. Du merkst ihn dir (Journal [Tab]).",
+     "options": [
+      {
+       "text": "Und wohin noch \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_buergerin",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "{npc} zieht das Tuch enger um die Schultern. \u00bbJa bitte? Machen Sie schnell, es ist kalt, und man h\u00f6rt so Sachen.\u00ab",
+     "options": [
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Ich suche den Weg \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "weg",
+     "speaker": "{npc}",
+     "text": "\u00bbWohin willst du denn um diese Zeit?\u00ab",
+     "options": [
+      {
+       "text": "Zur Broyhan-Schenke?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Broyhan-Schenke liegt am Holzmarkt, s\u00fcdwestlich vom Markt, Richtung Leine. \u00dcber der T\u00fcr h\u00e4ngt ein Krug."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zu Dr. Haller?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Dr. Hallers Praxis ist in der Osterstra\u00dfe im S\u00fcdosten der Altstadt. Vom Markt an der K\u00f6belinger Stra\u00dfe vorbei, das Haus mit dem Praxisschild."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Ballhof?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Der Ballhof ist die gro\u00dfe Fachwerkhalle n\u00f6rdlich vom Markt, am Ballhofplatz."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Alten Rathaus?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Alte Rathaus steht s\u00fcdlich der Marktkirche. Das Portal zeigt zum Markt, die Archivtreppe liegt hinten an der K\u00f6belinger Stra\u00dfe."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Marktkirche?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Marktkirche siehst du von \u00fcberall, der hohe Turm mitten in der Altstadt. Das S\u00fcdportal ist nachts nur angelehnt."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Steintor?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Steintor liegt im Norden, die Steinstra\u00dfe hinauf. Die Torschreiberei ist das Steinhaus rechts vor dem Tor, dahinter der Nikolaikirchhof."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Leinem\u00fchle?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Leinem\u00fchle steht im Westen am Hohen Ufer. Geh dem Wasserrad nach, man h\u00f6rt es von weitem."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Leineschloss?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Leineschloss liegt im S\u00fcdwesten an der Leine. Die S\u00e4ulen mit der Freitreppe zeigen zur Leinstra\u00dfe, die Seitenpforte ist an der Ostseite."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Schon gut.",
+       "next": "start"
+      }
+     ]
+    },
+    {
+     "id": "wegantwort",
+     "speaker": "{npc}",
+     "text": "{npc} beschreibt dir den Weg, mit H\u00e4nden und F\u00fc\u00dfen. Du merkst ihn dir (Journal [Tab]).",
+     "options": [
+      {
+       "text": "Und wohin noch \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_nachtwaechter",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "\u00bbHalt! Wer da?\u00ab Der Nachtw\u00e4chter hebt die Laterne. \u00bbB\u00fcrger oder Gesindel? Na, sprich schon, bevor ich ins Horn sto\u00dfe.\u00ab",
+     "options": [
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Ich suche den Weg \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "weg",
+     "speaker": "{npc}",
+     "text": "\u00bbWohin willst du denn um diese Zeit?\u00ab",
+     "options": [
+      {
+       "text": "Zur Broyhan-Schenke?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Broyhan-Schenke liegt am Holzmarkt, s\u00fcdwestlich vom Markt, Richtung Leine. \u00dcber der T\u00fcr h\u00e4ngt ein Krug."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zu Dr. Haller?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Dr. Hallers Praxis ist in der Osterstra\u00dfe im S\u00fcdosten der Altstadt. Vom Markt an der K\u00f6belinger Stra\u00dfe vorbei, das Haus mit dem Praxisschild."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Ballhof?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Der Ballhof ist die gro\u00dfe Fachwerkhalle n\u00f6rdlich vom Markt, am Ballhofplatz."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Alten Rathaus?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Alte Rathaus steht s\u00fcdlich der Marktkirche. Das Portal zeigt zum Markt, die Archivtreppe liegt hinten an der K\u00f6belinger Stra\u00dfe."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Marktkirche?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Marktkirche siehst du von \u00fcberall, der hohe Turm mitten in der Altstadt. Das S\u00fcdportal ist nachts nur angelehnt."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Steintor?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Steintor liegt im Norden, die Steinstra\u00dfe hinauf. Die Torschreiberei ist das Steinhaus rechts vor dem Tor, dahinter der Nikolaikirchhof."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Leinem\u00fchle?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Leinem\u00fchle steht im Westen am Hohen Ufer. Geh dem Wasserrad nach, man h\u00f6rt es von weitem."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Leineschloss?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Leineschloss liegt im S\u00fcdwesten an der Leine. Die S\u00e4ulen mit der Freitreppe zeigen zur Leinstra\u00dfe, die Seitenpforte ist an der Ostseite."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Schon gut.",
+       "next": "start"
+      }
+     ]
+    },
+    {
+     "id": "wegantwort",
+     "speaker": "{npc}",
+     "text": "{npc} beschreibt dir den Weg, mit H\u00e4nden und F\u00fc\u00dfen. Du merkst ihn dir (Journal [Tab]).",
+     "options": [
+      {
+       "text": "Und wohin noch \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_lampenwaerter",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "{npc} l\u00e4sst die Z\u00fcndstange sinken und starrt dich an. \u00bb{vorname}? Bei Gott \u2013 man hat gesagt, du bist in die Leine gefallen!\u00ab",
+     "options": [
+      {
+       "text": "Du verwechselst mich.",
+       "effects": [
+        {
+         "op": "add_humanity",
+         "value": -0.1
+        }
+       ],
+       "next": "start"
+      },
+      {
+       "text": "Sag keinem, dass du mich gesehen hast.",
+       "effects": [
+        {
+         "op": "relation",
+         "name": "Lampenw\u00e4rter Wilkens",
+         "value": 1
+        }
+       ],
+       "next": "end"
+      },
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Ich suche den Weg \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "weg",
+     "speaker": "{npc}",
+     "text": "\u00bbWohin willst du denn um diese Zeit?\u00ab",
+     "options": [
+      {
+       "text": "Zur Broyhan-Schenke?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Broyhan-Schenke liegt am Holzmarkt, s\u00fcdwestlich vom Markt, Richtung Leine. \u00dcber der T\u00fcr h\u00e4ngt ein Krug."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zu Dr. Haller?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Dr. Hallers Praxis ist in der Osterstra\u00dfe im S\u00fcdosten der Altstadt. Vom Markt an der K\u00f6belinger Stra\u00dfe vorbei, das Haus mit dem Praxisschild."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Ballhof?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Der Ballhof ist die gro\u00dfe Fachwerkhalle n\u00f6rdlich vom Markt, am Ballhofplatz."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Alten Rathaus?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Alte Rathaus steht s\u00fcdlich der Marktkirche. Das Portal zeigt zum Markt, die Archivtreppe liegt hinten an der K\u00f6belinger Stra\u00dfe."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Marktkirche?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Marktkirche siehst du von \u00fcberall, der hohe Turm mitten in der Altstadt. Das S\u00fcdportal ist nachts nur angelehnt."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Steintor?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Steintor liegt im Norden, die Steinstra\u00dfe hinauf. Die Torschreiberei ist das Steinhaus rechts vor dem Tor, dahinter der Nikolaikirchhof."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Leinem\u00fchle?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Leinem\u00fchle steht im Westen am Hohen Ufer. Geh dem Wasserrad nach, man h\u00f6rt es von weitem."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Leineschloss?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Leineschloss liegt im S\u00fcdwesten an der Leine. Die S\u00e4ulen mit der Freitreppe zeigen zur Leinstra\u00dfe, die Seitenpforte ist an der Ostseite."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Schon gut.",
+       "next": "start"
+      }
+     ]
+    },
+    {
+     "id": "wegantwort",
+     "speaker": "{npc}",
+     "text": "{npc} beschreibt dir den Weg, mit H\u00e4nden und F\u00fc\u00dfen. Du merkst ihn dir (Journal [Tab]).",
+     "options": [
+      {
+       "text": "Und wohin noch \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_bettler",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "Der Bettler h\u00e4lt dir die M\u00fctze hin. \u00bbEinen Pfennig, Herrschaft? Oder eine Geschichte \u2013 die hab ich umsonst.\u00ab",
+     "options": [
+      {
+       "text": "Hier, ein Taler.",
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 1
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -1
+        },
+        {
+         "op": "add_humanity",
+         "value": 0.25
+        },
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_totengraeber",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "Der Totengr\u00e4ber st\u00fctzt sich auf die Schaufel. \u00bbLebende auf dem Kirchhof, um die Zeit? Selten. Und meistens nicht lange.\u00ab",
+     "options": [
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_daguerreotypist",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "Der Daguerreotypist zieht den Kopf unter dem schwarzen Tuch hervor. \u00bbNicht bewegen! \u2026 Ach, zu sp\u00e4t. Was wollen Sie?\u00ab",
+     "options": [
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Ich suche den Weg \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "weg",
+     "speaker": "{npc}",
+     "text": "\u00bbWohin willst du denn um diese Zeit?\u00ab",
+     "options": [
+      {
+       "text": "Zur Broyhan-Schenke?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Broyhan-Schenke liegt am Holzmarkt, s\u00fcdwestlich vom Markt, Richtung Leine. \u00dcber der T\u00fcr h\u00e4ngt ein Krug."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zu Dr. Haller?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Dr. Hallers Praxis ist in der Osterstra\u00dfe im S\u00fcdosten der Altstadt. Vom Markt an der K\u00f6belinger Stra\u00dfe vorbei, das Haus mit dem Praxisschild."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Ballhof?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Der Ballhof ist die gro\u00dfe Fachwerkhalle n\u00f6rdlich vom Markt, am Ballhofplatz."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Alten Rathaus?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Alte Rathaus steht s\u00fcdlich der Marktkirche. Das Portal zeigt zum Markt, die Archivtreppe liegt hinten an der K\u00f6belinger Stra\u00dfe."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Marktkirche?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Marktkirche siehst du von \u00fcberall, der hohe Turm mitten in der Altstadt. Das S\u00fcdportal ist nachts nur angelehnt."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Steintor?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Steintor liegt im Norden, die Steinstra\u00dfe hinauf. Die Torschreiberei ist das Steinhaus rechts vor dem Tor, dahinter der Nikolaikirchhof."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zur Leinem\u00fchle?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Die Leinem\u00fchle steht im Westen am Hohen Ufer. Geh dem Wasserrad nach, man h\u00f6rt es von weitem."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Zum Leineschloss?",
+       "minutes": 1,
+       "effects": [
+        {
+         "op": "note",
+         "text": "Das Leineschloss liegt im S\u00fcdwesten an der Leine. Die S\u00e4ulen mit der Freitreppe zeigen zur Leinstra\u00dfe, die Seitenpforte ist an der Ostseite."
+        }
+       ],
+       "next": "wegantwort"
+      },
+      {
+       "text": "Schon gut.",
+       "next": "start"
+      }
+     ]
+    },
+    {
+     "id": "wegantwort",
+     "speaker": "{npc}",
+     "text": "{npc} beschreibt dir den Weg, mit H\u00e4nden und F\u00fc\u00dfen. Du merkst ihn dir (Journal [Tab]).",
+     "options": [
+      {
+       "text": "Und wohin noch \u2026",
+       "next": "weg"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "npc_gebundener",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "Der Mann tr\u00e4gt eine Binde am Arm und riecht nach fremdem Blut. \u00bbWeiter, Waise. Wir sehen dich. Wir sehen dich immer.\u00ab",
+     "options": [
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Wohin so sp\u00e4t?",
+       "minutes": 1,
+       "next": "absicht"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "absicht",
+     "speaker": "{npc}",
+     "text": "\u00bb{absicht}\u00ab",
+     "options": [
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Dann geh.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schmied",
+   "nodes": [
+    {
+     "id": "start",
+     "speaker": "{npc}",
+     "text": "Der Schmied l\u00e4sst den Hammer sinken. Funken verl\u00f6schen auf dem Lederschurz. \u00bbSp\u00e4t f\u00fcr Kundschaft. Was brauchst du? Klingen hab ich, Eisen hab ich \u2013 und Fragen stell ich keine.\u00ab",
+     "options": [
+      {
+       "text": "Einen Dolch (3 Taler)",
+       "minutes": 2,
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 3
+        },
+        {
+         "type": "no_weapon",
+         "id": "dolch"
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -3
+        },
+        {
+         "op": "give",
+         "item": "weapon",
+         "id": "dolch"
+        }
+       ],
+       "next": "gekauft"
+      },
+      {
+       "text": "Einen Totschl\u00e4ger mit Bleikern (2 Taler)",
+       "minutes": 2,
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 2
+        },
+        {
+         "type": "no_weapon",
+         "id": "totschlaeger"
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -2
+        },
+        {
+         "op": "give",
+         "item": "weapon",
+         "id": "totschlaeger"
+        }
+       ],
+       "next": "gekauft"
+      },
+      {
+       "text": "Einen Kavalleries\u00e4bel (8 Taler)",
+       "minutes": 2,
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 8
+        },
+        {
+         "type": "no_weapon",
+         "id": "saebel"
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -8
+        },
+        {
+         "op": "give",
+         "item": "weapon",
+         "id": "saebel"
+        }
+       ],
+       "next": "gekauft"
+      },
+      {
+       "text": "Einen Schmiedehammer (4 Taler)",
+       "minutes": 2,
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 4
+        },
+        {
+         "type": "no_weapon",
+         "id": "hammer"
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -4
+        },
+        {
+         "op": "give",
+         "item": "weapon",
+         "id": "hammer"
+        }
+       ],
+       "next": "gekauft"
+      },
+      {
+       "text": "Einen Stockdegen (6 Taler)",
+       "minutes": 2,
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 6
+        },
+        {
+         "type": "no_weapon",
+         "id": "stockdegen"
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -6
+        },
+        {
+         "op": "give",
+         "item": "weapon",
+         "id": "stockdegen"
+        }
+       ],
+       "next": "gekauft"
+      },
+      {
+       "text": "Kugeln und Z\u00fcndh\u00fctchen, sechs Schuss (2 Taler)",
+       "minutes": 1,
+       "conds": [
+        {
+         "type": "money_min",
+         "value": 2
+        },
+        {
+         "type": "has_pistol"
+        }
+       ],
+       "effects": [
+        {
+         "op": "give",
+         "item": "money",
+         "value": -2
+        },
+        {
+         "op": "give",
+         "item": "bullets",
+         "value": 6
+        }
+       ],
+       "next": "gekauft"
+      },
+      {
+       "text": "Was erz\u00e4hlt man sich in der Stadt?",
+       "minutes": 3,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Nichts. Gute Nacht.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "gekauft",
+     "speaker": "{npc}",
+     "text": "\u00bbGute Wahl.\u00ab Er wickelt das Eisen in Sackleinen. \u00bbLass dich nicht damit erwischen. Die Wache fragt sonst, wozu ein anst\u00e4ndiger Mensch so was nachts spazieren tr\u00e4gt.\u00ab",
+     "options": [
+      {
+       "text": "Noch etwas \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    },
+    {
+     "id": "geruecht",
+     "speaker": "{npc}",
+     "text": "\u00bb{geruecht}\u00ab",
+     "options": [
+      {
+       "text": "Was noch?",
+       "minutes": 2,
+       "effects": [
+        {
+         "op": "rumor"
+        }
+       ],
+       "next": "geruecht"
+      },
+      {
+       "text": "Etwas anderes \u2026",
+       "next": "start"
+      },
+      {
+       "text": "Danke.",
+       "next": "end"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "rumors": [
+  {
+   "id": "schenke_bande",
+   "text": "Bei Hinrich in der Broyhan-Schenke kommen jede Nacht Kerle in Livree und nehmen die Kasse mit. Der Rat schaut weg, der Hof sowieso.",
+   "conds": [
+    {
+     "type": "quest_active",
+     "flag": "side_hinrichs_schenke"
+    },
+    {
+     "type": "not_flag",
+     "flag": "eintreiber_besiegt"
+    }
+   ]
+  },
+  {
+   "id": "markt_unfall",
+   "text": "Am Markt rasen die Droschken wie die Teufel. Gegen zehn kracht es da jede zweite Nacht, und unter den Laternen sieht man das Blut am besten.",
+   "conds": [
+    {
+     "type": "quest_active",
+     "flag": "side_letzte_runde"
+    },
+    {
+     "type": "not_flag",
+     "flag": "karl_entschieden"
+    }
+   ]
+  },
+  {
+   "id": "ballhof_gericht",
+   "text": "Im Ballhof brennt heute um halb zw\u00f6lf Licht. Da tagt ein Gericht, das in keinem Kalender steht. Wer da vorgeladen ist, kommt selten zweimal.",
+   "conds": [
+    {
+     "type": "quest_active",
+     "flag": "q03_das_waisengericht"
+    }
+   ]
+  },
+  {
+   "id": "ratssaal_bild",
+   "text": "Im Ratssaal h\u00e4ngt ein Gem\u00e4lde von der Vereinigung der St\u00e4dte, 1824. Einer drauf hat kein Gesicht mehr. \u00dcbermalt, sagt der Rahmenmacher, ganz frisch.",
+   "conds": [
+    {
+     "type": "night_min",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "id": "archiv_diener",
+   "text": "Unter dem Alten Rathaus liegt ein Archiv. Der Ratsdiener auf der Treppe nimmt Trinkgeld \u2013 f\u00fcnf Taler, hab ich geh\u00f6rt. Oder er schl\u00e4ft eben ein.",
+   "conds": [
+    {
+     "type": "night_min",
+     "value": 4
+    }
+   ]
+  },
+  {
+   "id": "torschreiber_tinte",
+   "text": "Der Torschreiber am Steintor schreibt jeden auf, der nachts durchs Tor geht. Mit roter Tinte. Und manchmal streicht er Namen durch."
+  },
+  {
+   "id": "muehle_zeichen",
+   "text": "In der Leinem\u00fchle ist ein Zeichen ins Holz geritzt, eine Welle \u00fcber einer Krone. Die M\u00fcller sagen, das waren die Ertrunkenen. Die wohnen unter dem Wasser."
+  },
+  {
+   "id": "haller_glocke",
+   "text": "Dr. Haller in der Osterstra\u00dfe stellt nach drei Uhr seine Nachtglocke ab. F\u00fcr wen er dann noch aufmacht, das wei\u00df keiner."
+  },
+  {
+   "id": "lichtwache_kalk",
+   "text": "Die Gasgesellschaft hat neue M\u00e4nner, Lichtwache nennen sie sich. Kalklicht, hell wie die Sonne. Sie suchen nach etwas, das nachts unterwegs ist.",
+   "conds": [
+    {
+     "type": "night_min",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "id": "mira_anzeige",
+   "text": "In der Marktkirche h\u00e4ngt eine Suchanzeige an der Tafel beim S\u00fcdportal. Eine Mira sucht {vorname} Albers. Kennen Sie den Namen?",
+   "conds": [
+    {
+     "type": "not_flag",
+     "flag": "mira_anzeige"
+    }
+   ]
+  },
+  {
+   "id": "kirchhof_zeichen",
+   "text": "Auf dem Nikolaikirchhof hat einer rote Zeichen hinterlassen, Paragraphen in Blut. In der Altstadt auch. Man sieht sie nur, wenn man wei\u00df, wie man hinsehen muss."
+  },
+  {
+   "id": "schloss_mauer",
+   "text": "Im Leineschloss soll eine Mauer j\u00fcnger sein als das Schloss. 1694 hat man da einen eingemauert, sagt meine Gro\u00dfmutter. Einen Grafen."
+  },
+  {
+   "id": "gasometer",
+   "text": "Wenn in der Glocksee einer den Hauptschieber der Gasanstalt zudreht, ist die ganze Altstadt dunkel. Das wei\u00df jeder Lampenw\u00e4rter."
+  },
+  {
+   "id": "leiche_leine",
+   "text": "Letzte Woche haben sie wieder einen aus der Leine gezogen. Bleich wie Kreide, kein Tropfen Blut mehr im Leib. Die Zeitung schreibt: Cholera."
+  },
+  {
+   "id": "erster_zug",
+   "text": "In zwanzig N\u00e4chten f\u00e4hrt der erste Zug nach Lehrte. Dann wird alles anders, sagen sie. Die Alten sagen: nicht f\u00fcr alle."
+  },
+  {
+   "id": "waechter_kirchhof",
+   "text": "Die Ratsdiener haben uns gesagt, wir sollen nachts nicht in den Nikolaikirchhof schauen. Ich schau trotzdem. Da war eine Gruft offen.",
+   "roles": [
+    "npc_nachtwaechter"
+   ]
+  },
+  {
+   "id": "lampe_burgstrasse",
+   "text": "Die dritte Laterne in der Burgstra\u00dfe wird jede Nacht gel\u00f6scht. Ich krieg noch raus, wer das ist. Da klebt auch was Rotes am Mast.",
+   "roles": [
+    "npc_lampenwaerter"
+   ]
+  },
+  {
+   "id": "rat_register",
+   "text": "Der Rat z\u00e4hlt die Waisen. Wer nicht im Register steht, steht bald auf einer anderen Liste. Die K\u00e4mmerin vergisst keinen.",
+   "roles": [
+    "npc_gebundener"
+   ]
+  },
+  {
+   "id": "platten_schleier",
+   "text": "Meine Platten zeigen manchmal einen grauen Schleier, wo niemand stand. Die Lichtwache zahlt gut f\u00fcr solche Bilder. Stehen Sie bitte still.",
+   "roles": [
+    "npc_daguerreotypist"
+   ]
+  },
+  {
+   "id": "fiete_unten",
+   "text": "Unter der M\u00fchle gibt es Leute, die keine Suppe brauchen. Fiete hei\u00dft ihr Anf\u00fchrer. Frag am Hohen Ufer nach dem F\u00e4hrmann.",
+   "roles": [
+    "npc_bettler",
+    "npc_totengraeber"
+   ]
+  }
+ ]
+}
