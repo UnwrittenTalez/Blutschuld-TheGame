@@ -7,6 +7,9 @@ render_mode cull_disabled;
 group_uniforms figur;
 instance uniform vec3 coat_color : source_color = vec3(0.17, 0.21, 0.27);
 instance uniform vec3 pants_color : source_color = vec3(0.16, 0.15, 0.16);
+// Gegen das blaue Nachtlicht: Stoffe leuchten sonst grellblau
+uniform vec3 night_tone = vec3(1.0, 0.95, 0.85);
+uniform float desaturate : hint_range(0.0, 1.0) = 0.22;
 uniform vec3 skin_balance = vec3(0.6, 0.47, 0.4);
 instance uniform vec3 skin_color : source_color = vec3(0.84, 0.69, 0.59);
 instance uniform vec3 hair_color : source_color = vec3(0.2, 0.14, 0.1);
@@ -39,6 +42,7 @@ void fragment() {
 	ALBEDO = (FIXED[slot] + tinted[slot]) * COLOR.rgb * mix(1.0, 0.82 + 0.36 * speck, min(BUMP[slot] * 1.4, 1.0));
 	// Haut gedaempft und warm: sonst wirkt sie unter der Nachtbelichtung kreideweiss
 	ALBEDO *= mix(vec3(1.0), skin_balance, float(slot == 3));
+	ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))), desaturate) * night_tone;
 	ROUGHNESS = ROUGH[slot];
 	METALLIC = float(slot == 9 || slot == 10);
 	SPECULAR = 0.25 + 0.1 * float(slot == 3);

@@ -32,6 +32,17 @@ func _initialize() -> void:
 		sun.light_color = d[2]
 		sun.shadow_enabled = true
 		_world.add_child(sun)
+	if "nacht" in OS.get_cmdline_user_args():
+		# dieselbe Beleuchtung wie im Spiel, dazu eine warme Laterne von vorn
+		for c in _world.get_children():
+			c.free()
+		_world.add_child(NightEnvironment.new())
+		var lamp := OmniLight3D.new()
+		lamp.position = Vector3(1.6, 2.6, 2.2)
+		lamp.light_color = Color(1.0, 0.66, 0.36)
+		lamp.light_energy = 2.2
+		lamp.omni_range = 7.0
+		_world.add_child(lamp)
 	_cam = Camera3D.new()
 	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_world.add_child(_cam)
@@ -66,7 +77,7 @@ func _process(delta: float) -> bool:
 			_figures[i].pose(0.0, 0.0, 0.0, 0.0)
 	if _frames < 14:
 		return false
-	root.get_texture().get_image().save_png("res://production/qa/evidence/a_nah_%s.png" % SHOTS[_shot])
+	root.get_texture().get_image().save_png("res://production/qa/evidence/a_nah_%s%s.png" % ["nacht_" if "nacht" in OS.get_cmdline_user_args() else "", SHOTS[_shot]])
 	_shot += 1
 	_frames = 0
 	if _shot >= SHOTS.size():
