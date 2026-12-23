@@ -301,6 +301,16 @@ func _evening_shots(director: NightDirector) -> void:
 	for f in 30:
 		await get_tree().physics_frame
 	await _shot("p4_13_efeu")
+	_look(city.dressing.boat_probe + Vector3(4.5, 3.0, 4.5), city.dressing.boat_probe)
+	for f in 30:
+		await get_tree().physics_frame
+	await _shot("p4_14_kahn")
+	var first_tree: Dictionary = layout.trees[0]
+	var tree := WorldLayout.to_3d(first_tree.p, 0.0)
+	_look(tree + Vector3(7.0, 2.6, 7.0), tree + Vector3(0, 3.6, 0))
+	for f in 30:
+		await get_tree().physics_frame
+	await _shot("p4_15_baum")
 	player.place_at(Vector2(1500, 3800), 0.0)
 	for f in 30:
 		await get_tree().physics_frame

@@ -38,7 +38,7 @@ func _create(key: String) -> Material:
 	if not DEFS.has(key) and (key == "glass" or key == "water"):
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
-		m.roughness = 0.08 if key == "glass" else 0.04
+		m.roughness = 0.08 if key == "glass" else 0.09
 		m.metallic = 0.2 if key == "glass" else 0.35
 		return m
 	if not DEFS.has(key):

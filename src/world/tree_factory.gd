@@ -55,6 +55,26 @@ static func _cylinder(st: SurfaceTool, a: Vector3, b: Vector3, r0: float, r1: fl
 			st.set_normal(v[1])
 			st.add_vertex(v[0])
 
+## Verzweigt einen Ast; Zweigenden sammeln sich in tips.
+func _branch(wood: SurfaceTool, rng: UERandom, start: Vector3, dir: Vector3, length: float, radius: float, depth: int,
+		tips: Array[Vector3]) -> void:
+	# zwei Abschnitte mit Knick, damit der Ast nicht wie ein Rohr wirkt
+	var jitter := Vector3(rng.frand_range(-1, 1), rng.frand_range(-0.5, 1), rng.frand_range(-1, 1)) * 0.16
+	var mid := start + (dir + jitter).normalized() * length * 0.5
+	var tip := mid + (dir - jitter * 0.6 + Vector3(0, 0.12, 0)).normalized() * length * 0.5
+	_cylinder(wood, start, mid, radius, radius * 0.82)
+	_cylinder(wood, mid, tip, radius * 0.82, radius * 0.6)
+	if depth <= 0:
+		tips.append(tip)
+		tips.append(mid)
+		return
+	var side := dir.cross(Vector3.UP if absf(dir.y) < 0.9 else Vector3.RIGHT).normalized()
+	var turn := rng.frand_range(0.0, TAU)
+	for k in 3:
+		var around := side.rotated(dir, turn + k * TAU / 3.0)
+		var next := (dir * 0.75 + around * rng.frand_range(0.6, 0.95) + Vector3(0, 0.28, 0)).normalized()
+		_branch(wood, rng, tip if k < 2 else mid, next, length * rng.frand_range(0.62, 0.76), radius * 0.55, depth - 1, tips)
+
 ## Baumvariante als Mesh mit zwei Flaechen (Holz, Laub).
 func make_tree(variant: int) -> ArrayMesh:
 	var rng := UERandom.new(1000 + variant * 37)
@@ -62,42 +82,65 @@ func make_tree(variant: int) -> ArrayMesh:
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var leaves := SurfaceTool.new()
 	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var trunk_h := rng.frand_range(2.8, 3.6)
-	_cylinder(wood, Vector3.ZERO, Vector3(0, trunk_h, 0), 0.26, 0.19)
-	_cylinder(wood, Vector3(0, trunk_h, 0), Vector3(0, trunk_h + 2.6, 0), 0.19, 0.06)
-	var tips: Array[Vector3] = [Vector3(0, trunk_h + 3.0, 0)]
-	for b in 7:
-		var yaw := b * TAU / 7.0 + rng.frand_range(-0.4, 0.4)
-		var start := Vector3(0, trunk_h + rng.frand_range(-0.2, 1.4), 0)
-		var tip := start + Vector3(cos(yaw), rng.frand_range(0.5, 1.2), sin(yaw)).normalized() * rng.frand_range(1.8, 3.0)
-		_cylinder(wood, start, tip, 0.1, 0.03)
-		tips.append(tip)
-		tips.append(start.lerp(tip, 0.6) + Vector3(0, 0.4, 0))
+	var trunk_h := rng.frand_range(2.4, 3.0)
+	# Stamm mit Wurzelanlauf
+	_cylinder(wood, Vector3.ZERO, Vector3(0, 0.35, 0), 0.40, 0.25)
+	_cylinder(wood, Vector3(0, 0.35, 0), Vector3(0, trunk_h, 0), 0.25, 0.18)
+	for k in 5:
+		var a := k * TAU / 5.0 + rng.frand_range(-0.3, 0.3)
+		_cylinder(wood, Vector3(0, 0.3, 0), Vector3(cos(a) * 0.55, -0.02, sin(a) * 0.55), 0.11, 0.03)
+	var tips: Array[Vector3] = []
+	_branch(wood, rng, Vector3(0, trunk_h, 0), Vector3.UP, 1.9, 0.17, 1, tips)
+	for b in 4:
+		var yaw := b * TAU / 4.0 + rng.frand_range(-0.4, 0.4)
+		var start := Vector3(0, trunk_h * rng.frand_range(0.82, 1.0), 0)
+		_branch(wood, rng, start, Vector3(cos(yaw), rng.frand_range(0.45, 0.9), sin(yaw)).normalized(), rng.frand_range(1.4, 1.9), 0.11, 1, tips)
 	var base: Color = LEAF_COLORS[variant % LEAF_COLORS.size()]
-	var center := Vector3(0, trunk_h + 1.8, 0)
+	var center := Vector3(0, trunk_h + 1.7, 0)
+	var quad := [[Vector2(-1, -1), Vector2(0, 0)], [Vector2(1, -1), Vector2(1, 0)], [Vector2(1, 1), Vector2(1, 1)],
+		[Vector2(-1, -1), Vector2(0, 0)], [Vector2(1, 1), Vector2(1, 1)], [Vector2(-1, 1), Vector2(0, 1)]]
 	for tip in tips:
-		for i in 26:
+		for i in 9:
 			var off := Vector3(rng.frand_range(-1, 1), rng.frand_range(-0.8, 0.8), rng.frand_range(-1, 1))
-			var p := tip + off * 0.85
+			var p := tip + off * 0.5
 			var n := (p - center).normalized()
-			var u := n.cross(Vector3(rng.frand_range(-1, 1), rng.frand_range(-1, 1), rng.frand_range(-1, 1))).normalized()
-			var v := n.cross(u)
-			var s := rng.frand_range(0.26, 0.42)
-			var col := base.lerp(LEAF_COLORS[rng.rand_range(0, 4)], rng.frand() * 0.45)
-			var quad := [[-u - v, Vector2(0, 0)], [u - v, Vector2(1, 0)], [u + v, Vector2(1, 1)], [-u - v, Vector2(0, 0)], [u + v, Vector2(1, 1)], [-u + v, Vector2(0, 1)]]
+			var face := (n + Vector3(rng.frand_range(-1, 1), rng.frand_range(-0.4, 1), rng.frand_range(-1, 1))).normalized()
+			var u := face.cross(Vector3(rng.frand_range(-1, 1), rng.frand_range(-1, 1), rng.frand_range(-1, 1))).normalized()
+			var v := face.cross(u)
+			var s := rng.frand_range(0.17, 0.27)
+			# innen dunkler: die Krone bekommt Tiefe
+			var depth := clampf(p.distance_to(center) / 2.2, 0.45, 1.0)
+			var col := base.lerp(LEAF_COLORS[rng.rand_range(0, 4)], rng.frand() * 0.45).darkened((1.0 - depth) * 0.6)
 			for q: Array in quad:
+				var corner: Vector2 = q[0]
 				leaves.set_normal(n)
-				leaves.set_color(col)
+				leaves.set_color(col.srgb_to_linear().lerp(col, 0.4))
 				leaves.set_uv(q[1])
-				leaves.add_vertex(p + q[0] * s)
+				leaves.add_vertex(p + (u * corner.x + v * corner.y) * s)
 	var mesh := wood.commit()
 	leaves.commit(mesh)
-	var bark := StandardMaterial3D.new()
-	bark.albedo_color = Color8(62, 50, 40)
-	bark.roughness = 0.95
-	mesh.surface_set_material(0, bark)
+	mesh.surface_set_material(0, _bark_material())
 	mesh.surface_set_material(1, _leaf_material())
 	return mesh
+
+## Rinde: senkrecht gestrecktes Rauschen.
+func _bark_material() -> StandardMaterial3D:
+	var noise := FastNoiseLite.new()
+	noise.seed = 1843
+	noise.frequency = 0.05
+	var tex := NoiseTexture2D.new()
+	tex.seamless = true
+	tex.noise = noise
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color8(34, 27, 22))
+	ramp.set_color(1, Color8(104, 88, 72))
+	tex.color_ramp = ramp
+	var bark := StandardMaterial3D.new()
+	bark.albedo_texture = tex
+	bark.uv1_triplanar = true
+	bark.uv1_scale = Vector3(3.0, 0.7, 3.0)
+	bark.roughness = 0.95
+	return bark
 
 ## Material der Blattkarten (auch fuer Efeu).
 func leaf_card_material() -> StandardMaterial3D:

@@ -170,6 +170,8 @@ func _light(at: Vector3, color: Color, energy: float, range_m: float) -> OmniLig
 	l.position = WorldLayout.to_3d(Vector2(at.x, at.y), at.z)
 	l.light_color = color
 	l.light_energy = energy
+	# nasser Boden spiegelt nahe Feuer und Lampen sonst als weisser Fleck
+	l.light_specular = 0.2
 	l.omni_range = range_m
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 45.0
@@ -179,15 +181,16 @@ func _light(at: Vector3, color: Color, energy: float, range_m: float) -> OmniLig
 	return l
 
 func _stall(p: Vector2, yaw: float, variant: int) -> void:
-	var wood := Color8(86, 62, 42)
-	for i in 4:
-		_part("box", "plain", p, yaw, -70.0 if i < 2 else 70.0, 140.0 if i % 2 == 1 else -140.0, 115, Vector3(8, 8, 230), wood)
-	_part("box", "plain", p, yaw, 0, 0, 82, Vector3(130, 290, 8), wood)
-	_part("box", "plain", p, yaw, -60, 0, 40, Vector3(8, 280, 80), wood)
 	var stripes := [[Color8(120, 30, 28), Color8(200, 190, 170)], [Color8(40, 60, 90), Color8(190, 180, 160)],
 		[Color8(70, 80, 50), Color8(180, 170, 140)], [Color8(110, 80, 40), Color8(210, 200, 180)]]
-	for s in 6:
-		_part("box", "plain", p, yaw, 0, -125.0 + s * 50.0, 238, Vector3(170, 50, 2), stripes[variant % 4][s % 2])
+	var stand := FigureBody.prop("marktstand")
+	stand.position = WorldLayout.to_3d(p, 0.0)
+	stand.rotation.y = -deg_to_rad(yaw)
+	for mi: MeshInstance3D in stand.find_children("*", "MeshInstance3D", true, false):
+		mi.set_instance_shader_parameter("coat_color", stripes[variant % 4][0])
+		mi.set_instance_shader_parameter("shirt_color", stripes[variant % 4][1])
+		mi.visibility_range_end = 90.0
+	add_child(stand)
 	var goods := [[Color8(150, 30, 24), Color8(170, 120, 40), Color8(120, 140, 60)], [Color8(170, 175, 180), Color8(140, 145, 150), Color8(120, 110, 100)],
 		[Color8(90, 120, 60), Color8(160, 150, 110), Color8(120, 90, 60)], [Color8(190, 140, 80), Color8(150, 100, 60), Color8(220, 200, 160)]]
 	for b in 4:

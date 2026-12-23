@@ -59,7 +59,7 @@ void fragment() {
 	float flatness = clamp(n.y, 0.0, 1.0);
 	float wet = wetness * mix(0.4, 1.0, flatness);
 	ALBEDO = col * mix(1.0, 0.65, wet);
-	ROUGHNESS = clamp(orm.g * roughness_scale * mix(1.0, 0.35, wet), 0.04, 1.0);
+	ROUGHNESS = clamp(orm.g * roughness_scale * mix(1.0, 0.35, wet), 0.13, 1.0);
 	AO = orm.r;
 	METALLIC = metallic;
 	SPECULAR = 0.4;

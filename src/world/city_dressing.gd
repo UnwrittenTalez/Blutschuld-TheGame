@@ -18,6 +18,8 @@ var solids: StaticBody3D
 var parent: Node3D
 ## Ein Efeublatt als Blickziel fuer Pruefbilder.
 var ivy_probe := Transform3D.IDENTITY
+## Ein Kahn als Blickziel fuer Pruefbilder.
+var boat_probe := Vector3.ZERO
 var _leaf_xf: Array[Transform3D] = []
 var _leaf_col: Array[Color] = []
 var data: Dictionary
@@ -616,15 +618,15 @@ func _river() -> void:
 func _boat(p: Vector2, yaw: float, lit: bool, variant: int) -> void:
 	var hull: Color = [Color(0.227, 0.165, 0.118), Color(0.173, 0.133, 0.11), Color(0.275, 0.204, 0.14)][variant % 3]
 	var length := 460.0 + (variant % 3) * 60.0
-	_part("box", "plain", p, yaw, 0, 0, 4, Vector3(length, 110, 10), hull.darkened(0.5))
-	for s in [-1.0, 1.0]:
-		_part("box", "plain", p, yaw, -20, 58.0 * s, 26, Vector3(length - 40.0, 7, 44), hull, 0.0, 14.0 * s)
-		_part("box", "plain", p, yaw + -28.0 * s, length * 0.5 - 52.0, 30.0 * s, 28, Vector3(120, 7, 44), hull)
-		_part("box", "plain", p, yaw, -20, 64.0 * s, 50, Vector3(length - 60.0, 10, 5), hull.lightened(0.1))
-	_part("box", "plain", p, yaw, -length * 0.5 + 4.0, 0, 28, Vector3(8, 124, 44), hull)
-	for s in 2:
-		_part("box", "plain", p, yaw, -60.0 + s * 130.0, 0, 34, Vector3(26, 112, 5), hull)
-	_part("cyl", "plain", p, yaw, -10, 18, 40, Vector3(5, 5, 300), hull.lightened(0.15), 88.0)
+	var boat := FigureBody.prop("kahn")
+	boat.position = WorldLayout.to_3d(p, 0.0)
+	boat.rotation.y = -deg_to_rad(yaw)
+	boat.scale = Vector3(1.0, 1.0, length / 500.0)
+	for mi: MeshInstance3D in boat.find_children("*", "MeshInstance3D", true, false):
+		mi.set_instance_shader_parameter("pants_color", hull.lightened(0.08))
+		mi.visibility_range_end = 90.0
+	parent.add_child(boat)
+	boat_probe = boat.position
 	if lit:
 		_part("cyl", "iron", p, yaw, -length * 0.5 + 30.0, 0, 100, Vector3(4, 4, 120), IRON)
 		_part("box", "glow", p, yaw, -length * 0.5 + 30.0, 0, 168, Vector3(12, 12, 16), Color(1.0, 0.6, 0.26))

@@ -48,6 +48,8 @@ func _ready() -> void:
 	moon = DirectionalLight3D.new()
 	moon.light_color = Color(0.55, 0.68, 1.0)
 	moon.light_energy = 0.9
+	# sonst steht in jeder Pfuetze eine gleissende Scheibe
+	moon.light_specular = 0.25
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 220.0
 	# wie UE: Neigung -38 Grad, Gier 215 Grad (Licht faellt nach Suedsuedwest)
