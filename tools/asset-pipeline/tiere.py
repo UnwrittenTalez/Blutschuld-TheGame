@@ -66,9 +66,13 @@ def quadruped(cfg):
     tube(part, [(-0.79, 1.24, 0.05, 0.07, B), (-0.73, 1.23, 0.20 * f, 0.25 * f, B), (-0.55, 1.23, 0.30 * f, 0.34 * f, B),
                 (-0.25, 1.19, 0.25 * f, 0.30 * f, B), (0.10, 1.16, 0.27 * f, 0.33 * f, B), (0.40, 1.20, 0.28 * f, 0.37 * f, B),
                 (0.60, 1.24, 0.22 * f, 0.31 * f, blend("body", "neck", 0.25)), (0.71, 1.24, 0.07, 0.12, B)], "hair", 28)
+    nk = cfg.get("neck_r", 1.0)
     tube(part, [(0.36, 1.26, 0.17 * f, 0.24 * f, B), (0.54, 1.44, 0.14 * f, 0.22 * f, blend("body", "neck", 0.7)),
-                (0.72, 1.70, 0.105, 0.16, N), (0.86, 1.88, 0.090, 0.13, blend("neck", "head", 0.5)),
-                (0.94, 1.95, 0.060, 0.08, H)], "hair", 20)
+                (0.72, 1.70, 0.105 * nk, 0.16 * nk, N), (0.86, 1.88, 0.090 * nk, 0.13 * nk, blend("neck", "head", 0.5)),
+                (0.94, 1.95, 0.060 * nk, 0.08 * nk, H)], "hair", 20)
+    hump = cfg.get("hump", 0.0)
+    if hump:
+        part.blob((0, -0.45, 1.30), 0.27 * f, 0.40, 0.27 * f + hump, "hair", B, 20, 12)
     hk = cfg["head"]
     hc = Vector((0, 0.90, 1.92))
 
@@ -81,14 +85,41 @@ def quadruped(cfg):
 
     pts = [(0.83, 1.93, 0.070, 0.090), (0.93, 1.93, 0.105, 0.135), (1.03, 1.86, 0.090, 0.120),
            (1.16, 1.76, 0.063, 0.082), (1.27, 1.68, 0.060, 0.070), (1.33, 1.645, 0.040, 0.045)]
-    tube(part, [(*hp(y, z), rx * hk, rz * hk, H) for y, z, rx, rz in pts], "hair", 20)
+    if not cfg.get("skull"):
+        tube(part, [(*hp(y, z), rx * hk, rz * hk, H) for y, z, rx, rz in pts], "hair", 20)
     y, z = hp(1.325, 1.648)
-    part.blob((0, y, z), 0.046 * hk, 0.040 * hk, 0.042 * hk, cfg["nose"], H, 14, 8)
+    if not cfg.get("skull"):
+        part.blob((0, y, z), 0.046 * hk, 0.040 * hk, 0.042 * hk, cfg["nose"], H, 14, 8)
+    skull = cfg.get("skull", 0.0)
+    if skull:
+        # runder Schaedel mit Backen (Katze)
+        y, z = hp(1.00, 1.90)
+        part.blob((0, y, z), skull * 1.12 * hk, skull * 0.95 * hk, skull * hk, "hair", H, 20, 14)
+        for sx in (-1, 1):
+            part.blob((sx * 0.055 * hk, y + skull * 0.87 * hk, z + 0.022 * hk), 0.030 * hk, 0.016 * hk, 0.022 * hk, "iris", H, 10, 6)
+            part.blob((sx * 0.026 * hk, y + skull * 0.86 * hk, z - 0.055 * hk), 0.034 * hk, 0.030 * hk, 0.028 * hk, "hair", H, 10, 6)
+            for dz in (-0.045, -0.065):
+                part.loft([((sx * 0.04 * hk, y + skull * 0.98 * hk, z + dz * hk), 0.0035, 0.0035, H),
+                           ((sx * 0.22 * hk, y + skull * 0.80 * hk, z + (dz - 0.01) * hk), 0.0015, 0.0015, H)], "eyewhite", 5)
+        part.blob((0, y + skull * 0.98 * hk, z - 0.030 * hk), 0.018 * hk, 0.014 * hk, 0.013 * hk, "skin", H, 10, 6)
     for sx in (-1, 1):
         y, z = hp(1.01, 1.915)
-        part.blob((sx * 0.092 * hk, y, z), 0.016 * hk, 0.026 * hk, 0.021 * hk, "iris", H, 10, 6)
+        if not skull:
+            part.blob((sx * 0.092 * hk, y, z), 0.016 * hk, 0.026 * hk, 0.021 * hk, "iris", H, 10, 6)
         y, z = hp(0.88, 2.02)
+        if skull:
+            y, z = hp(0.99, 1.90)
+            z += skull * 0.80 * hk
         e = cfg["ear"]
+        if cfg.get("round_ear"):
+            part.blob((sx * 0.085 * hk, y, z + 0.05 * e * hk), 0.070 * e * hk, 0.018 * hk, 0.085 * e * hk, "skin", H, 14, 8)
+            continue
+        if skull:
+            # breite, spitze Katzenohren
+            part.loft([((sx * 0.090 * hk, y, z - 0.03 * hk), 0.075 * hk, 0.035 * hk, H),
+                       ((sx * 0.105 * hk, y - 0.005, z + 0.06 * e * hk), 0.045 * hk, 0.018 * hk, H),
+                       ((sx * 0.125 * hk, y - 0.01, z + 0.13 * e * hk), 0.004, 0.003, H)], cfg["ear_slot"], 10)
+            continue
         part.loft([((sx * 0.062 * hk, y, z), 0.036 * hk, 0.024 * hk, H),
                    ((sx * 0.078 * hk, y - 0.01, z + 0.09 * e * hk), 0.030 * hk, 0.014 * hk, H),
                    ((sx * 0.092 * hk, y - 0.02, z + 0.17 * e * hk), 0.004, 0.003, H)], cfg["ear_slot"], 10)
@@ -127,12 +158,12 @@ ANIMALS = {
                  hoof="hair", tail_slot="hair",
                  tail=[(-0.74, 1.36, 0.075, one("body")), (-0.95, 1.45, 0.060, T), (-1.08, 1.70, 0.040, T),
                        (-1.10, 1.95, 0.012, T)]),
-    "katze": dict(muzzle=0.4, legs=0.62, neck=0.55, scale=0.21, girth=0.90, limb=0.95, head=1.50, ear=0.85, ear_slot="hair", nose="skin", mane=False,
-                  hoof="hair", tail_slot="hair",
+    "katze": dict(muzzle=0.4, legs=0.60, neck=0.62, neck_r=1.45, skull=0.175, scale=0.21, girth=1.05, limb=1.15, head=1.60,
+                  ear=1.15, ear_slot="hair", nose="skin", mane=False, hoof="hair", tail_slot="hair",
                   tail=[(-0.74, 1.36, 0.070, one("body")), (-1.05, 1.45, 0.065, T), (-1.20, 1.85, 0.060, T),
                         (-1.10, 2.25, 0.055, T), (-0.98, 2.38, 0.020, T)]),
-    "ratte": dict(legs=0.30, neck=0.2, scale=0.11, girth=1.20, limb=0.75, head=1.20, ear=0.55, ear_slot="skin", nose="skin", mane=False,
-                  hoof="skin", tail_slot="skin",
+    "ratte": dict(legs=0.28, neck=0.22, neck_r=1.55, hump=0.02, muzzle=0.75, scale=0.11, girth=1.20, limb=0.80, head=1.45,
+                  ear=1.5, round_ear=True, ear_slot="skin", nose="skin", mane=False, hoof="skin", tail_slot="skin",
                   tail=[(-0.74, 1.15, 0.085, one("body")), (-1.30, 0.55, 0.055, T), (-1.90, 0.25, 0.040, T),
                         (-2.50, 0.18, 0.012, T)]),
 }
