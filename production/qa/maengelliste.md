@@ -4,11 +4,7 @@ Geprueft ueber Bildmodi (`--bs-city-shots`, `--bs-room-shots`, `--bs-motion-shot
 gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 
 ## Offen (sichtbar, klein)
-- Alle Figuren teilen zwei Gesichtsformen.
-- Schlaefenhaar gestuft; Katze und Ratte in den Proportionen grob; Gartenblaetter blass.
-- Offenes Haar von hinten eine glatte Flaeche.
 - Moebel, Karre, Bank, Leiter, Besen und Wandschirm sind gefaste Quader und Zylinder, keine eigenen Modelle.
-- Waffen werden beim Gehen starr an der Hand gefuehrt.
 
 ## Noch nicht geprueft
 - Schornsteinrauch im Bild, Schattenschritt/Gabenleuchten an den neuen Figuren.
@@ -22,3 +18,9 @@ gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 - Selbsttest "Nach schwerem Hieb" schwankt (-2/-26/-37; UE -37): haengt daran, wie viele leichte Treffer vorher landen und ob
   der Gegner die Figur bemerkt hat. Ablauf zeitabhaengig (docs/PORTIERUNG.md, Abweichung Phase 2); Kampfregeln unveraendert.
 - Bildzeit an drei Orten: 13-25 ms (40-75 fps), rund 2000-2500 Zeichenaufrufe.
+
+## Figuren (23.12., neu aufgebaut nach Kritik des Nutzers: offen, bis er sie abnimmt)
+- Koerper, Koepfe, Haende, Kleidung entstehen jetzt als verschmolzene Formen (tools/asset-pipeline/organisch.py, koerper.py).
+- Noch sichtbar: Haar und Vollbart wirken plastisch (keine einzelnen Haare); Haaransatz leicht gezackt; Gesichter einer
+  Geschlechtergruppe aehneln sich; Hals eher lang; Rockschoss ist noch eine glatte Schale; Stoffe ohne eigene Texturen.
+- Haube, Hut und Muetze sind noch die alten Formen.
