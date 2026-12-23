@@ -122,7 +122,9 @@ static func _table(m: Piece) -> void:
 	var ly := m.sy * 0.5 - 8
 	for a: float in [-1.0, 1.0]:
 		for c: float in [-1.0, 1.0]:
-			m.b(dark_wood(), a * lx, c * ly, (m.sz - 6) * 0.5, 7, 7, m.sz - 6)
+			m.b(dark_wood(), a * lx, c * ly, (m.sz - 6) * 0.5, 9, 9, m.sz - 6, Vector3.ZERO, "leg")
+		m.b(dark_wood(), a * lx, 0, m.sz - 11, 3, m.sy - 20, 10)
+		m.b(dark_wood(), 0, a * ly, m.sz - 11, m.sx - 20, 3, 10)
 	if m.sx > 300:
 		for i: float in [-1.0, 1.0]:
 			m.b(dark_wood(), i * m.sx * 0.25, 0, (m.sz - 6) * 0.5, 9, 9, m.sz - 6)
@@ -137,20 +139,39 @@ static func _table(m: Piece) -> void:
 
 static func _chair(m: Piece) -> void:
 	var w := polished() if m.variant == 1 else wood()
-	m.b(red_cloth() if m.variant == 1 else w, 0, 0, 46, m.sx, m.sy, 10 if m.variant == 1 else 5)
-	for a: float in [-1.0, 1.0]:
-		for c: float in [-1.0, 1.0]:
-			m.b(w, a * (m.sx * 0.5 - 4), c * (m.sy * 0.5 - 4), 22, 5, 5, 44)
-	m.b(w, -m.sx * 0.5 + 3, 0, 46 + (m.sz - 46) * 0.5, 5, m.sy, m.sz - 46)
+	var lx := m.sx * 0.5 - 4
+	var ly := m.sy * 0.5 - 4
+	m.b(w, 0, 0, 43, m.sx, m.sy, 4)
 	if m.variant == 1:
-		m.b(red_cloth(), -m.sx * 0.5 + 7, 0, 46 + (m.sz - 46) * 0.5, 4, m.sy - 12, m.sz - 60)
+		m.ball(red_cloth(), 0, 0, 45, m.sx - 6, m.sy - 6, 10)
+	for c: float in [-1.0, 1.0]:
+		m.b(w, lx, c * ly, 21, 6, 6, 42, Vector3.ZERO, "leg")
+		# Hinterbein und Lehnenholm aus einem Stueck, leicht nach hinten geneigt
+		m.cyl(w, -lx, c * ly, 21, 4.5, 4.5, 42)
+		m.cyl(w, -lx - 3, c * ly, 45 + (m.sz - 45) * 0.5, 4.5, 4.5, m.sz - 45, Vector3(7, 0, 0))
+		m.ball(w, -lx - 3 - (m.sz - 45) * 0.06, c * ly, m.sz, 6, 6, 6)
+		m.b(w, 0, c * ly, 16, m.sx - 8, 2.5, 2.5)
+		m.b(w, 0, c * ly, 39, m.sx - 8, 3, 6)
+	m.b(w, lx, 0, 39, 3, m.sy - 8, 6)
+	m.b(w, -lx - 5, 0, m.sz - 8, 3, m.sy - 6, 11, Vector3(7, 0, 0))
+	if m.variant == 1:
+		m.b(red_cloth(), -lx - 3, 0, 45 + (m.sz - 45) * 0.45, 3, m.sy - 16, (m.sz - 45) * 0.55, Vector3(7, 0, 0))
 		for c: float in [-1.0, 1.0]:
-			m.b(w, 0, c * (m.sy * 0.5 - 3), 66, m.sx, 6, 6)
+			m.b(w, -2, c * ly, 66, m.sx - 4, 6, 4)
+			m.cyl(w, lx - 4, c * ly, 55, 4, 4, 22)
+	else:
+		for i in range(-1, 2):
+			m.b(w, -lx - 3, i * m.sy * 0.2, 45 + (m.sz - 52) * 0.5, 2, 5, m.sz - 56, Vector3(7, 0, 0))
 
 static func _bench(m: Piece) -> void:
-	m.b(wood(), 0, 0, m.sz - 3, m.sx, m.sy, 6)
+	for i: float in [-1.0, 1.0]:
+		m.b(wood(), i * m.sx * 0.25, 0, m.sz - 2.5, m.sx * 0.48, m.sy, 5)
 	for c: float in [-1.0, 1.0]:
-		m.b(dark_wood(), 0, c * (m.sy * 0.5 - 18), (m.sz - 6) * 0.5, m.sx - 6, 6, m.sz - 6)
+		var y := c * (m.sy * 0.5 - 14)
+		for a: float in [-1.0, 1.0]:
+			m.b(dark_wood(), a * (m.sx * 0.5 - 6), y, (m.sz - 5) * 0.5, 8, 8, m.sz - 5, Vector3.ZERO, "leg")
+		m.b(dark_wood(), 0, y, m.sz - 9, m.sx - 12, 4, 8)
+	m.b(dark_wood(), 0, 0, m.sz * 0.3, 4, m.sy - 28, 6)
 
 static func _pew(m: Piece) -> void:
 	m.b(wood(), 0, 0, 45, m.sx * 0.66, m.sy, 5)
@@ -231,16 +252,32 @@ static func _archive_shelf(m: Piece) -> void:
 
 static func _cabinet(m: Piece) -> void:
 	var w := _l("iron", 44, 50, 46) if m.variant == 3 else (_l("planks", 108, 80, 50) if m.variant == 1 else polished())
-	m.b(w, 0, 0, m.sz * 0.5, m.sx, m.sy, m.sz)
+	if m.variant != 1:
+		m.b(w, 0, 0, m.sz * 0.5, m.sx, m.sy, m.sz)
 	m.b(w, 2, 0, m.sz + 6, m.sx + 6, m.sy + 8, 12)
 	if m.variant == 1:
-		# Apothekerschrank: Schubladen unten, Glastueren oben
-		for r in 4:
-			for c in 5:
-				m.b(_l("plain", 136, 104, 70), m.sx * 0.5 + 1, -m.sy * 0.5 + 14 + c * (m.sy - 28) / 4, 16 + r * 22, 3, m.sy / 5 - 6, 18)
-		m.b(_l("glass", 120, 140, 130), m.sx * 0.5 + 1, 0, m.sz * 0.68, 2, m.sy - 16, m.sz * 0.5)
-		for c in 6:
-			m.cyl(_l("glass", 60, 90, 70), 0, -m.sy * 0.4 + c * m.sy * 0.16, m.sz * 0.55, 10, 10, 22)
+		# Apothekerschrank: Schubladen unten, oben offenes Fach hinter Sprossentueren
+		var low := m.sz * 0.42
+		m.b(w, 0, 0, low * 0.5, m.sx, m.sy, low)
+		m.b(dark_wood(), -m.sx * 0.5 + 2, 0, (low + m.sz) * 0.5, 4, m.sy - 8, m.sz - low)
+		for c: float in [-1.0, 1.0]:
+			m.b(w, 0, c * (m.sy * 0.5 - 3), (low + m.sz) * 0.5, m.sx, 6, m.sz - low)
+		for r in 2:
+			for c in 4:
+				var dy := -m.sy * 0.5 + (c + 0.5) * m.sy / 4
+				m.b(_l("plain", 136, 104, 70), m.sx * 0.5 + 1, dy, low * (0.3 + 0.42 * r), 2, m.sy / 4 - 6, low * 0.34)
+				m.ball(brass(), m.sx * 0.5 + 3, dy, low * (0.3 + 0.42 * r), 3, 3, 3)
+		for lv in 3:
+			var z := low + lv * (m.sz - low) / 3.0
+			m.b(wood(), 0, 0, z, m.sx - 4, m.sy - 8, 3)
+			for c in 7:
+				var h := 13.0 + m.rnd(lv * 13 + c) * 14.0
+				var glass := _l("glass", 60, 90, 70) if m.rnd(lv * 7 + c) < 0.5 else _l("plain", 120, 78, 40)
+				m.b(glass, m.sx * 0.12, -m.sy * 0.5 + 12 + c * (m.sy - 24) / 6.0, z + h * 0.5 + 1.5, 9, 9, h, Vector3.ZERO, "jug")
+		for c: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			m.b(w, m.sx * 0.5, c * (m.sy * 0.5 - 3), (low + m.sz) * 0.5, 3, 5 if absf(c) != 0.5 else 2, m.sz - low)
+		for z: float in [low + 2.0, (low + m.sz) * 0.5, m.sz - 3.0]:
+			m.b(w, m.sx * 0.5, 0, z, 3, m.sy - 6, 3 if z > low + 3.0 and z < m.sz - 4.0 else 6)
 	elif m.variant == 3:
 		m.cyl(brass(), m.sx * 0.5 + 2, 0, m.sz * 0.55, 3, 22, 22)
 		m.b(iron(), m.sx * 0.5 + 2, m.sy * 0.3, m.sz * 0.5, 4, 6, m.sz * 0.4)
@@ -543,13 +580,20 @@ static func _op_table(m: Piece) -> void:
 	m.cyl(_l("water", 70, 4, 8), -m.sx * 0.3, m.sy * 0.5 + 30, 34, 26, 26, 2)
 
 static func _screen(m: Piece) -> void:
+	# Drei Holzrahmen mit Stoffbespannung, die aeusseren angewinkelt
+	var w3 := m.sy / 3.0
+	var cloth := _l("plain", 92, 104, 82)
 	for i in range(-1, 2):
 		var turn := Vector3(0, i * 25.0, 0)
-		var y := i * m.sy / 3.0
+		var y := i * (w3 - 2.0)
 		var x := 0.0 if i == 0 else -12.0
-		m.b(linen(), x, y, m.sz * 0.5 + 10, 3, m.sy / 3 - 6, m.sz - 20, turn)
-		m.b(wood(), x, y, m.sz * 0.5, 5, m.sy / 3, 6, turn)
-		m.b(wood(), x, y, m.sz, 5, m.sy / 3, 6, turn)
+		m.b(cloth, x, y, m.sz * 0.54, 1.5, w3 - 10, m.sz - 34, turn)
+		for z: float in [18.0, m.sz * 0.4, m.sz - 4.0]:
+			m.b(dark_wood(), x, y, z, 4, w3 - 3, 6, turn)
+		var along := Vector2(sin(deg_to_rad(-i * 25.0)), cos(deg_to_rad(i * 25.0))) * (w3 * 0.5 - 3.0)
+		for c: float in [-1.0, 1.0]:
+			m.cyl(dark_wood(), x + along.x * c, y + along.y * c, m.sz * 0.5, 5, 5, m.sz)
+			m.ball(brass(), x + along.x * c, y + along.y * c, m.sz + 3, 6, 6, 6)
 
 static func _millstone(m: Piece) -> void:
 	m.cyl(wood(), 0, 0, m.sz * 0.32, m.sx + 40, m.sy + 40, m.sz * 0.64)

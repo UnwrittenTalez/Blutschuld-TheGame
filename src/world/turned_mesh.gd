@@ -10,6 +10,9 @@ const JUG := [[-0.5, 0.3], [-0.44, 0.38], [-0.2, 0.5], [0.02, 0.45], [0.18, 0.24
 const PAIL := [[-0.5, 0.39], [-0.3, 0.42], [0.0, 0.45], [0.3, 0.48], [0.5, 0.5]]
 const PUMP := [[-0.5, 0.5], [-0.46, 0.5], [-0.43, 0.36], [-0.39, 0.33], [0.24, 0.29], [0.27, 0.42], [0.31, 0.42], [0.33, 0.32],
 	[0.41, 0.3], [0.43, 0.4], [0.45, 0.3], [0.48, 0.14], [0.5, 0.04]]
+## Gedrechseltes Moebelbein mit Fuss, Wulst und eckig wirkendem Kopf.
+const LEG := [[-0.5, 0.26], [-0.44, 0.38], [-0.38, 0.24], [-0.3, 0.3], [-0.06, 0.44], [0.12, 0.28], [0.2, 0.46],
+	[0.26, 0.3], [0.31, 0.5], [0.5, 0.5]]
 static var _cache := {}
 
 ## Fass; jede zweite Daube ist etwas dunkler.
@@ -28,6 +31,9 @@ static func pail() -> ArrayMesh:
 
 static func pump() -> ArrayMesh:
 	return _make("pump", PUMP, 16, 0.0, 0.0)
+
+static func leg() -> ArrayMesh:
+	return _make("leg", LEG, 10, 0.0, 0.0)
 
 static func _make(key: String, profile: Array, segments: int, wobble: float, stripe: float) -> ArrayMesh:
 	if _cache.has(key):

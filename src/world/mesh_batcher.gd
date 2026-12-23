@@ -34,6 +34,7 @@ func _init(world_materials: WorldMaterials) -> void:
 	_meshes["jug"] = TurnedMesh.jug()
 	_meshes["pail"] = TurnedMesh.pail()
 	_meshes["pump"] = TurnedMesh.pump()
+	_meshes["leg"] = TurnedMesh.leg()
 
 ## Achsen (in UE-Koordinaten) zu einem UE-Rotator in Grad.
 static func rot(pitch: float, yaw: float, roll: float = 0.0) -> Array:
