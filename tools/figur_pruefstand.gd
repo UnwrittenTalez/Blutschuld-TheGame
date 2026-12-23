@@ -46,13 +46,31 @@ func _figure(female: bool, x: float, yaw: float, hat: bool = false) -> FigureBod
 	f.set_part_visible("hut", hat)
 	return f
 
+func _roles() -> void:
+	var list := [[BS.NPCKind.WATCHMAN, false, false, 3], [BS.NPCKind.LICHTWACHE, false, false, 4],
+		[BS.NPCKind.BOUND, false, false, 5], [BS.NPCKind.BOUND, false, true, 6], [BS.NPCKind.LAMPLIGHTER, false, false, 7],
+		[BS.NPCKind.VAMPIRE, false, false, 8], [BS.NPCKind.PEDESTRIAN, true, false, 2], [BS.NPCKind.PEDESTRIAN, true, false, 11],
+		[BS.NPCKind.PEDESTRIAN, false, false, 13], [BS.NPCKind.BEGGAR, false, false, 17]]
+	for i in list.size():
+		var f := FigureBody.new()
+		_world.add_child(f)
+		f.setup_look(FigureBody.npc_look(list[i][0], list[i][1], list[i][3], list[i][2]))
+		f.position.x = (i - 4.5) * 0.75
+		f.rotation_degrees.y = 160
+		_todo.append(f.pose.bind(0.0, 0.0, 0.0, 0.0))
+	_cam.size = 2.8
+	_cam.position = Vector3(0, 0.95, 6)
+
 func _build() -> void:
 	for n in _world.get_children():
 		if n is FigureBody:
 			n.free()
 	_todo.clear()
 	_cam.make_current()
-	if _shot == 0:  # ganze Figur
+	if _shot == 3:
+		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_roles()
+	elif _shot == 0:  # ganze Figur
 		var spec := [[false, 180, false], [false, 145, true], [false, 90, false], [false, 0, false], [true, 180, false],
 			[true, 145, true], [true, 90, false], [true, 0, false]]
 		for i in spec.size():
@@ -89,11 +107,11 @@ func _process(_delta: float) -> bool:
 		for c: Callable in _todo:
 			c.call()
 	if _frames == 40:
-		var path: String = OUT % ["", "_nah", "_gang"][_shot]
+		var path: String = OUT % ["", "_nah", "_gang", "_rollen"][_shot]
 		root.get_texture().get_image().save_png(path)
 		print("PRUEFSTAND ", path)
 		_shot += 1
-		if _shot > 2:
+		if _shot > 3:
 			return true
 		_frames = 0
 		_build()

@@ -1,14 +1,28 @@
 {
-	"_comment": "Aussehen der erzeugten Figuren. Farben sRGB hex. Auswahl je NPC fest aus seiner Nummer.",
-	"coat_men": ["2a2926", "33291f", "22302a", "2b3142", "3a3a3e", "3d2b22"],
-	"coat_women": ["4f3846", "3c4356", "435040", "603c38", "4a4440", "5a4a32"],
-	"coat_uniform": "1f2940",
-	"coat_bound": "40141a",
-	"pants": ["141416", "25211d", "2e2c2a", "1c2026"],
-	"skin": ["d6b096", "c89c80", "e0bca4", "b98c72"],
-	"hair": ["1c140f", "3a2616", "5c3a1e", "7a5a34", "8a847c"],
+	"_comment": "Aussehen der Figuren, uebernommen aus UE Characters/BSNPC.cpp RandomLook (Farben sRGB hex).",
+	"coat_men": ["342c28", "282e3c", "4c3e2c", "2e382c", "582828", "38363a", "685c4a", "1c1c20"],
+	"coat_women": ["503846", "363e54", "605640", "40483c", "2c282c", "6e605a"],
+	"skin": ["eccCB4", "deb89c", "c8a082", "f0d6c4"],
+	"hair": ["1e1612", "5a3c24", "b09260", "8c8c92", "3c1e14", "101012"],
 	"accent": ["80746a", "5c1c20", "2c3a50", "6a5a30"],
-	"height_min": 0.95,
+	"shirt": "c4beb0",
+	"woman_chance": 0.45,
+	"long_hair_chance": 0.4,
+	"bonnet_chance": 0.55,
+	"shawl_chance": 0.6,
+	"long_coat_chance": 0.55,
+	"top_hat_chance": 0.3,
+	"cap_chance": 0.4,
+	"height_min": 0.9,
 	"height_max": 1.04,
-	"hat_chance": 0.6
+	"height_woman": 0.95,
+	"kinds": {
+		"bound_hof": {"dress": false, "coat": "223428", "shirt": "aa8c46", "pants": "beb8aa", "long_coat": true, "hat": "hut", "cap": "141416"},
+		"bound_rat": {"dress": false, "coat": "28262a", "shirt": "605a54", "pants": "1a181a", "long_coat": true, "hat": "muetze", "cap": "1a181a", "band": "960810"},
+		"watchman": {"dress": false, "coat": "3a3e32", "shirt": "6e6446", "pants": "242420", "long_coat": true, "hat": "tschako", "cap": "1e1e1c"},
+		"lichtwache": {"dress": false, "coat": "16161a", "shirt": "96783c", "pants": "121214", "long_coat": true, "hat": "tschako", "cap": "101012", "band": "d2c8aa"},
+		"lamplighter": {"dress": false, "coat": "303a4a", "shirt": "8c826e", "pants": "28282e", "long_coat": false, "hat": "muetze", "cap": "242832"},
+		"photographer": {"dress": false, "coat": "1e1c1e", "long_coat": true, "hat": "hut", "cap": "121214"},
+		"vampire": {"coat": "1e181c", "shirt": "50141e", "skin": "c8c4c8", "eyes": "ff1e14"}
+	}
 }

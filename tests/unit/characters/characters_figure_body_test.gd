@@ -8,8 +8,8 @@ func test_figure_npc_look_is_stable_per_uid() -> void:
 
 func test_figure_watchman_wears_uniform_and_hat() -> void:
 	var look := FigureBody.npc_look(BS.NPCKind.WATCHMAN, false, 3)
-	assert_bool(look["hat"]).is_true()
-	assert_object(look["coat"]).is_equal(Color.html("1f2940"))
+	assert_str(look["hat"]).is_equal("tschako")
+	assert_str(look["coat"]).is_equal("3a3e32")
 
 func test_figure_long_hair_selects_female_model_and_hand_is_below_shoulder() -> void:
 	var f: FigureBody = auto_free(FigureBody.new())
@@ -24,3 +24,8 @@ func test_figure_walker_item_follows_weather_and_hour() -> void:
 	assert_str(FigureBody.walker_item(false, 1300.0, 0.1, 0.0)).is_equal("laterne")
 	assert_str(FigureBody.walker_item(false, 1100.0, 0.1, 0.9)).is_equal("eimer")
 	assert_str(FigureBody.walker_item(false, 1330.0, 0.9, 0.0)).is_empty()
+
+func test_figure_spawn_look_overrides_random_values() -> void:
+	var look := FigureBody.npc_look(BS.NPCKind.PEDESTRIAN, false, 5, false, {"dress": true, "hat": "haube"})
+	assert_bool(look["dress"]).is_true()
+	assert_str(look["hat"]).is_equal("haube")

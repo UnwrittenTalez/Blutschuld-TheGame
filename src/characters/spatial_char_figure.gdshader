@@ -10,6 +10,8 @@ instance uniform vec3 pants_color : source_color = vec3(0.16, 0.15, 0.16);
 instance uniform vec3 skin_color : source_color = vec3(0.84, 0.69, 0.59);
 instance uniform vec3 hair_color : source_color = vec3(0.2, 0.14, 0.1);
 instance uniform vec3 accent_color : source_color = vec3(0.47, 0.05, 0.09);
+instance uniform vec3 shirt_color : source_color = vec3(0.77, 0.75, 0.69);
+instance uniform vec4 eye_glow : source_color = vec4(0.0);
 instance uniform vec4 glow : source_color = vec4(0.0);
 instance uniform float fade : hint_range(0.0, 1.0) = 1.0;
 
@@ -18,7 +20,7 @@ uniform sampler2D weave : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 
 // Feste Farben (linear); die ersten sechs Kennungen mit 0 kommen aus den instance uniforms
-const vec3 FIXED[12] = { vec3(0.0), vec3(0.56, 0.52, 0.45), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
+const vec3 FIXED[12] = { vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
 	vec3(0.022, 0.013, 0.009), vec3(0.60, 0.57, 0.53), vec3(0.028, 0.018, 0.013), vec3(0.45, 0.28, 0.08), vec3(0.36, 0.37, 0.40), vec3(1.0, 0.55, 0.2) };
 const float ROUGH[12] = { 0.88, 0.88, 0.88, 0.62, 0.55, 0.65, 0.42, 0.25, 0.12, 0.32, 0.28, 0.6 };
 const float BUMP[12] = { 0.55, 0.35, 0.55, 0.08, 0.5, 0.3, 0.25, 0.0, 0.0, 0.0, 0.0, 0.0 };
@@ -30,7 +32,7 @@ void fragment() {
 		discard;
 	}
 	int slot = clamp(int(UV2.x + 0.5), 0, 11);
-	vec3 tinted[12] = { coat_color, vec3(0.0), pants_color, skin_color, hair_color, accent_color,
+	vec3 tinted[12] = { coat_color, shirt_color, pants_color, skin_color, hair_color, accent_color,
 		vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0) };
 	float speck = texture(grain, UV * TILE[slot] * 0.37).r;
 	ALBEDO = (FIXED[slot] + tinted[slot]) * COLOR.rgb * mix(1.0, 0.82 + 0.36 * speck, min(BUMP[slot] * 1.4, 1.0));
@@ -41,5 +43,5 @@ void fragment() {
 	NORMAL_MAP_DEPTH = BUMP[slot];
 	RIM = 0.12 * float(slot != 3);
 	RIM_TINT = 0.7;
-	EMISSION = glow.rgb * glow.a * 0.8 + float(slot == 11) * vec3(1.0, 0.5, 0.18) * 3.5;
+	EMISSION = float(slot == 8) * eye_glow.rgb * eye_glow.a * 4.0 + glow.rgb * glow.a * 0.8 + float(slot == 11) * vec3(1.0, 0.5, 0.18) * 3.5;
 }

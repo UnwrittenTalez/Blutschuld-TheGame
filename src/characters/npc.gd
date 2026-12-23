@@ -100,6 +100,8 @@ var body: PlaceholderBody
 var animal_body: AnimalBody
 ## Nummer aus init_from; legt das Aussehen fest.
 var look_uid := 0
+## Feste Aussehenswerte benannter Figuren (Spawn "look").
+var look_override := {}
 var lamp: SpotLight3D
 ## Markierung ueber dem Kopf ("!", "?", "zzz" ...), vom HUD gelesen.
 var mark := ""
@@ -218,6 +220,7 @@ func init_from(d: Dictionary, uid: int) -> void:
 			animal = BS.Animal.RATTE
 	rng.seed = uid * 2654435761 + 1843
 	look_uid = uid
+	look_override = d.get("look", {})
 	# Tagesablauf der Passanten: Heimweg, Schenke, Nachtschicht, Besuch
 	if kind == BS.NPCKind.PEDESTRIAN and special.is_empty() and not sit and bool(d.get("random_node", false)):
 		var h := BuildingBuilder.hash01(uid * 7 + 13)
@@ -288,11 +291,9 @@ func _ready() -> void:
 		shape.height = 1.8
 		col.position = Vector3(0, 0.9, 0)
 		var figure := FigureBody.new()
-		figure.female = dress
-		var look := FigureBody.npc_look(kind, dress, look_uid)
 		figure.sitting = sit
-		figure.setup(look["coat"], look["pants"], look["skin"], look["hair"], look["accent"], look["height"])
-		figure.set_part_visible("hut", look["hat"])
+		figure.setup_look(FigureBody.npc_look(kind, dress, look_uid, faction == BS.Faction.HOF, look_override))
+		dress = figure.female
 		body = figure
 		add_child(body)
 		if kind == BS.NPCKind.LAMPLIGHTER:

@@ -70,8 +70,8 @@ func _build() -> void:
 	driver.sitting = true
 	add_child(driver)
 	var look := FigureBody.npc_look(BS.NPCKind.PEDESTRIAN, false, variant * 31 + 11)
-	driver.setup(Color8(36, 38, 44), look["pants"], look["skin"], look["hair"], look["accent"])
-	driver.set_part_visible("hut", true)
+	look.merge({"coat": "24262c", "long_coat": true, "hat": "hut", "cap": "161416"}, true)
+	driver.setup_look(look)
 	driver.position = Vector3(0, 1.24, -0.80)
 	driver.pose_sit.call_deferred()
 	var lamp := OmniLight3D.new()

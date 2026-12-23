@@ -45,25 +45,90 @@ const HELD_RIGHT := ["schirm", "stange"]
 static var _material: ShaderMaterial
 static var _looks := {}
 
-## Aussehen eines NPC, fest aus Art und Nummer (data/figures.json).
-static func npc_look(kind: BS.NPCKind, woman: bool, uid: int) -> Dictionary:
+## Schaltbare Teile beider Modelle.
+const PARTS := ["binde", "schoss", "hut", "muetze", "tschako", "haube", "tuch", "langhaar"]
+
+static func _data() -> Dictionary:
 	if _looks.is_empty():
 		_looks = JSON.parse_string(FileAccess.get_file_as_string("res://data/figures.json"))
-	var pick := func(key: String, salt: int) -> Color:
-		var list: Array = _looks[key]
-		return Color.html(list[int(BuildingBuilder.hash01(uid * 29 + salt) * list.size()) % list.size()])
-	var coat: Color = pick.call("coat_women" if woman else "coat_men", 1)
-	var uniform := kind == BS.NPCKind.WATCHMAN or kind == BS.NPCKind.LICHTWACHE
-	if uniform:
-		coat = Color.html(_looks["coat_uniform"])
-	elif kind == BS.NPCKind.BOUND:
-		coat = Color.html(_looks["coat_bound"])
-	return {
-		"coat": coat, "pants": pick.call("pants", 2), "skin": pick.call("skin", 3), "hair": pick.call("hair", 4),
-		"accent": pick.call("accent", 5),
-		"height": lerpf(_looks["height_min"], _looks["height_max"], BuildingBuilder.hash01(uid * 29 + 6)),
-		"hat": uniform or BuildingBuilder.hash01(uid * 29 + 7) < float(_looks["hat_chance"]),
+	return _looks
+
+## Aussehen eines NPC (UE RandomLook), fest aus Art und Nummer. override = Werte aus dem Spawn.
+static func npc_look(kind: BS.NPCKind, woman: bool, uid: int, hof: bool = false, override: Dictionary = {}) -> Dictionary:
+	var d := _data()
+	var roll := func(salt: int) -> float:
+		return BuildingBuilder.hash01(uid * 29 + salt)
+	var pick := func(key: String, salt: int) -> String:
+		var list: Array = d[key]
+		return list[int(float(roll.call(salt)) * list.size()) % list.size()]
+	var coat: String = pick.call("coat_women" if woman else "coat_men", 1)
+	var look := {
+		"dress": woman, "coat": coat, "shirt": d["shirt"], "skin": pick.call("skin", 3), "hair": pick.call("hair", 4),
+		"pants": Color.html(pick.call("coat_men", 2)).darkened(0.4).to_html(false), "accent": pick.call("accent", 5),
+		"height": lerpf(d["height_min"], d["height_max"], roll.call(6)) * (float(d["height_woman"]) if woman else 1.0),
+		"long_hair": woman and roll.call(7) < float(d["long_hair_chance"]),
+		"long_coat": not woman and roll.call(8) < float(d["long_coat_chance"]),
+		"hat": "", "shawl": false, "band": "", "eyes": "",
 	}
+	if woman:
+		if roll.call(9) < float(d["bonnet_chance"]):
+			look["hat"] = "haube"
+		else:
+			look["shawl"] = roll.call(10) < float(d["shawl_chance"])
+		look["cap"] = Color.html(coat).lightened(0.35).to_html(false)
+	else:
+		if roll.call(11) < float(d["top_hat_chance"]):
+			look["hat"] = "hut"
+			look["cap"] = "161416"
+		else:
+			look["hat"] = "muetze" if roll.call(12) < float(d["cap_chance"]) else ""
+			look["cap"] = Color.html(coat).darkened(0.4).to_html(false)
+	var key := ""
+	match kind:
+		BS.NPCKind.BOUND: key = "bound_hof" if hof else "bound_rat"
+		BS.NPCKind.WATCHMAN: key = "watchman"
+		BS.NPCKind.LICHTWACHE: key = "lichtwache"
+		BS.NPCKind.LAMPLIGHTER: key = "lamplighter"
+		BS.NPCKind.PHOTOGRAPHER: key = "photographer"
+		BS.NPCKind.VAMPIRE: key = "vampire"
+		BS.NPCKind.BEGGAR:
+			look["coat"] = Color.html(coat).darkened(0.3).to_html(false)
+			if look["hat"] == "hut":
+				look["hat"] = ""
+	if not key.is_empty():
+		var fixed: Dictionary = (d["kinds"] as Dictionary)[key]
+		look.merge(fixed, true)
+		if fixed.has("dress") and not bool(fixed["dress"]):
+			look["shawl"] = false
+			look["long_hair"] = false
+	look.merge(override, true)
+	return look
+
+## Figur nach einer Aussehensbeschreibung aufbauen.
+func setup_look(look: Dictionary) -> void:
+	female = bool(look["dress"])
+	setup(Color.html(look["coat"]), Color.html(look["pants"]), Color.html(look["skin"]), Color.html(look["hair"]),
+		Color.html(look["accent"]), float(look["height"]))
+	_tint("figur", "shirt_color", Color.html(look["shirt"]))
+	set_part_visible("schoss", bool(look["long_coat"]))
+	var hat: String = look["hat"]
+	if not hat.is_empty():
+		set_part_visible(hat, true)
+		_tint(hat, "coat_color", Color.html(look.get("cap", "161416")))
+	if bool(look["shawl"]):
+		set_part_visible("tuch", true)
+		_tint("tuch", "coat_color", Color.html(look["coat"]).lightened(0.2))
+	set_part_visible("langhaar", bool(look["long_hair"]))
+	if not String(look["band"]).is_empty():
+		set_part_visible("binde", true)
+		_tint("binde", "accent_color", Color.html(look["band"]))
+	if not String(look["eyes"]).is_empty():
+		_tint("figur", "eye_glow", Color.html(look["eyes"]))
+
+func _tint(part: String, parameter: String, color: Color) -> void:
+	var node := _model.find_child(part, true, false) as MeshInstance3D
+	if node != null:
+		node.set_instance_shader_parameter(parameter, color)
 
 ## Gibt es die Modelle?
 static func available() -> bool:
@@ -103,7 +168,8 @@ func setup(coat: Color, pants: Color, skin: Color, hair: Color, accent: Color, h
 		mi.set_instance_shader_parameter("hair_color", hair)
 		mi.set_instance_shader_parameter("accent_color", accent)
 		_meshes.append(mi)
-	set_part_visible("hut", false)
+	for part: String in PARTS:
+		set_part_visible(part, part == "schoss")
 	_hand = BoneAttachment3D.new()
 	_skel.add_child(_hand)
 	_hand.bone_name = _bone_name("hand.R")

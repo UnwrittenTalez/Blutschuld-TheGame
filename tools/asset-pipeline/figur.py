@@ -302,7 +302,7 @@ def open_half(width, rx):
     return math.asin(min(max(width / rx, 0.001), 0.95))
 
 
-def clothes_man(part):
+def clothes_man(part, schoss):
     part.loft([((0, -0.008, 0.86), 0.075, 0.07, one("hips")), ((0, -0.006, 0.93), 0.150, 0.102, one("hips"), 2.4),
                ((0, 0.0, 1.03), 0.146, 0.098, torso_w, 2.4)], "pants")
     part.loft([((0, 0.0, 1.00), 0.148, 0.100, torso_w, 2.3), ((0, 0.006, 1.10), 0.138, 0.096, torso_w, 2.3),
@@ -320,7 +320,11 @@ def clothes_man(part):
             return open_half((z - 1.14) * 0.25, rx)
         return open_half(max((0.93 - z) * 0.17, 0.002), rx)
 
-    part.loft(profile_rings(coat, 0.028, skirt_w), "coat", 56, False, False, gap)
+    # Leib und Schoss getrennt: ohne Schoss ist es eine kurze Jacke
+    rings = profile_rings(coat, 0.028, skirt_w)
+    cut = next(i for i, ring in enumerate(rings) if ring[0][2] >= 0.95)
+    schoss.loft(rings[:cut + 1], "coat", 56, False, False, gap)
+    part.loft(rings[cut:], "coat", 56, False, False, gap)
     part.loft([((0, -0.012, 1.466), 0.092, 0.090, one("chest")), ((0, -0.016, 1.528), 0.070, 0.074, one("neck"))],
               "coat", 32, False, False, lambda c, rx: 0.85)
     for sx in (-1, 1):  # Revers und Knoepfe
@@ -364,13 +368,55 @@ def clothes_woman(part):
     part.blob((0, 0.076, 1.470), 0.016, 0.010, 0.020, "accent", one("chest"), 12, 7)
 
 
+def cap_flat(part):
+    """Schirmmuetze."""
+    H = one("head")
+    part.loft([((0, -0.008, 1.728), 0.096, 0.110, H), ((0, -0.010, 1.765), 0.098, 0.112, H),
+               ((0, -0.014, 1.792), 0.112, 0.126, H), ((0, -0.016, 1.806), 0.070, 0.080, H),
+               ((0, -0.016, 1.812), 0.012, 0.014, H)], "coat", 32)
+    part.loft([((0, 0.082, 1.731), 0.070, 0.050, H), ((0, 0.084, 1.737), 0.066, 0.052, H)], "leather", 24)
+
+
+def shako(part):
+    """Tschako der Wachen: hoher Hut mit Schirm, Band und Messingschild."""
+    H = one("head")
+    part.loft([((0, -0.008, 1.730), 0.096, 0.110, H), ((0, -0.010, 1.82), 0.100, 0.114, H),
+               ((0, -0.012, 1.895), 0.108, 0.122, H), ((0, -0.012, 1.904), 0.092, 0.106, H)], "coat", 32)
+    part.loft([((0, -0.008, 1.737), 0.099, 0.113, H), ((0, -0.009, 1.760), 0.099, 0.113, H)], "leather", 32, False, False)
+    part.loft([((0, 0.084, 1.728), 0.068, 0.052, H), ((0, 0.087, 1.735), 0.062, 0.054, H)], "leather", 24)
+    part.blob((0, 0.107, 1.825), 0.026, 0.008, 0.032, "brass", H, 14, 8)
+
+
+def armband(part, sh, female):
+    ua = one("upperarm.L")
+    part.loft([((-(sh + 0.030), -0.005, 1.255), 0.053, 0.058, ua), ((-(sh + 0.042), -0.005, 1.190), 0.051, 0.056, ua)],
+              "accent", 20, False, False)
+
+
+def shawl(part):
+    """Schultertuch mit Zipfel im Ruecken."""
+    part.loft([((0, -0.004, 1.300), 0.228, 0.140, torso_w, 2.6), ((0, -0.004, 1.385), 0.224, 0.128, torso_w, 2.6),
+               ((0, -0.006, 1.450), 0.186, 0.102, torso_w, 2.5), ((0, -0.008, 1.492), 0.092, 0.084, torso_w, 2.1),
+               ((0, -0.008, 1.515), 0.066, 0.068, torso_w)], "coat", 48, False, False,
+              lambda c, rx: open_half(max((1.47 - c[2]) * 0.55, 0.004), rx))
+    part.loft([((0, -0.135, 1.33), 0.120, 0.006, torso_w), ((0, -0.150, 1.20), 0.060, 0.005, torso_w),
+               ((0, -0.150, 1.10), 0.006, 0.004, torso_w)], "coat", 20)
+
+
+def long_hair(part):
+    """Offenes Haar bis zwischen die Schultern."""
+    part.loft([((0, -0.070, 1.70), 0.070, 0.035, one("head")), ((0, -0.092, 1.62), 0.084, 0.032, one("head")),
+               ((0, -0.092, 1.54), 0.086, 0.030, blend("neck", "head", 0.5)), ((0, -0.108, 1.46), 0.096, 0.028, one("chest")),
+               ((0, -0.128, 1.37), 0.078, 0.022, one("chest")), ((0, -0.128, 1.30), 0.020, 0.010, one("chest"))], "hair", 24)
+
+
 def hat_man(part):
     H = one("head")
     part.loft([((0, -0.006, 1.738), 0.146, 0.152, H), ((0, -0.006, 1.745), 0.150, 0.156, H),
-               ((0, -0.006, 1.752), 0.140, 0.146, H)], "leather", 32)
+               ((0, -0.006, 1.752), 0.140, 0.146, H)], "coat", 32)
     part.loft([((0, -0.008, 1.748), 0.094, 0.108, H), ((0, -0.010, 1.84), 0.088, 0.101, H),
-               ((0, -0.012, 1.928), 0.098, 0.111, H), ((0, -0.012, 1.936), 0.090, 0.103, H)], "leather", 32)
-    part.loft([((0, -0.008, 1.752), 0.0975, 0.1115, H), ((0, -0.009, 1.785), 0.0955, 0.109, H)], "accent", 32, False, False)
+               ((0, -0.012, 1.928), 0.098, 0.111, H), ((0, -0.012, 1.936), 0.090, 0.103, H)], "coat", 32)
+    part.loft([((0, -0.008, 1.752), 0.0975, 0.1115, H), ((0, -0.009, 1.785), 0.0955, 0.109, H)], "leather", 32, False, False)
 
 
 def hat_woman(part):
@@ -386,8 +432,8 @@ def hat_woman(part):
             shade = 0.9 if y > 0.09 else 1.0
             row.append(part.vert((math.cos(a) * r * 0.92, y, 1.668 + math.sin(a) * r * 1.06), H, (shade, shade, shade)))
         rows.append(row)
-    part.grid(rows, "coat2", closed=False)
-    part.loft([((0, -0.158, 1.668), 0.022, 0.022, H), ((0, -0.166, 1.668), 0.004, 0.004, H)], "coat2", 16)
+    part.grid(rows, "coat", closed=False)
+    part.loft([((0, -0.158, 1.668), 0.022, 0.022, H), ((0, -0.166, 1.668), 0.004, 0.004, H)], "coat", 16)
     for sx in (-1, 1):  # Kinnbaender
         part.loft([((sx * 0.100, 0.040, 1.590), 0.010, 0.003, H), ((sx * 0.052, 0.052, 1.535), 0.009, 0.003, H),
                    ((sx * 0.004, 0.066, 1.520), 0.008, 0.004, H)], "accent", 8)
@@ -397,15 +443,30 @@ for female, name in ((False, "mann"), (True, "frau")):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     arm, sh = skeleton(female)
     mat = bpy.data.materials.new("figur")
-    body, hat = Part("figur"), Part("hut")
+    body = Part("figur")
     legs_and_boots(body, female)
     arms_and_hands(body, sh, female)
     make_head(body, female)
-    (clothes_woman if female else clothes_man)(body)
-    (hat_woman if female else hat_man)(hat)
+    parts = {}
+
+    def part(label):
+        parts[label] = Part(label)
+        return parts[label]
+
+    armband(part("binde"), sh, female)
+    if female:
+        clothes_woman(body)
+        hat_woman(part("haube"))
+        shawl(part("tuch"))
+        long_hair(part("langhaar"))
+    else:
+        clothes_man(body, part("schoss"))
+        hat_man(part("hut"))
+        cap_flat(part("muetze"))
+        shako(part("tschako"))
     tris = 0
-    for part in (body, hat):
-        ob = part.build(arm, mat)
+    for piece in [body, *parts.values()]:
+        ob = piece.build(arm, mat)
         tris += sum(len(p.vertices) - 2 for p in ob.data.polygons)
     path = os.path.join(OUT, name + ".glb")
     export(path)
