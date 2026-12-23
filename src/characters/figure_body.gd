@@ -22,8 +22,23 @@ var _meshes: Array[MeshInstance3D] = []
 var _palm: Node3D
 ## Frauenmodell (Kleid); vor setup setzen. long_hair setzt es ebenfalls.
 var female := false
+## Was ein Passant mitnimmt (UE BSCityLife): Schirm bei Regen, spaet eine Laterne, sonst manchmal Korb oder Eimer.
+static func walker_item(rain: bool, minute: float, roll: float, second: float) -> String:
+	if rain and roll < 0.6:
+		return "schirm"
+	if minute > 20.5 * 60.0 and roll < 0.4:
+		return "laterne"
+	if minute < 22.0 * 60.0 and roll < 0.3:
+		return "korb" if second < 0.6 else "eimer"
+	return ""
+
 ## Sitzt (Gaeste, Kutscher): Huefte auf Stuhlhoehe.
 var sitting := false
+## Getragenes Geraet: "", "laterne", "blendlaterne", "stange", "schirm", "korb", "eimer".
+var held := ""
+var _item: Node3D
+## Haengt in welcher Hand: Schirm und Stange rechts, sonst links.
+const HELD_RIGHT := ["schirm", "stange"]
 static var _material: ShaderMaterial
 static var _looks := {}
 
@@ -108,6 +123,36 @@ func set_hidden_for_dash(on: bool) -> void:
 func set_glow(c: Color) -> void:
 	for mi in _meshes:
 		mi.set_instance_shader_parameter("glow", c)
+
+## Gibt der Figur ein Geraet in die Hand (tools/asset-pipeline/geraete.py).
+func set_held(item: String) -> void:
+	if _item != null:
+		_item.queue_free()
+		_item = null
+	held = item
+	if item.is_empty():
+		return
+	_item = prop(item)
+	add_child(_item)
+
+## Erzeugtes Geraet mit dem gemeinsamen Material.
+static func prop(model: String) -> Node3D:
+	var node: Node3D = (load("res://assets/models/%s.glb" % model) as PackedScene).instantiate()
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = _shared_material()
+		mi.set_instance_shader_parameter("pants_color", Color8(92, 64, 40))
+		mi.set_instance_shader_parameter("coat_color", Color8(16, 16, 20))
+		mi.visibility_range_end = 70.0
+	return node
+
+## Das Geraet folgt der Hand, bleibt aber aufrecht.
+func _place_item() -> void:
+	if _item == null or not _skel.is_inside_tree():
+		return
+	var bone := _bone("fingers.R" if held in HELD_RIGHT else "fingers.L")
+	_item.position = to_local(_skel.global_transform * _skel.get_bone_global_pose(bone).origin)
+	# Der Schirm neigt sich ueber den Kopf
+	_item.rotation.z = 0.2 if held == "schirm" else 0.0
 
 ## glTF ersetzt Punkte in Knochennamen beim Import.
 func _bone_name(bone: String) -> String:
@@ -226,6 +271,12 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 				arm = lerpf(arm, lerpf(0.9, 0.35, strike), attack)
 				elbow = lerpf(elbow, 1.6, attack)
 				grip = lerpf(grip, 1.45, attack)
+		# Arm mit Geraet schwingt nicht mit
+		if held != "" and attack <= 0.0 and s == ("R" if held in HELD_RIGHT else "L"):
+			arm = 0.45 if held == "schirm" else (0.3 if held in ["stange", "blendlaterne"] else 0.06)
+			elbow = 1.75 if held == "schirm" else (1.0 if held in ["stange", "blendlaterne"] else 0.2)
+			spread = out * 0.16
+			grip = 1.4
 		_turn("upperarm." + s, arm, 0.0, spread)
 		_turn("forearm." + s, elbow)
 		_turn("fingers." + s, 0.0, 0.0, -out * grip)
@@ -238,6 +289,7 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 	_turn("head", 0.05 * run, sin(t * 0.31) * 0.12 * (1.0 - walk) - body_turn * 0.8)
 	var bob := (absf(cos(phase)) - 0.6) * lerpf(0.035, 0.08, run) * walk
 	_model.position.y = bob
+	_place_item()
 
 func hand_world() -> Vector3:
 	return _palm.global_position if _palm.is_inside_tree() else Vector3.ZERO

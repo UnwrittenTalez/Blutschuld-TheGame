@@ -295,6 +295,10 @@ func _ready() -> void:
 		figure.set_part_visible("hut", look["hat"])
 		body = figure
 		add_child(body)
+		if kind == BS.NPCKind.LAMPLIGHTER:
+			figure.set_held("stange")
+		elif has_lamp:
+			figure.set_held("blendlaterne" if limelight_lamp else "laterne")
 		if has_lamp:
 			_setup_lamp()
 	col.shape = shape

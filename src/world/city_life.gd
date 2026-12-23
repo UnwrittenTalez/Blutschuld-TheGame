@@ -600,6 +600,8 @@ func _spawn_walker(p: Vector2) -> NPC:
 	if n != null:
 		n.global_position = WorldLayout.to_3d(p, 20.0)
 		n.target_node = -1
+		if n.body is FigureBody:
+			(n.body as FigureBody).set_held(FigureBody.walker_item(director.rain_tonight(), director.game_minute, _rng.randf(), _rng.randf()))
 	return n
 
 func _tick_crowd(dt: float) -> void:

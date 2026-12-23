@@ -18,20 +18,20 @@ uniform sampler2D weave : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 
 // Feste Farben (linear); die ersten sechs Kennungen mit 0 kommen aus den instance uniforms
-const vec3 FIXED[10] = { vec3(0.0), vec3(0.56, 0.52, 0.45), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
-	vec3(0.022, 0.013, 0.009), vec3(0.60, 0.57, 0.53), vec3(0.028, 0.018, 0.013), vec3(0.45, 0.28, 0.08) };
-const float ROUGH[10] = { 0.88, 0.88, 0.88, 0.62, 0.55, 0.65, 0.42, 0.25, 0.12, 0.32 };
-const float BUMP[10] = { 0.55, 0.35, 0.55, 0.08, 0.5, 0.3, 0.25, 0.0, 0.0, 0.0 };
-const float TILE[10] = { 9.0, 14.0, 9.0, 22.0, 18.0, 14.0, 6.0, 9.0, 9.0, 9.0 };
+const vec3 FIXED[11] = { vec3(0.0), vec3(0.56, 0.52, 0.45), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
+	vec3(0.022, 0.013, 0.009), vec3(0.60, 0.57, 0.53), vec3(0.028, 0.018, 0.013), vec3(0.45, 0.28, 0.08), vec3(0.36, 0.37, 0.40) };
+const float ROUGH[11] = { 0.88, 0.88, 0.88, 0.62, 0.55, 0.65, 0.42, 0.25, 0.12, 0.32, 0.28 };
+const float BUMP[11] = { 0.55, 0.35, 0.55, 0.08, 0.5, 0.3, 0.25, 0.0, 0.0, 0.0, 0.0 };
+const float TILE[11] = { 9.0, 14.0, 9.0, 22.0, 18.0, 14.0, 6.0, 9.0, 9.0, 9.0, 9.0 };
 
 void fragment() {
 	// Schattenschritt: Raster statt Transparenz
 	if (fade < fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
 		discard;
 	}
-	int slot = clamp(int(UV2.x + 0.5), 0, 9);
-	vec3 tinted[10] = { coat_color, vec3(0.0), pants_color, skin_color, hair_color, accent_color,
-		vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0) };
+	int slot = clamp(int(UV2.x + 0.5), 0, 10);
+	vec3 tinted[11] = { coat_color, vec3(0.0), pants_color, skin_color, hair_color, accent_color,
+		vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0) };
 	float speck = texture(grain, UV * TILE[slot] * 0.37).r;
 	ALBEDO = (FIXED[slot] + tinted[slot]) * COLOR.rgb * mix(1.0, 0.82 + 0.36 * speck, min(BUMP[slot] * 1.4, 1.0));
 	ROUGHNESS = ROUGH[slot];

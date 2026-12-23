@@ -18,3 +18,9 @@ func test_figure_long_hair_selects_female_model_and_hand_is_below_shoulder() -> 
 	await await_idle_frame()
 	assert_bool(f.female).is_true()
 	assert_float(f.hand_world().y - f.global_position.y).is_between(0.6, 1.0)
+
+func test_figure_walker_item_follows_weather_and_hour() -> void:
+	assert_str(FigureBody.walker_item(true, 1100.0, 0.1, 0.0)).is_equal("schirm")
+	assert_str(FigureBody.walker_item(false, 1300.0, 0.1, 0.0)).is_equal("laterne")
+	assert_str(FigureBody.walker_item(false, 1100.0, 0.1, 0.9)).is_equal("eimer")
+	assert_str(FigureBody.walker_item(false, 1330.0, 0.9, 0.0)).is_empty()
