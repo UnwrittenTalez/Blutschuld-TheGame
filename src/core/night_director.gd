@@ -87,6 +87,8 @@ var game: GameState
 ## Knoten, unter dem Figuren erscheinen (Szene der Stadt).
 var world_root: Node3D
 var interactables: Array[Interactable] = []
+## Stadtleben der laufenden Nacht (null ohne Welt).
+var city_life: CityLife
 ## Geloeschte Laternen (Index in layout.lamps).
 var lamp_out := PackedByteArray()
 # --- Kuss ---
@@ -656,8 +658,19 @@ func _clear_actors() -> void:
 			n.director = null
 	npcs.clear()
 	speech.clear()
+	if is_instance_valid(city_life):
+		if city_life.get_parent() != null:
+			city_life.get_parent().remove_child(city_life)
+		city_life.queue_free()
+	city_life = null
 
-## Alle Figuren des Grundrisses setzen (Stadtleben folgt mit Phase 4).
+## Regnet es heute Nacht? (UE RainTonight)
+func rain_tonight() -> bool:
+	if game == null or not game.campaign.rain:
+		return false
+	return game.campaign.night <= 1 or (game.campaign.night * 7 + 3) % 3 != 0
+
+## Alle Figuren des Grundrisses setzen, danach das Stadtleben (nur mit Spielwelt).
 func spawn_population() -> void:
 	if layout == null:
 		return
@@ -666,6 +679,12 @@ func spawn_population() -> void:
 	for d in layout.spawns:
 		spawn_npc(d, uid)
 		uid += 1
+	if world_root != null:
+		city_life = CityLife.new()
+		city_life.name = "Stadtleben"
+		city_life.director = self
+		world_root.add_child(city_life)
+		city_life.setup()
 
 ## Figur aus einer Spawn-Beschreibung setzen (UE SpawnNPC).
 func spawn_npc(def: Dictionary, uid: int = -1) -> NPC:

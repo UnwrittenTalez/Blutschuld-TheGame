@@ -4,7 +4,7 @@ extends Node
 ## neues Spiel in der Gruft, Ausgang, Kombo, schwerer Hieb, Ausweichen, Naechte 2-5 mit Hauptmissionen,
 ## Gebundene ohne Anlass, Eintreiber der Schenke, Gespraech und Geruecht, Waisengericht im Ballhof,
 ## Waffe in der Gruft, Saebel/Blutung, Parade, Block, Wuchtschlag, Totschlaeger, Pistole und Nachladen.
-## Schreibt dieselben SELFTEST-Zeilen wie UE; das Stadtleben (Menge, Kutschen, Ueberfall) folgt mit Phase 4.
+## Schreibt dieselben SELFTEST-Zeilen wie UE, einschliesslich Stadtleben (Menge, Kutschen, Ueberfall).
 ## Start: godot --headless --path . -- --bs-selftest
 
 ## Fester Zufall der Pistole, damit der Lauf wiederholbar ist (UE: FRand).
@@ -169,7 +169,11 @@ func _tick() -> void:
 			for r in order:
 				rs += "%s=%d " % [r, roles[r]]
 			log_line("Ansprechbar: %s| Wegweiser-Modus %d | Ort '%s'" % [rs, g.campaign.waypoint_mode, d.area_name()])
-			log_line("Stadtleben: (folgt mit Phase 4)")
+			var cl := d.city_life
+			if cl != null:
+				log_line("Stadtleben: %d Staende, %d Gruppen, Menge %d, Kutschen %d, Saetze %d" % [cl.extras_stalls, cl.groups.size(), cl.crowd.size(), cl.carriages.size(), d.speech.size()])
+			else:
+				log_line("FEHLER kein Stadtleben")
 			if first != null:
 				d.talk_to(first)
 				var id := d.active_dialog_id()
@@ -179,7 +183,7 @@ func _tick() -> void:
 		12:
 			if _t < 12.0:
 				return
-			# UE: Markt (Stadtleben folgt mit Phase 4)
+			# Stadtleben auf dem Markt: Menge, Gespraeche, Kutschen
 			var mp := Vector2(2000.0, 4000.0)
 			if d.layout.inside_solid(mp, 60.0):
 				mp = Vector2(-2200.0, 2000.0)
@@ -187,18 +191,22 @@ func _tick() -> void:
 		13:
 			if _t < 15.0:
 				return
-			log_line("Markt nach 3 s: (Stadtleben folgt mit Phase 4), Saetze %d, Ort '%s'" % [d.speech.size(), d.area_name()])
+			log_line("Markt nach 3 s: Menge %d, Kutschen %d, Saetze %d, Ort '%s'" % [d.city_life.crowd.size(), d.city_life.carriages.size(), d.speech.size(), d.area_name()])
 			for sp in d.speech:
 				log_line("  sagt: %s" % sp.text)
 		14:
 			if _t < 15.5:
 				return
 			d.game_minute = 23.0 * 60.0 + 20.0
+			d.city_life.test_mugging()
 			p.place_at(Vector2(-4500.0, -2000.0), 90.0)
 		15:
 			if _t < 19.0:
 				return
-			log_line("23:20 Rundgang: (Stadtleben folgt mit Phase 4), Licht %.2f" % d.light_at_2d(p.pos2d()))
+			for n in d.npcs.duplicate():
+				if is_instance_valid(n) and n.special == "strauchdieb" and n.is_alive():
+					n.take_hit(999.0, n.global_position, false)
+			log_line("23:20 Rundgang: Menge %d (Soll klein), Kutschen %d, Ueberfaelle %d, Licht %.2f, Feinde wach %d" % [d.city_life.crowd.size(), d.city_life.carriages.size(), d.city_life.muggings, d.light_at_2d(p.pos2d()), _count("strauchdieb")])
 			p.place_at(Vector2(1500.0, -9000.0), 0.0)
 		16:
 			if _t < 21.0:

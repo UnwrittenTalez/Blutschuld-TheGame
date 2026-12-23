@@ -1,0 +1,381 @@
+{
+ "_doc": "Stadtleben (UE BSCityLife): mitgehoerte Gespraeche, Gruesse, Ausrufe, Namen. Texte 1:1 aus der UE-Fassung.",
+ "first_m": [
+  "Heinrich",
+  "Friedrich",
+  "Carl",
+  "Johann",
+  "August",
+  "Ernst",
+  "Georg",
+  "Conrad"
+ ],
+ "first_f": [
+  "Sophie",
+  "Wilhelmine",
+  "Dorothea",
+  "Louise",
+  "Henriette",
+  "Caroline",
+  "Auguste",
+  "Marie",
+  "Anna",
+  "Elise",
+  "Lotte",
+  "Minna"
+ ],
+ "last": [
+  "Meyer",
+  "Bode",
+  "Hoppe",
+  "Brandes",
+  "Kruse",
+  "Ahrens",
+  "Busse",
+  "Dettmer",
+  "Engelke",
+  "Gerke",
+  "Hesse",
+  "Schaper",
+  "Rust",
+  "Seebode",
+  "Thölke",
+  "Pape",
+  "Kahle",
+  "Bartels"
+ ],
+ "chats": [
+  [
+   "Hast du gehört? Am Steintor haben sie wieder einen gefunden. Weiß wie Kalk.",
+   "Die Cholera, sag ich dir. Die kommt über Hamburg.",
+   "Die Cholera macht keine Löcher in den Hals."
+  ],
+  [
+   "Die Eisenbahn nach Lehrte soll noch diesen Monat fahren.",
+   "Mit Dampf? Da wird einem doch schlecht bei der Geschwindigkeit.",
+   "Mein Schwager sagt, sie fährt so schnell wie ein Pferd im Galopp.",
+   "Dann bleib ich bei meinen Beinen."
+  ],
+  [
+   "Das Gaslicht macht die Straßen hell wie am Tag.",
+   "Hell? Die Engländer verdienen sich dumm daran.",
+   "Mir ist das Licht lieber als die Finsternis. Was da alles herumschleicht."
+  ],
+  [
+   "Der Brotpreis ist schon wieder gestiegen.",
+   "Vier Groschen für ein Roggenbrot! Wovon soll unsereins leben?",
+   "Der König hat's ja. Der Ernst August.",
+   "Psst! Nicht so laut. Die Lichtwache hat überall Ohren."
+  ],
+  [
+   "Sechs Jahre ist's her mit den Professoren in Göttingen.",
+   "Sieben waren es. Rausgeworfen, weil sie die Verfassung wollten.",
+   "Und jetzt redet keiner mehr davon. Besser so."
+  ],
+  [
+   "Gehst du noch zu Hinrich?",
+   "Auf ein Broyhan. Oder zwei.",
+   "Pass auf die Eintreiber auf. Die sitzen seit Tagen in der Schenke."
+  ],
+  [
+   "Die mit den Kalklampen waren wieder in der Leinstraße.",
+   "Die Lichtwache. Was suchen die bloß nachts?",
+   "Frag lieber nicht. Wer zu viel fragt, verschwindet."
+  ],
+  [
+   "Der Nebel kommt wieder von der Leine herauf.",
+   "Oktobernebel. Da sieht man die Hand vor Augen nicht.",
+   "Bleib bei den Laternen, hörst du?"
+  ],
+  [
+   "Morgen früh um vier wieder in die Gasanstalt.",
+   "Schon wieder Nachtschicht?",
+   "Die Retorten fragen nicht, ob man müde ist."
+  ],
+  [
+   "Die Heringe heute waren nicht mehr frisch.",
+   "Bei der Dorothea? Die verkauft dir auch alte Stiefel als Braten.",
+   "Und du kaufst trotzdem jeden Freitag bei ihr."
+  ],
+  [
+   "Meine Großmutter sagt, auf dem Nikolaikirchhof geht was um.",
+   "Aberglaube. Wir leben im neunzehnten Jahrhundert.",
+   "Dann geh doch hin, heute Nacht. Allein."
+  ],
+  [
+   "Hat er dich wieder angesehen, der Schustergeselle?",
+   "Ach, hör auf.",
+   "Am Sonntag nach der Kirche. Ich hab's genau gesehen!"
+  ],
+  [
+   "Im Hoftheater geben sie den Freischütz.",
+   "Das kann ich mir nicht leisten.",
+   "Ich hör's mir hinten von der Gasse aus an. Kostet nichts."
+  ],
+  [
+   "Die Kleine vom Küster Bremer ist seit Dienstag nicht heimgekommen.",
+   "Die Nachtwächter suchen schon überall.",
+   "Gott steh ihr bei."
+  ],
+  [
+   "Wer löscht eigentlich nachts die Laternen in der Burgstraße?",
+   "Lausbuben, sagt der Lampenwärter.",
+   "Lausbuben, die keine Spuren hinterlassen?"
+  ],
+  [
+   "Der Wundarzt in der Osterstraße zahlt für Blut. Einen Taler die Flasche.",
+   "Für Blut? Was will der damit?",
+   "Frag nicht. Ein Taler ist ein Taler."
+  ],
+  [
+   "Die Garde du Corps reitet morgen aus.",
+   "Paradeuniformen und nichts dahinter.",
+   "Sag das nicht zu laut, Mann."
+  ],
+  [
+   "Hast du den Daguerreotypisten am Markt gesehen?",
+   "Der mit dem Kasten? Der stiehlt einem das Gesicht.",
+   "Unsinn. Ich lass mich abbilden, wenn ich das Geld zusammenhab."
+  ],
+  [
+   "Der Herbst wird nass dieses Jahr. Die Leine steigt schon.",
+   "Wenn sie wieder in die Keller läuft wie 1841 ...",
+   "Dann schlafen die Ratten bei uns oben im Bett."
+  ],
+  [
+   "Mein Junge will Lokomotivführer werden.",
+   "Lokomotivführer! Was ist das für ein Beruf?",
+   "Einer mit Zukunft, sagt er. Ich sag: einer mit Ruß im Gesicht."
+  ],
+  [
+   "Hast du die Neue in der Schenke gesehen? Die mit den roten Haaren?",
+   "Die ist nicht neu. Die kommt nur nachts.",
+   "Nur nachts? Merkwürdig."
+  ],
+  [
+   "Der Ratsherr Kroll war heute wieder im Ballhof.",
+   "Der ist doch jeden Tag dort. Waisengericht, sagen sie.",
+   "Waisen, Waisen ... wo kommen auf einmal so viele Waisen her?"
+  ],
+  [
+   "Weiter! Stehen bleiben ist nicht gut um diese Zeit.",
+   "Ach was. Ich hab mein Messer dabei.",
+   "Gegen das, was nachts umgeht, hilft kein Messer."
+  ],
+  [
+   "Die Laterne vor meiner Tür flackert seit drei Tagen.",
+   "Das Gas ist schlecht. Wasser in den Rohren.",
+   "Oder jemand dreht unten im Keller am Hahn."
+  ],
+  [
+   "Im Leineschloss brennt Licht bis zum Morgen.",
+   "Der Hof feiert wieder. Graf Wedelstein, hört man.",
+   "Komisch nur, dass man nie jemanden hineingehen sieht."
+  ],
+  [
+   "Zwei Groschen für die Tüte Maronen. Unverfroren!",
+   "Aber heiß sind sie. Und die Hände frieren nicht mehr.",
+   "Na gut. Eine Tüte. Zum Teilen."
+  ]
+ ],
+ "greet": [
+  "'n Abend.",
+  "Guten Abend.",
+  "Abend auch.",
+  "Spät unterwegs, was?",
+  "Gott zum Gruß.",
+  "Na? Auch noch auf den Beinen?"
+ ],
+ "greet_late": [
+  "Gute Nacht.",
+  "Ist nicht gut, um diese Zeit allein zu gehen.",
+  "Der Nachtwächter hat schon zwei gerufen."
+ ],
+ "greet_armed": [
+  "Herrje, steck das weg!",
+  "Was wollen Sie mit der Klinge?",
+  "Bleiben Sie mir mit dem Ding vom Leib!",
+  "Ich ruf die Wache, wenn Sie nicht ..."
+ ],
+ "greet_scared": [
+  "Sie sind ja ganz blass ...",
+  "Gott steh mir bei ...",
+  "Bleiben Sie mir vom Leib!",
+  "Was ist mit Ihren Augen?"
+ ],
+ "trades": [
+  "BÄCKER",
+  "SCHUSTER",
+  "APOTHEKE",
+  "SCHMIED",
+  "BARBIER",
+  "SCHNEIDER",
+  "KRAMER",
+  "UHRMACHER",
+  "SATTLER",
+  "TABAK",
+  "WEINSTUBE",
+  "BUCHBINDER",
+  "KNOPFMACHER",
+  "LICHTZIEHER"
+ ],
+ "market_calls": [
+  [
+   "Äpfel aus dem Alten Land!",
+   "Birnen, süß wie Honig!",
+   "Drei für einen Groschen!"
+  ],
+  [
+   "Frische Heringe aus Bremen!",
+   "Bratheringe, sauer eingelegt!",
+   "Kauft, Leute, morgen stinken sie!"
+  ],
+  [
+   "Kohl und Rüben, billig vor Feierabend!",
+   "Kartoffeln, gute Kartoffeln!",
+   "Wer nimmt den Rest? Halber Preis!"
+  ],
+  [
+   "Brezeln, frisch aus dem Ofen!",
+   "Rosinenbrot für den Sonntag!",
+   "Zwieback für die Kranken!"
+  ]
+ ],
+ "vendor_names": [
+  "Marktfrau Dorothea",
+  "Fischhändler Ernst",
+  "Gemüsefrau Wilhelmine",
+  "Bäckergeselle Conrad"
+ ],
+ "roaster_calls": [
+  "Heiße Maronen! Zwei Groschen die Tüte!",
+  "Maronen, heiß und süß!",
+  "Was Warmes für die kalten Finger!"
+ ],
+ "drinker_calls": [
+  "~ Ein Prosit, ein Prosit der Gemütlichkeit ... ~",
+  "Hinrich! Noch ein Broyhan!",
+  "Ich bin nicht betrunken. Die Straße schwankt.",
+  "Wer singt mit? Keiner? Dann eben allein."
+ ],
+ "organ_calls": [
+  "Ein Groschen für die Musik, Herrschaften!",
+  "Wer tanzt mit? Na? Keiner?",
+  "Ach du lieber Augustin ..."
+ ],
+ "beggar_calls": [
+  "Ein Almosen, um Gottes willen ...",
+  "Für einen Kanten Brot, gnädige Herrschaft ...",
+  "Gott vergelt's, Gott vergelt's ..."
+ ],
+ "cab_calls": [
+  "Droschke gefällig? Nach Herrenhausen, ein Taler!",
+  "Fahren, Herrschaften? Bei dem Wetter!",
+  "Brrr, ruhig, Liese ... ruhig."
+ ],
+ "tavern_lines": [
+  "Prost! Auf den König - oder auf wen auch immer.",
+  "Hinrich! Noch ein Broyhan, aber diesmal kalt!",
+  "Und dann sagt der Kroll zu dem Grafen ...",
+  "Wer zahlt die nächste Runde? Du? Nein? Dachte ich mir.",
+  "Das Bier war früher besser. Und billiger.",
+  "Psst. Nicht so laut. Die Eintreiber hören mit.",
+  "Meine Alte schläft schon. Noch eins geht.",
+  "Habt ihr das gesehen? Draußen am Fenster ... ach, nichts.",
+  "~ Wir sind die Hannoveraner, die Hannoveraner ... ~"
+ ],
+ "poster_heads": [
+  "BEKANNTMACHUNG",
+  "VERLOREN",
+  "HOFTHEATER",
+  "WARNUNG",
+  "ZU VERKAUFEN",
+  "GESUCHT"
+ ],
+ "slur": [
+  "Hicks ... wo wohn ich noch gleich?",
+  "~ Ein Männlein steht im Walde ... ~",
+  "Die Laterne hat mich angeguckt!",
+  "Nur noch ein Schlückchen ... hicks.",
+  "Wer hat die Straße so schief gebaut?"
+ ],
+ "mugger_names": [
+  "Strauchdieb Ede",
+  "Strauchdieb Krischan"
+ ],
+ "mugger_lines": [
+  "Geld her, und keiner tut dir was!",
+  "Na, so allein? Her mit dem Beutel!",
+  "Die Taler, schnell. Und keinen Mucks!"
+ ],
+ "carriage_shouts": [
+  "Brrr! Aus dem Weg!",
+  "Platz da, Platz!",
+  "Hast du keine Augen im Kopf?"
+ ],
+ "hours": [
+  "zwölf",
+  "eins",
+  "zwei",
+  "drei",
+  "vier",
+  "fünf",
+  "sechs",
+  "sieben",
+  "acht",
+  "neun",
+  "zehn",
+  "elf"
+ ],
+ "intents": {
+  "vendor": "Verkaufen, was noch da ist. Um zehn pack ich ein.",
+  "roaster": "Maronen rösten, bis die Kohlen alle sind. Die Leute frieren und wollen was Warmes in der Hand.",
+  "drinker": "Noch eins. Dann heim. Vielleicht.",
+  "smith": "Ein Hufeisen für den Fuhrmann, dann ein Riegel für den Ratskeller. Nachts ist es kühler am Feuer.",
+  "organ": "Drehen, bis der Arm abfällt. Ein Groschen hier, ein Groschen da. Musik macht die Nacht kleiner.",
+  "beggar": "Warten, bis die Frühmesse läutet. Da sind die Leute milder.",
+  "cab": "Warten auf Fahrgäste. Nach Herrenhausen, nach Linden, wohin Sie wollen - wenn Sie zahlen.",
+  "fire": "Mir die Hände wärmen. Zu Hause ist das Holz knapp.",
+  "group": "Nur ein Schwatz, dann geh ich heim. Man trifft ja sonst niemanden."
+ },
+ "watch_call": "Hört, ihr Leut', und lasst euch sagen: Die Glock' hat %s geschlagen! Bewahrt das Feuer und das Licht, dass niemand hier ein Schaden geschicht!",
+ "warn_blade": "Den %s weg! In der Stadt wird nicht blank gezogen!",
+ "closing": "Feierabend für heute.",
+ "tuning": {
+  "crowd_altstadt": 1.0,
+  "crowd_other": 0.6,
+  "crowd_by_hour": [
+   [
+    20,
+    24
+   ],
+   [
+    22,
+    18
+   ],
+   [
+    24,
+    11
+   ],
+   [
+    28.5,
+    5
+   ],
+   [
+    99,
+    10
+   ]
+  ],
+  "crowd_schleier_full": 90.0,
+  "crowd_schleier_factor": 0.45,
+  "crowd_rain_factor": 0.75,
+  "crowd_despawn_cm": 7000.0,
+  "crowd_tick_s": 0.7,
+  "groups_altstadt": 22,
+  "groups_other": 8,
+  "mugging_max": 3,
+  "mugger_health": 70.0,
+  "carriages_altstadt": 3,
+  "carriages_other": 2
+ }
+}

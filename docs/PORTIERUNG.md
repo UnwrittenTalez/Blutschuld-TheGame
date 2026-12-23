@@ -116,6 +116,23 @@ Neue Tasten: E sprechen/benutzen, F beissen (halten = trinken), H Blutbeutel, im
 
 Offen: Stadtleben, Puppen mit Animation und Einrichtung der Raeume in 3D (Phase 4), Reisen zwischen Vierteln, Hauptmenue, Uebersetzungen (Phase 5).
 
+## Stand Phase 4, Teil 1: Stadtleben (23.12.2026)
+
+Gebaut: `src/world/city_life.gd` (Marktstaende, Roester, Schmiede, Feuerkoerbe, Droschkenstand, Leierkasten, Bettler,
+Gespraechsgruppen, Tiere, Menge, Gruesse, Stundenruf, Strauchdiebe), `src/characters/carriage.gd`, Texte und Werte in `data/city_life.json`.
+Aufbau je Nacht; Figuren ueber 40 m rechnen seltener. Pruefbilder: `godot --path . -- --bs-city-shots` (`p4_*.png`).
+
+| SELFTEST-Zeile | UE | Godot |
+|---|---|---|
+| Ansprechbar Buerger / Buergerin / Bettler / Schmied | 56 / 46 / 3 / 1 | 58 / 45 / 3 / 1 |
+| Stadtleben Staende, Gruppen, Menge, Kutschen, Saetze | 19, 22, 0, 0, 0 | gleich |
+| Markt nach 3 s Menge, Kutschen, Saetze | 10, 2, 2 | 9, 2, 2 |
+| 23:20 Menge, Kutschen, Ueberfaelle, wach | 5, 3, 1, 2 | 6, 3, 1, 2 |
+
+Die Zahlen der Menge sind Momentaufnahmen und schwanken von Lauf zu Lauf.
+Offen in Phase 4: Strassengeraet, Schilder, Gaerten, Efeu, Pumpen, Kaehne (UE: 2399 Requisiten), Einrichtung der Raeume,
+Zerstoerbares, Partikel (Rauch, Glut, Funken), Puppen mit Animation, Handlaternen/Schirme der Menge. Klaenge kommen mit Phase 5.
+
 ## Assets
 
 - Modelle: Meshy-FBX aus `<UE_5.8>/Assets/Charaktere` → glTF (Blender) → Mesh2Motion (Skelett/Animation) → `assets/characters/`.

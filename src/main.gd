@@ -3,7 +3,8 @@ extends Node3D
 ## Argumente nach "--": --bs-shots speichert Pruefbilder (Flugkamera) und beendet sich,
 ## --bs-hell hellt die Nacht zum Pruefen auf (Bilder mit Endung _hell),
 ## --bs-selftest spielt den Selbsttest ab (SELFTEST-Zeilen wie UE), --bs-fly Flugkamera statt Spielfigur,
-## --bs-combat-shots Kampfbilder p2_* speichern, --bs-night-shots Nachtbilder p3_* (Gruft, Dialog, Ballhof).
+## --bs-combat-shots Kampfbilder p2_* speichern, --bs-night-shots Nachtbilder p3_* (Gruft, Dialog, Ballhof),
+## --bs-city-shots Stadtleben p4_* (Markt, Feuerkorb, Droschkenstand, Schmiede).
 
 const SHOT_DIR := "res://production/qa/evidence/"
 ## Name, Standort (Nord, Ost, Hoehe in m), Blickziel (Nord, Ost, Hoehe)
@@ -73,6 +74,8 @@ func _ready() -> void:
 		_combat_shots(director)
 	elif "--bs-night-shots" in args:
 		_night_shots(director)
+	elif "--bs-city-shots" in args:
+		_city_shots(director)
 	elif not fly:
 		director.start_night()
 
@@ -215,6 +218,43 @@ func _shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(SHOT_DIR + n + ".png"))
 	print("BS_SHOT ", n)
+
+## Stadtbilder: Stand mit Haendler, Feuerkorb mit Runde, Droschkenstand, Schmiede, Marktuebersicht.
+func _city_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	player.game.new_campaign(BS.Imprint.HELFER, 1)
+	director.start_night()
+	director.banner_queue.clear()
+	director.banner_l = 0.0
+	director.current_room = ""
+	player.place_at(Vector2(2000, 4000), 0.0)
+	for i in 600:
+		await get_tree().physics_frame
+	camera.make_current()
+	var city := director.city_life
+	var spots := {"p4_01_markt": [Vector2(1500, 3800), 2200.0, 800.0]}
+	if not city.vendors.is_empty():
+		spots["p4_02_stand"] = [(city.vendors[0].who as NPC).pos2d(), 520.0, 250.0]
+	if not city.fires.is_empty():
+		spots["p4_03_feuerkorb"] = [city.fires[-1], 450.0, 230.0]
+	if not city.carriages.is_empty():
+		spots["p4_04_kutsche"] = [city.carriages[0].pos2d(), 700.0, 280.0]
+	for n: String in spots:
+		var target: Vector2 = spots[n][0]
+		var dist: float = spots[n][1]
+		# Freien Blickpunkt rund um das Ziel suchen
+		var from := target + Vector2(-dist, 0)
+		for a in range(90 if n == "p4_04_kutsche" else 0, 450, 30):
+			var q := target + Vector2(-dist, 0).rotated(deg_to_rad(a))
+			if not layout.inside_solid(q, 40.0) and layout.los(q, target):
+				from = q
+				break
+		_look(WorldLayout.to_3d(from, spots[n][2]), WorldLayout.to_3d(target, 100.0))
+		for i in 60:
+			await get_tree().physics_frame
+		await _shot(n)
+		print("BS_SHOT fps=", Engine.get_frames_per_second(), " aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()
 
 ## Nachtbilder: Aufwachen in der Gruft (Banner, Ziele), Gespraech auf dem Kirchhof, Waisengericht im Ballhof.
 func _night_shots(director: NightDirector) -> void:

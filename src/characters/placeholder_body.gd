@@ -29,6 +29,9 @@ func setup(coat: Color, pants: Color, skin: Color, hair: Color, accent: Color, h
 	_torso.add_child(_hand_r)
 
 func _part(mesh: PrimitiveMesh, pos: Vector3, size: Vector3, color: Color, parent: Node3D, glow: bool = false) -> void:
+	if mesh is CapsuleMesh:
+		# Standardhoehe 2 m: auf 1 m bringen, damit size die wahre Ausdehnung ist
+		(mesh as CapsuleMesh).height = 1.0
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.position = pos
@@ -41,6 +44,7 @@ func _part(mesh: PrimitiveMesh, pos: Vector3, size: Vector3, color: Color, paren
 		m.emission = color
 		m.emission_energy_multiplier = 2.0
 	mi.material_override = m
+	mi.visibility_range_end = 90.0
 	parent.add_child(mi)
 	_mats.append(m)
 

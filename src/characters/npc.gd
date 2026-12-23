@@ -57,6 +57,9 @@ var route := -1
 var route_idx := 0
 var target_node := -1
 var prev_node := -1
+## Ferne Figuren rechnen nur alle lod_interval Sekunden (0 = jedes Bild).
+var lod_interval := 0.0
+var _lod_acc := 0.0
 var has_home := false
 var home := Vector2.ZERO
 var sit := false
@@ -1008,6 +1011,17 @@ func _update_mark() -> void:
 # ---------------------------------------------------------------- Ablauf
 
 func _physics_process(dt: float) -> void:
+	if lod_interval > 0.0:
+		# Fern: seltener denken, ohne Kollision entlang des Strassennetzes versetzen
+		_lod_acc += dt
+		if _lod_acc < lod_interval:
+			return
+		velocity = Vector3.ZERO
+		tick(_lod_acc)
+		if state != BS.NPCState.CARRIED and state != BS.NPCState.HIDDEN and not sit:
+			global_position += Vector3(velocity.x, 0.0, velocity.z) * _lod_acc
+		_lod_acc = 0.0
+		return
 	if not is_on_floor():
 		velocity.y -= 9.8 * dt
 	velocity.x = move_toward(velocity.x, 0.0, 30.0 * dt)
