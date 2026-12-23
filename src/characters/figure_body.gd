@@ -22,6 +22,8 @@ var _meshes: Array[MeshInstance3D] = []
 var _palm: Node3D
 ## Frauenmodell (Kleid); vor setup setzen. long_hair setzt es ebenfalls.
 var female := false
+## Sitzt (Gaeste, Kutscher): Huefte auf Stuhlhoehe.
+var sitting := false
 static var _material: ShaderMaterial
 static var _looks := {}
 
@@ -140,6 +142,10 @@ func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float)
 		pose_down()
 		return
 	position = Vector3.ZERO
+	if sitting:
+		rotation = Vector3.ZERO
+		pose_sit(Time.get_ticks_msec() * 0.001)
+		return
 	var t := Time.get_ticks_msec() * 0.001
 	rotation = Vector3(0, 0, sin(t * 9.0) * 0.12 if dazed else 0.0)
 	var run := clampf((_speed - 2.2) / 2.0, 0.0, 1.0)
@@ -147,6 +153,26 @@ func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float)
 	_attack = move_toward(_attack, 1.0 if attack else 0.0, dt * (12.0 if attack else 5.0))
 	_attack_t = _attack_t + dt if attack else (_attack_t if _attack > 0.0 else 0.0)
 	pose(_phase, clampf(_speed / 1.2, 0.0, 1.0), run, _attack, deg_to_rad(twist_deg), t, _attack_t)
+
+## Sitzen: Oberschenkel waagerecht, Unterschenkel hinab, Haende im Schoss.
+func pose_sit(t: float = 0.0) -> void:
+	_model.position.y = -0.43
+	var breathe := sin(t * 1.5)
+	for side: Array in [["L", -1.0], ["R", 1.0]]:
+		var s: String = side[0]
+		var out: float = side[1]
+		_turn("thigh." + s, 1.50, 0.0, out * 0.06)
+		_turn("shin." + s, -1.48)
+		_turn("foot." + s, 0.0)
+		_turn("upperarm." + s, 0.42 + breathe * 0.01, 0.0, out * (0.12 if female else 0.08))
+		_turn("forearm." + s, 0.85)
+		_turn("fingers." + s, 0.0, 0.0, -out * 0.5)
+		_turn("skirt.F" + s, 1.35)
+		_turn("skirt.B" + s, 0.25)
+	_turn("hips", 0.0)
+	_turn("spine", -0.04 + breathe * 0.008)
+	_turn("chest", breathe * 0.012)
+	_turn("head", 0.02, sin(t * 0.27) * 0.25)
 
 ## Zusammengesackt: Glieder locker, Knie angewinkelt, Kopf zur Seite.
 func pose_down() -> void:

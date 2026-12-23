@@ -290,6 +290,7 @@ func _ready() -> void:
 		var figure := FigureBody.new()
 		figure.female = dress
 		var look := FigureBody.npc_look(kind, dress, look_uid)
+		figure.sitting = sit
 		figure.setup(look["coat"], look["pants"], look["skin"], look["hair"], look["accent"], look["height"])
 		figure.set_part_visible("hut", look["hat"])
 		body = figure

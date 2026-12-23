@@ -2,7 +2,7 @@ class_name Carriage
 extends Node3D
 ## Droschke oder Fuhrwerk mit Pferd (Port von UE ABSCarriage): faehrt das Wegenetz ab, haelt vor
 ## Fussgaengern, ruft die Spielfigur aus dem Weg. Geparkte Wagen stehen, das Pferd nickt.
-## Wagen noch aus Grundformen. Vorn ist -Z (wie bei den Figuren).
+## Vorn ist -Z (wie bei den Figuren).
 
 const SHOUTS_KEY := "carriage_shouts"
 
@@ -45,52 +45,34 @@ func _apply(p: Vector2) -> void:
 	position = WorldLayout.to_3d(p)
 	rotation.y = -deg_to_rad(yaw)
 
-## Kasten in UE-Achsen (vorn, rechts, oben) in cm.
-func _box(f: float, r: float, up: float, size: Vector3, color: Color, parent: Node3D = self, glow: float = 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(size.y, size.z, size.x) * 0.01
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.6
-	if glow > 0.0:
-		m.emission_enabled = true
-		m.emission = color
-		m.emission_energy_multiplier = glow
-	bm.material = m
-	mi.mesh = bm
-	mi.position = Vector3(r, up, -f) * 0.01
-	mi.visibility_range_end = 120.0
-	parent.add_child(mi)
-	return mi
+## Erzeugtes Modellteil (tools/asset-pipeline/wagen.py) mit Lack- und Holzfarbe.
+func _model(model: String, lacquer: Color) -> Node3D:
+	var node: Node3D = (load("res://assets/models/%s.glb" % model) as PackedScene).instantiate()
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = FigureBody._shared_material()
+		mi.set_instance_shader_parameter("coat_color", lacquer)
+		mi.set_instance_shader_parameter("pants_color", Color8(92, 64, 40))
+		mi.visibility_range_end = 120.0
+	add_child(node)
+	return node
 
 func _build() -> void:
-	var wood := Color8(70, 48, 30)
-	var black := Color8(16, 16, 18)
+	var lacquer: Color = [Color8(28, 40, 34), Color8(58, 22, 22), Color8(70, 48, 30), Color8(22, 22, 28)][variant % 4]
+	_model("fuhrwerk" if variant % 4 == 2 else "droschke", lacquer)
 	# Pferd vorn
 	_horse = AnimalBody.new()
 	add_child(_horse)
 	_horse.setup(BS.Animal.PFERD, variant * 13 + 5)
 	_horse.position = Vector3(0, 0, -2.25)
-	for s in [-1.0, 1.0]:
-		_box(170, 34.0 * s, 105, Vector3(200, 5, 5), wood)
-	if variant == 2:
-		_box(-20, 0, 95, Vector3(260, 140, 10), wood)
-		for s in [-1.0, 1.0]:
-			_box(-20, 72.0 * s, 125, Vector3(260, 6, 50), wood)
-		for b in 3:
-			_box(-90.0 + b * 70.0, 30.0 if b % 2 == 1 else -30.0, 145, Vector3(55, 55, 80), wood)
-	else:
-		_box(-30, 0, 160, Vector3(190, 130, 140), black)
-		_box(-30, 0, 236, Vector3(205, 140, 10), black)
-		for s in [-1.0, 1.0]:
-			_box(-30, 66.0 * s, 175, Vector3(60, 2, 45), Color(1.0, 0.7, 0.35), self, 0.6 if variant == 0 else 0.0)
-	# Kutschbock, Kutscher, Laterne
-	_box(85, 0, 170, Vector3(50, 110, 10), wood)
-	_box(85, 0, 210, Vector3(36, 40, 70), Color8(36, 38, 44))
-	_box(85, 0, 258, Vector3(20, 20, 24), Color8(220, 180, 160))
-	_box(85, 0, 280, Vector3(22, 22, 26), black)
-	_box(100, 62, 215, Vector3(12, 12, 18), Color(1.0, 0.62, 0.28), self, 4.0)
+	# Kutscher auf dem Bock
+	var driver := FigureBody.new()
+	driver.sitting = true
+	add_child(driver)
+	var look := FigureBody.npc_look(BS.NPCKind.PEDESTRIAN, false, variant * 31 + 11)
+	driver.setup(Color8(36, 38, 44), look["pants"], look["skin"], look["hair"], look["accent"])
+	driver.set_part_visible("hut", true)
+	driver.position = Vector3(0, 1.24, -0.80)
+	driver.pose_sit.call_deferred()
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0.62, 2.1, -1.1)
 	lamp.light_color = Color(1.0, 0.66, 0.36)
@@ -100,25 +82,14 @@ func _build() -> void:
 	lamp.distance_fade_begin = 30.0
 	lamp.distance_fade_length = 10.0
 	add_child(lamp)
-	# Raeder
+	# Raeder: hinten groesser
 	for w in 4:
 		var back := w >= 2
 		var d := 1.2 if back else 0.85
-		var mi := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = d * 0.5
-		cyl.bottom_radius = d * 0.5
-		cyl.height = 0.06
-		cyl.radial_segments = 10
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color8(30, 30, 32)
-		cyl.material = m
-		mi.mesh = cyl
-		mi.rotation.z = PI * 0.5
-		mi.position = Vector3(-0.78 if w % 2 == 1 else 0.78, d * 0.5, 0.9 if back else -0.4)
-		mi.visibility_range_end = 120.0
-		add_child(mi)
-		_wheels.append(mi)
+		var wheel := _model("rad", lacquer)
+		wheel.scale = Vector3.ONE * d
+		wheel.position = Vector3(-0.78 if w % 2 == 1 else 0.78, d * 0.5, 0.95 if back else -0.62)
+		_wheels.append(wheel)
 	# Kollision: Wagenkasten und Pferd
 	var body := AnimatableBody3D.new()
 	body.sync_to_physics = false
@@ -188,7 +159,7 @@ func _physics_process(dt: float) -> void:
 	_phase += speed * dt
 	for i in _wheels.size():
 		var d := 120.0 if i >= 2 else 85.0
-		_wheels[i].rotation = Vector3(-_phase / (PI * d) * TAU, 0, PI * 0.5)
+		_wheels[i].rotation = Vector3(-_phase / (PI * d) * TAU, 0, 0)
 
 ## Steht q im Weg eines Wagens bei p mit Blickrichtung fwd? (bis 5,2 m, enger Kegel)
 static func is_ahead(p: Vector2, fwd: Vector2, q: Vector2) -> bool:
