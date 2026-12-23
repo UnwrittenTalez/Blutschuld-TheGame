@@ -10,6 +10,9 @@ instance uniform vec3 pants_color : source_color = vec3(0.16, 0.15, 0.16);
 // Gegen das blaue Nachtlicht: Stoffe leuchten sonst grellblau
 uniform vec3 night_tone = vec3(1.0, 0.92, 0.76);
 uniform float desaturate : hint_range(0.0, 1.0) = 0.34;
+// Blaue Stoffe (Dienstjacke) zusaetzlich daempfen; Haut weniger entsaettigen, sonst wirkt sie grau
+uniform float cool_mute : hint_range(0.0, 1.0) = 0.78;
+uniform float skin_desaturate : hint_range(0.0, 1.0) = 0.12;
 uniform vec3 skin_balance = vec3(0.6, 0.47, 0.4);
 instance uniform vec3 skin_color : source_color = vec3(0.84, 0.69, 0.59);
 instance uniform vec3 hair_color : source_color = vec3(0.2, 0.14, 0.1);
@@ -57,7 +60,9 @@ void fragment() {
 	ALBEDO = (FIXED[slot] + tinted[slot]) * COLOR.rgb * mix(1.0, 0.82 + 0.36 * speck, min(BUMP[slot] * 1.4, 1.0));
 	// Haut gedaempft und warm: sonst wirkt sie unter der Nachtbelichtung kreideweiss
 	ALBEDO *= mix(vec3(1.0), skin_balance, float(slot == 3));
-	ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))), desaturate) * night_tone;
+	float coolness = clamp((ALBEDO.b - ALBEDO.r) / max(ALBEDO.b, 0.001), 0.0, 1.0);
+	float mute = mix(desaturate + cool_mute * coolness, skin_desaturate, float(slot == 3));
+	ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))), clamp(mute, 0.0, 1.0)) * night_tone;
 	ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.56, 0.54), paint.g) * (1.0 - 0.78 * paint.r);
 	ALBEDO = mix(ALBEDO, hair_color * COLOR.rgb * 0.6, paint.b);
 	ALBEDO *= 1.0 + dot(texture(cloth, UV * WEAVE_TILE[slot]) - 0.5, WEAVE_MIX[slot]);
