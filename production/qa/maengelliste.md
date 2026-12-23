@@ -4,7 +4,7 @@ Geprueft ueber Bildmodi (`--bs-city-shots`, `--bs-room-shots`, `--bs-motion-shot
 gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 
 ## Offen (sichtbar, klein)
-- Gesichter wirken im blauen Nachtlicht sehr blass; alle Figuren teilen zwei Gesichtsformen.
+- Alle Figuren teilen zwei Gesichtsformen.
 - Schlaefenhaar gestuft; Katze und Ratte in den Proportionen grob; Gartenblaetter blass.
 - Offenes Haar von hinten eine glatte Flaeche.
 - Moebel, Karre, Bank, Leiter, Besen und Wandschirm sind gefaste Quader und Zylinder, keine eigenen Modelle.
@@ -19,6 +19,6 @@ gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 - HUD ist reiner Text (Phase 5 laut docs/PORTIERUNG.md).
 
 ## Geklaert
-- Selbsttest "Nach schwerem Hieb" meldet -37 (UE-Soll, Hinterhalt x1,5) oder -2: haengt daran, ob der Testgegner die
-  Figur zum Zeitpunkt des Hiebs schon bemerkt hat. Beides regelkonform.
+- Selbsttest "Nach schwerem Hieb" schwankt (-2/-26/-37; UE -37): haengt daran, wie viele leichte Treffer vorher landen und ob
+  der Gegner die Figur bemerkt hat. Ablauf zeitabhaengig (docs/PORTIERUNG.md, Abweichung Phase 2); Kampfregeln unveraendert.
 - Bildzeit an drei Orten: 13-25 ms (40-75 fps), rund 2000-2500 Zeichenaufrufe.

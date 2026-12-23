@@ -341,10 +341,13 @@ func pose_fall(w: float) -> void:
 	position = Vector3(0, 0.14 * tip, 0)
 	pose_down(smoothstep(0.0, 0.7, w))
 	var buckle := sin(minf(w, 1.0) * PI)
-	_model.position.y = -0.18 * buckle * (1.0 - tip)
+	var bend := 0.3 if wears_skirt() else 1.0
+	_model.position.y = -0.18 * bend * buckle * (1.0 - tip)
 	for s: String in ["L", "R"]:
-		_turn("thigh." + s, 0.8 * buckle + (0.22 if s == "L" else 0.04) * w)
-		_turn("shin." + s, -1.4 * buckle - (0.55 if s == "L" else 0.10) * w)
+		var thigh := 0.8 * bend * buckle + (0.22 if s == "L" else 0.04) * w
+		_turn("thigh." + s, thigh)
+		_turn("shin." + s, -1.4 * bend * buckle - (0.55 if s == "L" else 0.10) * w * bend)
+		_turn("skirt.F" + s, maxf(thigh, 0.0))
 
 ## Ueber der Schulter: Bauch nach unten, Kopf und Arme hinter dem Traeger, Beine davor.
 func pose_carried() -> void:
@@ -385,7 +388,7 @@ func pose_sit(t: float = 0.0) -> void:
 	_turn("hips", 0.0)
 	_turn("spine", -0.04 + breathe * 0.008)
 	_turn("chest", breathe * 0.012)
-	_turn("head", 0.02, sin(t * 0.27) * 0.25)
+	_turn("head", lerpf(0.02, 0.5, _bitten_w), sin(t * 0.27) * 0.25 * (1.0 - _bitten_w), 0.4 * _bitten_w)
 
 ## Zusammengesackt: Glieder locker, Knie angewinkelt, Kopf zur Seite.
 func pose_down(w: float = 1.0) -> void:
@@ -462,9 +465,9 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		spread += out * 0.35 * _flinch
 		# Leiche auf der rechten Schulter festhalten
 		if carrying and s == "R":
-			arm = 1.35
-			elbow = 1.2
-			spread = 0.1
+			arm = 0.85
+			elbow = 1.55
+			spread = -0.05
 			grip = 1.2
 		if _bitten_w > 0.0:
 			_turn("thigh." + s, lerpf(leg, 0.18, _bitten_w))

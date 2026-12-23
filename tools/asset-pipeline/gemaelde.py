@@ -4,7 +4,7 @@ import math
 import random
 import sys
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 
@@ -39,8 +39,8 @@ def oil(name, src, size, seed, smear=False):
         d = ImageDraw.Draw(img)
         rnd = random.Random(7)
         cx, cy = int(size[0] * 0.5), int(size[1] * SMEAR_Y)
-        for _ in range(60):
-            x, y = cx + rnd.uniform(-9, 9), cy + rnd.uniform(-12, 10)
+        for _ in range(170):
+            x, y = cx + rnd.uniform(-20, 20), cy + rnd.uniform(-26, 24)
             d.ellipse((x - 7, y - 4, x + 7, y + 4), fill=(rnd.randint(70, 104), rnd.randint(44, 62), 34))
     grain(vignette(img, (18, 12, 8)), 34, seed).save("%s/%s.png" % (OUT, name))
 
@@ -155,7 +155,52 @@ def verdure():
     weave(frame, 13).save(OUT + "/teppich_verdure.png")
 
 
-SMEAR_Y = 0.17
+def stadtplan():
+    """Plan der Stadt: Pergament, Leine, Wall, Gassen und Haeuserblocks (Torschreiberei)."""
+    w, h = 768, 576
+    img = Image.new("RGB", (w, h), (206, 190, 148))
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(1843)
+    ink, red, water = (74, 56, 38), (150, 92, 68), (128, 146, 140)
+    cx, cy = w / 2 + 20, h / 2 + 14
+    wall = [(cx + math.cos(a) * (250 if i % 2 else 278), cy + math.sin(a) * (185 if i % 2 else 214))
+            for i, a in enumerate(k * math.tau / 20 for k in range(20))]
+    d.polygon(wall, outline=ink, width=4)
+    spots = []
+    for gy in range(int(cy - 165), int(cy + 165), 36):
+        for gx in range(int(cx - 230), int(cx + 230), 46):
+            x, y = gx + rnd.randint(-6, 6), gy + rnd.randint(-5, 5)
+            if ((x + 18 - cx) / 225.0) ** 2 + ((y + 13 - cy) / 165.0) ** 2 < 1.0:
+                spots.append((x, y))
+    for x, y in spots:
+        for k in range(3):
+            d.rectangle((x + k * 12, y + rnd.randint(0, 4), x + k * 12 + 10, y + 16 + rnd.randint(0, 9)), fill=red, outline=ink)
+    river = [(0, 440), (130, 415), (220, 350), (250, 270), (215, 190), (240, 90), (330, 0)]
+    d.line(river, fill=water, width=30, joint="curve")
+    for k in (-16, 16):
+        d.line([(x + k, y) for x, y in river], fill=ink, width=2, joint="curve")
+    for street in ([(250, 270), (cx, cy - 10), (700, 210)], [(cx - 40, 74), (cx, cy - 10), (cx + 70, 540)],
+                   [(230, 380), (cx + 30, cy + 60), (660, 420)]):
+        d.line(street, fill=(206, 190, 148), width=11, joint="curve")
+        d.line(street, fill=ink, width=1)
+    for x, y in ((cx - 30, cy - 30), (cx + 80, cy + 40), (cx + 40, cy - 110)):
+        d.line((x - 11, y, x + 11, y), fill=ink, width=5)
+        d.line((x, y - 15, x, y + 11), fill=ink, width=5)
+    for r, a in ((34, 0), (22, 45)):
+        pts = [(690 + math.sin(math.radians(a + k * 90)) * r, 486 - math.cos(math.radians(a + k * 90)) * r) for k in range(4)]
+        for p in pts:
+            d.polygon([p, (690 - 5, 486), (690 + 5, 486)], fill=ink)
+    d.rectangle((14, 14, w - 15, h - 15), outline=ink, width=3)
+    d.rectangle((24, 24, w - 25, h - 25), outline=ink, width=1)
+    font = ImageFont.truetype("georgia.ttf", 30)
+    d.text((44, 40), "Plan der Stadt Hannover\n1843", font=font, fill=ink)
+    stains = Image.new("L", (48, 36))
+    stains.putdata([rnd.randint(214, 255) for _ in range(48 * 36)])
+    img = ImageChops.multiply(img, Image.merge("RGB", (stains.resize((w, h), Image.BICUBIC),) * 3))
+    grain(vignette(img, (110, 88, 58)), 24, 5).save(OUT + "/stadtplan.png")
+
+
+SMEAR_Y = 0.19
 for i in range(4):
     oil("portraet_%d" % i, "%s/vorlage_%d.png" % (SRC, i), (384, 512), 20 + i)
 full = Image.open(SRC + "/vorlage_4.png").convert("RGB")
@@ -165,3 +210,4 @@ oil("leinevertrag", SRC + "/vorlage_quer.png", (768, 476), 30, True)
 banner_rat()
 banner_hof()
 verdure()
+stadtplan()

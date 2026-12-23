@@ -450,7 +450,11 @@ static func _painting(m: Piece) -> void:
 				1, 26, 32, Vector3(0, 0, (m.rnd(i) - 0.5) * 10.0))
 		return
 	m.b(gold if m.variant in [0, 3] else dark_wood(), 0, 0, zc, m.sx, m.sy, m.sz)
-	var picture := "leinevertrag" if m.variant == 3 else "portraet_%d" % (int(m.rnd(3) * 4.0) % 4)
+	var picture := "portraet_%d" % (int(m.rnd(3) * 4.0) % 4)
+	if m.variant == 3:
+		picture = "leinevertrag"
+	elif m.variant == 5:
+		picture = "stadtplan"
 	_art(m, picture, m.sx * 0.5 + 1, zc, m.sy - 16, m.sz - 16)
 
 ## Bemalte Flaeche an der Vorderseite (x) eines Moebels.

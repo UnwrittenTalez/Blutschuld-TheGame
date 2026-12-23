@@ -1076,8 +1076,8 @@ func feed_method_for(t: NPC) -> int:
 	return Feed.AMBUSH
 
 ## Kuss beginnen (UE StartKiss).
-## Abstand beim Biss (cm).
-const EMBRACE_CM := 48.0
+## Abstand beim Biss (cm): beide Kapseln beruehren sich.
+const EMBRACE_CM := 69.0
 
 func start_kiss(n: NPC, method: int = -1) -> void:
 	if n == null or player == null or game == null or phase != BS.Phase.PLAY or not can_bite(n):
@@ -1143,7 +1143,8 @@ func _tick_kiss(dt: float) -> void:
 
 ## Beim Biss stehen beide Brust an Brust (nur Darstellung; beim Fernbiss nicht).
 func _embrace(dt: float) -> void:
-	if kiss_method == Feed.REMOTE or kiss_method == Feed.RAT or not kiss_target.is_inside_tree():
+	# Sitzende und Schlafende bleiben, wo sie sind
+	if kiss_method == Feed.REMOTE or kiss_method == Feed.RAT or kiss_target.sit or not kiss_target.is_inside_tree():
 		return
 	var ahead := player.pos2d() + player.facing2d() * EMBRACE_CM
 	var step := ahead - kiss_target.pos2d()

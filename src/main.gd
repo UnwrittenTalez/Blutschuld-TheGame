@@ -81,6 +81,8 @@ func _ready() -> void:
 		_motion_shots(director)
 	elif "--bs-perf" in args:
 		_perf(director)
+	elif "--bs-face-shots" in args:
+		_face_shots(director)
 	elif "--bs-night-shots" in args:
 		_night_shots(director)
 	elif "--bs-city-shots" in args:
@@ -305,6 +307,35 @@ func _perf(director: NightDirector) -> void:
 			await get_tree().process_frame
 		print("BS_PERF ", spot, " ms=", snappedf((Time.get_ticks_usec() - start) / 600000.0, 0.01),
 			" aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()
+
+## Gesicht nah, draussen und in der Praxis, mit und ohne Nachtsicht-Licht (Belichtung pruefen).
+func _face_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	player.game.new_campaign(BS.Imprint.HELFER, 1)
+	director.start_night()
+	director.banner_queue.clear()
+	director.banner_l = 0.0
+	director.game_minute = 22.5 * 60.0
+	player.apply_look()
+	camera.make_current()
+	for place: String in ["strasse", "praxis"]:
+		if place == "praxis":
+			for rm in layout.rooms:
+				if rm.id.ends_with("praxis"):
+					director.current_room = rm.id
+					player.place_at(rm.r.get_center(), 0.0)
+		else:
+			player.place_at(Vector2(1500, 3800), 0.0)
+		var f := player.facing2d()
+		var head := WorldLayout.to_3d(player.pos2d(), 0.0) + Vector3(0, 1.55, 0)
+		_look(head + Vector3(f.y, 0.05, -f.x) * 1.1, head - Vector3(0, 0.15, 0))
+		for mode: String in ["normal", "ohne_nachtsicht"]:
+			player.night_sight.visible = mode == "normal"
+			for i in 40:
+				await get_tree().physics_frame
+			await _shot("p6_gesicht_%s_%s" % [place, mode])
+		print("BS_SHOT nachtsicht energie=", player.night_sight.light_energy, " reichweite=", player.night_sight.omni_range)
 	get_tree().quit()
 
 func _shot(n: String) -> void:
