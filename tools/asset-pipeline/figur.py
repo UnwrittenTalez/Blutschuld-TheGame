@@ -80,6 +80,8 @@ class Face:
             for j in range(3):
                 c[j] += (target[j] - c[j]) * k
 
+        h = hairline(Vector((x, self.front_y(x, z), z)), self.female)          # weicher Haaransatz
+        mix((0.20, 0.12, 0.09), smooth((h + 0.007) / 0.009))
         if not front:
             return tuple(c)
         if not self.female:
@@ -250,7 +252,8 @@ def arms_and_hands(part, sh, female):
         ua, fa, hand, fin, th = ("upperarm." + s, "forearm." + s, "hand." + s, "fingers." + s, "thumb." + s)
 
         def at(dx, y, z):
-            return (sx * (sh + dx), y, z)
+            # Frauen: Aermelkuppe unter den Kragen
+            return (sx * (sh + dx), y, z - (0.034 if female and z > 1.38 else 0.0))
 
         # Aermel: beginnt im Rumpf, damit oben keine Kante steht
         part.loft([(at(-0.030, -0.008, 1.452), 0.012 * k, 0.020 * k, one("chest")),
@@ -309,7 +312,7 @@ def clothes_man(part):
         (0.56, -0.012, 0.248, 0.178, 2.2), (0.70, -0.010, 0.232, 0.164, 2.2), (0.84, -0.008, 0.216, 0.148, 2.3),
         (0.96, -0.004, 0.190, 0.130, 2.4), (1.07, 0.002, 0.158, 0.114, 2.4), (1.16, 0.006, 0.166, 0.120, 2.4),
         (1.26, 0.008, 0.186, 0.132, 2.4), (1.34, 0.004, 0.200, 0.134, 2.5), (1.40, -0.002, 0.210, 0.122, 2.7),
-        (1.445, -0.006, 0.192, 0.102, 2.6), (1.475, -0.008, 0.122, 0.084, 2.2), (1.500, -0.010, 0.074, 0.072, 2.0)]
+        (1.445, -0.006, 0.192, 0.102, 2.6), (1.475, -0.008, 0.134, 0.090, 2.2), (1.500, -0.010, 0.080, 0.078, 2.0)]
 
     def gap(c, rx):
         z = c[2]
@@ -371,21 +374,23 @@ def hat_man(part):
 
 
 def hat_woman(part):
-    """Schute: Haube mit Krempe um das Gesicht."""
+    """Schute: eine Haube vom Nacken bis zur Krempe um das Gesicht."""
     H = one("head")
-    part.loft([((0, -0.085, 1.665), 0.070, 0.080, H), ((0, -0.040, 1.700), 0.098, 0.100, H),
-               ((0, -0.006, 1.740), 0.100, 0.115, H), ((0, 0.000, 1.790), 0.070, 0.085, H),
-               ((0, 0.000, 1.806), 0.020, 0.025, H)], "coat2", 32, False, True)
+    depth = [(-0.158, 0.022), (-0.140, 0.075), (-0.095, 0.114), (-0.035, 0.130), (0.030, 0.134), (0.075, 0.140),
+             (0.102, 0.152)]
     rows = []
-    for t in (0.0, 0.5, 1.0):
+    for y, r in depth:
         row = []
-        for i in range(25):
-            a = math.radians(-25 + 230 * i / 24)
-            r = 0.098 + 0.055 * t
-            row.append(part.vert((math.cos(a) * r, 0.040 + 0.085 * t * max(math.sin(a), 0.2),
-                                  1.665 + math.sin(a) * r * 1.08), H))
+        for i in range(37):
+            a = math.radians(-38 + 256 * i / 36)
+            shade = 0.9 if y > 0.09 else 1.0
+            row.append(part.vert((math.cos(a) * r * 0.92, y, 1.668 + math.sin(a) * r * 1.06), H, (shade, shade, shade)))
         rows.append(row)
     part.grid(rows, "coat2", closed=False)
+    part.loft([((0, -0.158, 1.668), 0.022, 0.022, H), ((0, -0.166, 1.668), 0.004, 0.004, H)], "coat2", 16)
+    for sx in (-1, 1):  # Kinnbaender
+        part.loft([((sx * 0.100, 0.040, 1.590), 0.010, 0.003, H), ((sx * 0.052, 0.052, 1.535), 0.009, 0.003, H),
+                   ((sx * 0.004, 0.066, 1.520), 0.008, 0.004, H)], "accent", 8)
 
 
 for female, name in ((False, "mann"), (True, "frau")):

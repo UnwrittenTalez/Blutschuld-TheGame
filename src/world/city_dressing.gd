@@ -470,9 +470,12 @@ func _ivy() -> void:
 	var r := UERandom.new(seed_value + 401)
 	var tints := [Color(0.16, 0.3, 0.13), Color(0.11, 0.22, 0.1), Color(0.44, 0.12, 0.07), Color(0.45, 0.22, 0.08)]
 	var patches := 0
+	var leaves: Array[Transform3D] = []
+	var shades: Array[Color] = []
 	for b in layout.boxes:
-		var church := b.kind == C.KIRCHE or b.kind == C.KAPELLE
-		if patches >= 45 or not (church or b.kind == C.FACHWERK or b.kind == C.STEINHAUS or b.kind == C.HALLER):
+		# Die Kirche fuellt ihr Grundrissrechteck nicht aus: dort haengt Laub in der Luft
+		var church := b.kind == C.KAPELLE
+		if patches >= 45 or b.kind == C.KIRCHE or not (church or b.kind == C.FACHWERK or b.kind == C.STEINHAUS or b.kind == C.HALLER):
 			continue
 		for face in 4:
 			if r.frand() > (0.35 if church else 0.07):
@@ -500,8 +503,34 @@ func _ivy() -> void:
 				var turn := r.frand_range(0.0, 360.0)
 				var sc := r.frand_range(0.38, 0.62)
 				var col: Color = tints[(tint ^ 1) if r.frand() < 0.15 else tint]
-				_part("sphere", "plain", pw, yaw, 0, 0, 20.0 + v * hmax, Vector3(4, 34.0 * sc, 30.0 * sc), col, 0.0, turn, 35.0)
+				# Blattbueschel flach an der Wand, leicht abstehend und verdreht
+				var out := Vector3(n.y, 0, -n.x)
+				var facing := Basis.looking_at(-out, Vector3.UP)
+				var tilt := Basis(facing.x, deg_to_rad(sin(turn) * 22.0)) * Basis(out, deg_to_rad(turn)) * facing
+				leaves.append(Transform3D(tilt.scaled(Vector3.ONE * sc), WorldLayout.to_3d(pw, 20.0 + v * hmax) + out * 0.03))
+				shades.append(col)
 			patches += 1
+	_commit_ivy(leaves, shades)
+
+## Alle Efeublaetter als ein MultiMesh aus Blattkarten.
+func _commit_ivy(leaves: Array[Transform3D], shades: Array[Color]) -> void:
+	if leaves.is_empty():
+		return
+	var card := QuadMesh.new()
+	card.size = Vector2(0.9, 0.9)
+	card.material = TreeFactory.new().leaf_card_material()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = card
+	mm.instance_count = leaves.size()
+	for i in leaves.size():
+		mm.set_instance_transform(i, leaves[i])
+		mm.set_instance_color(i, shades[i] * 1.35)
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = mm
+	node.visibility_range_end = 70.0
+	parent.add_child(node)
 
 # ---------------------------------------------------------------- Leine: Kaehne und Stege
 

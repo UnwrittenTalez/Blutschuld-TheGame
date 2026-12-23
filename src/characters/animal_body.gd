@@ -11,12 +11,16 @@ const COATS := {"pferd": ["4a2e1c", "281e18", "78706a", "141212", "6e3a1e"], "hu
 var animal := "ratte"
 ## Liegt tot oder betaeubt auf der Seite.
 var down := false
+## Im Geschirr senkt das Pferd den Kopf nicht.
+var harnessed := false
 var _model: Node3D
 var _skel: Skeleton3D
 var _phase := 0.0
 var _speed := 0.0
 var _last := Vector3.INF
 var _t := 0.0
+var _bones := {}
+var _skip := 0.0
 
 ## Aufbau nach Art (BS.Animal-Reihenfolge) und Farbwahl aus der Nummer.
 func setup(kind: int, uid: int) -> void:
@@ -44,12 +48,18 @@ func _process(dt: float) -> void:
 	_last = here
 	_t += dt
 	_phase = fmod(_phase + dt * _speed / float(STRIDE[animal]) * TAU, TAU)
+	var cam := get_viewport().get_camera_3d()
+	var interval := FigureBody.pose_interval(cam.global_position.distance_to(here)) if cam != null else 0.0
+	_skip += dt
+	if interval < 0.0 or _skip < interval:
+		return
+	_skip = 0.0
 	pose(_phase, clampf(_speed / 0.6, 0.0, 1.0), _speed, _t)
 
 ## Haltung: phase = Gangperiode, walk = Anteil 0..1, speed in m/s, t = Zeit fuers Stehen.
 func pose(phase: float, walk: float, speed: float, t: float) -> void:
 	_model.rotation.z = PI * 0.5 if down else 0.0
-	_model.position.y = (0.3 if animal == "pferd" else 0.05) if down else 0.0
+	_model.position.y = (0.3 if animal == "pferd" and not harnessed else 0.05) if down else 0.0
 	if animal == "taube":
 		_turn("head", -maxf(0.0, sin(t * 2.3)) * 0.5 * (1.0 - walk) + sin(phase * 2.0) * 0.3 * walk)
 		return
@@ -65,7 +75,7 @@ func pose(phase: float, walk: float, speed: float, t: float) -> void:
 		_turn(leg + "1", -lift * 1.1 if front else lift * 0.8)
 		_turn(leg + "2", -lift * 0.8)
 	# Im Stehen senkt das Tier ab und zu den Kopf
-	var graze := smoothstep(0.55, 0.9, sin(t * 0.23)) * (1.0 - walk) if animal == "pferd" else 0.0
+	var graze := smoothstep(0.55, 0.9, sin(t * 0.23)) * (1.0 - walk) if animal == "pferd" and not harnessed else 0.0
 	_turn("neck", -graze * 1.15 + sin(phase * 2.0) * 0.05 * walk + sin(t * 0.8) * 0.02)
 	_turn("head", graze * 0.35 + sin(phase * 2.0 + 1.0) * 0.04 * walk)
 	_turn("tail", sin(t * 1.3) * 0.06, sin(t * 0.9) * 0.18)
@@ -77,9 +87,12 @@ func set_glow(c: Color) -> void:
 
 ## Dreht einen Knochen um Achsen des Modellraums, ausgehend von der Ruhelage.
 func _turn(bone: String, x: float, y: float = 0.0) -> void:
-	var i := _skel.find_bone(bone)
-	if i < 0:
-		return
-	var rest := _skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
-	var local := _skel.get_bone_rest(i).basis.get_rotation_quaternion()
-	_skel.set_bone_pose_rotation(i, local * rest.inverse() * Quaternion.from_euler(Vector3(x, y, 0)) * rest)
+	var b: Array = _bones.get(bone, [])
+	if b.is_empty():
+		var i := _skel.find_bone(bone)
+		if i < 0:
+			return
+		var rest := _skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
+		b = [i, rest, _skel.get_bone_rest(i).basis.get_rotation_quaternion() * rest.inverse()]
+		_bones[bone] = b
+	_skel.set_bone_pose_rotation(b[0], (b[2] as Quaternion) * Quaternion.from_euler(Vector3(x, y, 0)) * (b[1] as Quaternion))

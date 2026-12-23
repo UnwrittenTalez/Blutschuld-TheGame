@@ -72,7 +72,11 @@ def quadruped(cfg):
     hk = cfg["head"]
     hc = Vector((0, 0.90, 1.92))
 
+    muzzle = cfg.get("muzzle", 1.0)
+
     def hp(y, z):
+        if y > 0.95:
+            y = 0.95 + (y - 0.95) * muzzle
         return hc.y + (y - hc.y) * hk, hc.z + (z - hc.z) * hk
 
     pts = [(0.83, 1.93, 0.070, 0.090), (0.93, 1.93, 0.105, 0.135), (1.03, 1.86, 0.090, 0.120),
@@ -95,13 +99,13 @@ def quadruped(cfg):
     # Beine
     for side, sx in (("L", -1), ("R", 1)):
         a, b, c = ("F%s0" % side, "F%s1" % side, "F%s2" % side)
-        leg(part, sx * 0.17, [(0.45, 1.24, 0.125 * t, B), (0.45, 1.02, 0.100 * t, blend("body", a, 0.7)),
+        leg(part, sx * 0.17, [(0.45, 1.30, 0.045 * t, B), (0.45, 1.20, 0.100 * t, B), (0.45, 1.02, 0.100 * t, blend("body", a, 0.7)),
                               (0.47, 0.82, 0.070 * t, one(a)), (0.485, 0.62, 0.062 * t, blend(a, b, 0.5)),
                               (0.48, 0.54, 0.045 * t, one(b)), (0.48, 0.26, 0.040 * t, one(b)),
                               (0.485, 0.17, 0.052 * t, blend(b, c, 0.5)), (0.505, 0.08, 0.042 * t, one(c))],
             (0.515, 0.062 * t, 0.095, one(c)), cfg["hoof"])
         a, b, c = ("H%s0" % side, "H%s1" % side, "H%s2" % side)
-        leg(part, sx * 0.18, [(-0.54, 1.28, 0.150 * t, B), (-0.50, 1.06, 0.135 * t, blend("body", a, 0.7)),
+        leg(part, sx * 0.18, [(-0.52, 1.36, 0.050 * t, B), (-0.53, 1.25, 0.125 * t, B), (-0.50, 1.06, 0.135 * t, blend("body", a, 0.7)),
                               (-0.56, 0.86, 0.082 * t, one(a)), (-0.69, 0.66, 0.063 * t, blend(a, b, 0.5)),
                               (-0.675, 0.52, 0.045 * t, one(b)), (-0.645, 0.25, 0.042 * t, one(b)),
                               (-0.64, 0.18, 0.052 * t, blend(b, c, 0.5)), (-0.62, 0.08, 0.042 * t, one(c))],
@@ -119,11 +123,11 @@ ANIMALS = {
                   hoof="leather", tail_slot="pants",
                   tail=[(-0.74, 1.40, 0.045, one("body")), (-0.86, 1.30, 0.085, T), (-0.95, 1.00, 0.095, T),
                         (-0.98, 0.70, 0.070, T), (-0.96, 0.45, 0.012, T)]),
-    "hund": dict(legs=0.85, neck=0.8, scale=0.36, girth=0.95, limb=1.05, head=1.35, ear=0.75, ear_slot="pants", nose="leather", mane=False,
+    "hund": dict(muzzle=0.8, legs=0.85, neck=0.8, scale=0.36, girth=0.95, limb=1.05, head=1.35, ear=0.75, ear_slot="pants", nose="leather", mane=False,
                  hoof="hair", tail_slot="hair",
                  tail=[(-0.74, 1.36, 0.075, one("body")), (-0.95, 1.45, 0.060, T), (-1.08, 1.70, 0.040, T),
                        (-1.10, 1.95, 0.012, T)]),
-    "katze": dict(legs=0.62, neck=0.55, scale=0.21, girth=0.90, limb=0.95, head=1.50, ear=0.85, ear_slot="hair", nose="skin", mane=False,
+    "katze": dict(muzzle=0.4, legs=0.62, neck=0.55, scale=0.21, girth=0.90, limb=0.95, head=1.50, ear=0.85, ear_slot="hair", nose="skin", mane=False,
                   hoof="hair", tail_slot="hair",
                   tail=[(-0.74, 1.36, 0.070, one("body")), (-1.05, 1.45, 0.065, T), (-1.20, 1.85, 0.060, T),
                         (-1.10, 2.25, 0.055, T), (-0.98, 2.38, 0.020, T)]),

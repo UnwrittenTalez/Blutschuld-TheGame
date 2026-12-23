@@ -37,6 +37,9 @@ var sitting := false
 ## Getragenes Geraet: "", "laterne", "blendlaterne", "stange", "schirm", "korb", "eimer".
 var held := ""
 var _item: Node3D
+## Name -> [Knochen, Ruhelage global, lokal * global^-1]
+var _bones := {}
+var _skip := 0.0
 ## Haengt in welcher Hand: Schirm und Stange rechts, sonst links.
 const HELD_RIGHT := ["schirm", "stange"]
 static var _material: ShaderMaterial
@@ -165,13 +168,21 @@ func _bone(bone: String) -> int:
 
 ## Dreht einen Knochen um Achsen des Modellraums, ausgehend von der Ruhelage.
 func _turn(bone: String, x: float, y: float = 0.0, z: float = 0.0) -> void:
-	var i := _bone(bone)
-	if i < 0:
-		return
-	var rest := _skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
-	var delta := Quaternion.from_euler(Vector3(x, y, z))
-	var local := _skel.get_bone_rest(i).basis.get_rotation_quaternion()
-	_skel.set_bone_pose_rotation(i, local * rest.inverse() * delta * rest)
+	var b: Array = _bones.get(bone, [])
+	if b.is_empty():
+		var i := _bone(bone)
+		if i < 0:
+			return
+		var rest := _skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
+		b = [i, rest, _skel.get_bone_rest(i).basis.get_rotation_quaternion() * rest.inverse()]
+		_bones[bone] = b
+	_skel.set_bone_pose_rotation(b[0], (b[2] as Quaternion) * Quaternion.from_euler(Vector3(x, y, z)) * (b[1] as Quaternion))
+
+## Sekunden zwischen zwei Haltungen je nach Abstand zur Kamera; < 0 = zu weit, gar nicht.
+static func pose_interval(distance: float) -> float:
+	if distance > 75.0:
+		return -1.0
+	return 0.0 if distance < 18.0 else (0.05 if distance < 35.0 else 0.12)
 
 func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float) -> void:
 	if _skel == null:
@@ -181,6 +192,18 @@ func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float)
 		var moved := Vector2(here.x - _last_pos.x, here.z - _last_pos.z).length() / dt
 		_speed = lerpf(_speed, moved if moved < 20.0 else 0.0, minf(1.0, dt * 10.0))
 	_last_pos = here
+	if not down and is_inside_tree():
+		var cam := get_viewport().get_camera_3d()
+		var interval := pose_interval(cam.global_position.distance_to(here)) if cam != null else 0.0
+		if interval < 0.0:
+			return
+		_skip += dt
+		if _skip < interval:
+			return
+		dt = _skip
+		_skip = 0.0
+	if _item != null:
+		_item.visible = not down
 	if down:
 		rotation = Vector3(deg_to_rad(-88.0), 0, 0)
 		position = Vector3(0, 0.14, 0)

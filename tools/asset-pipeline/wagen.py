@@ -34,11 +34,16 @@ def rod(p, pts, r, slot, seg=8):
 
 
 def lantern(p, x, y, z):
+    lantern_light(p, x, y, z)
     rounded(p, x, y, [(z - 0.11, 0.035, 0.035, 0), (z - 0.09, 0.065, 0.065, 0)], "brass", 4.0, 12)
     rounded(p, x, y, [(z + 0.08, 0.075, 0.075, 0), (z + 0.11, 0.05, 0.05, 0), (z + 0.15, 0.015, 0.015, 0)], "brass", 4.0, 12)
     for sx in (-1, 1):
         for sy in (-1, 1):
             rod(p, [(x + sx * 0.055, y + sy * 0.055, z - 0.09), (x + sx * 0.055, y + sy * 0.055, z + 0.08)], 0.008, "brass", 6)
+
+
+def lantern_light(p, x, y, z):
+    rounded(p, x, y, [(z - 0.085, 0.042, 0.042, 0), (z + 0.075, 0.042, 0.042, 0)], "flame", 4.0, 12)
 
 
 def harness(p):
@@ -53,7 +58,7 @@ def harness(p):
         a = 2 * math.pi * i / 16
         ring.append((math.cos(a) * 0.25, 2.74 + math.sin(a) * 0.07, 1.36 + math.sin(a) * 0.34))
     rod(p, ring, 0.040, "leather", 8)
-    rounded(p, 0, 2.30, [(1.53, 0.09, 0.10, 0), (1.60, 0.11, 0.13, 0), (1.64, 0.05, 0.08, 0)], "leather", 3.0, 16)
+    rounded(p, 0, 2.30, [(1.43, 0.12, 0.10, 0), (1.52, 0.13, 0.13, 0), (1.56, 0.05, 0.08, 0)], "leather", 3.0, 16)
 
 
 def undercarriage(p):
@@ -88,7 +93,7 @@ def droschke(p):
     for sx in (-1, 1):
         for y in (cy - 0.62, cy, cy + 0.62):  # Fenster mit Rahmen
             box(p, (sx * 0.655, y, 1.72), 0.03, 0.46, 0.46, "leather")
-            box(p, (sx * 0.668, y, 1.72), 0.02, 0.38, 0.38, "iris")
+            box(p, (sx * 0.668, y, 1.72), 0.02, 0.38, 0.38, "flame" if y == cy + 0.62 else "iris")
         for y in (cy - 0.27, cy + 0.27):  # Tuerfugen
             box(p, (sx * 0.682, y, 1.12), 0.012, 0.022, 0.56, "leather")
         box(p, (sx * 0.70, cy + 0.17, 1.28), 0.03, 0.10, 0.025, "brass")
@@ -100,6 +105,8 @@ def droschke(p):
 
 
 def fuhrwerk(p):
+    lantern(p, 0.62, 0.86, 1.62)
+    rod(p, [(0.55, 0.84, 0.95), (0.62, 0.86, 1.50)], 0.012, "leather", 6)
     box(p, (0, -0.30, 0.90), 1.30, 2.30, 0.07, "pants")
     for sx in (-1, 1):
         for z in (1.04, 1.24):

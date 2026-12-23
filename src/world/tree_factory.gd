@@ -99,6 +99,10 @@ func make_tree(variant: int) -> ArrayMesh:
 	mesh.surface_set_material(1, _leaf_material())
 	return mesh
 
+## Material der Blattkarten (auch fuer Efeu).
+func leaf_card_material() -> StandardMaterial3D:
+	return _leaf_material(0.45)
+
 ## Flache Blattkarte fuer Laub am Boden.
 func make_leaf_card() -> Mesh:
 	var q := QuadMesh.new()

@@ -238,6 +238,7 @@ func _city_shots(director: NightDirector) -> void:
 	for i in 600:
 		await get_tree().physics_frame
 	camera.make_current()
+	player.apply_look()
 	var city := director.city_life
 	var spots := {"p4_01_markt": [Vector2(1500, 3800), 2200.0, 800.0]}
 	if not city.vendors.is_empty():
@@ -267,7 +268,43 @@ func _city_shots(director: NightDirector) -> void:
 		await _shot(n)
 		print("BS_SHOT fps=", Engine.get_frames_per_second(), " aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	await _break_shot(director)
+	await _evening_shots(director)
 	get_tree().quit()
+
+## Spaetabends und bei Regen: Laternen, Schirme, Droschke aus der Naehe, Spielfigur mit Waffen.
+func _evening_shots(director: NightDirector) -> void:
+	var city := director.city_life
+	player.game.campaign.rain = false
+	director.game_minute = 22.5 * 60.0
+	for rain: bool in [false, true]:
+		player.game.campaign.rain = rain
+		var i := 0
+		for n in city.crowd:
+			if is_instance_valid(n) and n.body is FigureBody:
+				(n.body as FigureBody).set_held("schirm" if rain else ("laterne" if i % 2 == 0 else ""))
+				n.global_position = WorldLayout.to_3d(Vector2(1500 + (i % 4) * 170, 3600 + (i / 4) * 190), 20.0)
+				i += 1
+		_look(WorldLayout.to_3d(Vector2(850, 3850), 260.0), WorldLayout.to_3d(Vector2(1700, 3900), 100.0))
+		for f in 90:
+			await get_tree().physics_frame
+		await _shot("p4_10_regen" if rain else "p4_09_nacht")
+	if not city.carriages.is_empty():
+		var c: Carriage = city.carriages[0]
+		var side := c.global_transform.basis.x.normalized()
+		var ahead := -c.global_transform.basis.z.normalized()
+		_look(c.global_position + side * 4.5 + ahead * 2.0 + Vector3(0, 2.2, 0), c.global_position + ahead * 0.8 + Vector3(0, 1.2, 0))
+		for f in 30:
+			await get_tree().physics_frame
+		await _shot("p4_11_droschke")
+	player.place_at(Vector2(1500, 3800), 0.0)
+	for f in 30:
+		await get_tree().physics_frame
+	var eye := player.global_position
+	var fwd := -player.body.global_transform.basis.z.normalized()
+	_look(eye + fwd * 2.3 + Vector3(0.8, 1.6, 0), eye + Vector3(0, 1.0, 0))
+	for f in 20:
+		await get_tree().physics_frame
+	await _shot("p4_12_spieler")
 
 ## Eine Kiste zerschlagen und kurz danach aufnehmen (p4_08_bruch).
 func _break_shot(director: NightDirector) -> void:

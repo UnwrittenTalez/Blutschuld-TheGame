@@ -62,6 +62,7 @@ func _build() -> void:
 	# Pferd vorn
 	_horse = AnimalBody.new()
 	add_child(_horse)
+	_horse.harnessed = true
 	_horse.setup(BS.Animal.PFERD, variant * 13 + 5)
 	_horse.position = Vector3(0, 0, -2.25)
 	# Kutscher auf dem Bock
@@ -74,7 +75,7 @@ func _build() -> void:
 	driver.position = Vector3(0, 1.24, -0.80)
 	driver.pose_sit.call_deferred()
 	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(0.62, 2.1, -1.1)
+	lamp.position = Vector3(0.66, 1.7, -0.86) if variant % 4 == 2 else Vector3(0.86, 1.75, -0.55)
 	lamp.light_color = Color(1.0, 0.66, 0.36)
 	lamp.light_energy = 0.9
 	lamp.omni_range = 7.0
