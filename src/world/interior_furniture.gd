@@ -450,61 +450,19 @@ static func _painting(m: Piece) -> void:
 				1, 26, 32, Vector3(0, 0, (m.rnd(i) - 0.5) * 10.0))
 		return
 	m.b(gold if m.variant in [0, 3] else dark_wood(), 0, 0, zc, m.sx, m.sy, m.sz)
-	var canvas := _l("plain", 190, 176, 140) if m.variant == 5 else (_l("plain", 70, 54, 36) if m.variant == 3 else _l("plain", 56, 44, 34))
-	m.b(canvas, m.sx * 0.5 + 1, 0, zc, 2, m.sy - 16, m.sz - 16)
-	if m.variant == 3:
-		# Der Leinevertrag: Saal, zwei Tische, Kerzen (angedeutet)
-		for i in 9:
-			m.b(_l("glow", 150, 112, 64), m.sx * 0.5 + 2, -m.sy * 0.4 + i * m.sy * 0.1, zc + m.sz * 0.22, 1, 4, 10)
-		for s: float in [-1.0, 1.0]:
-			m.b(_l("plain", 40, 30, 24), m.sx * 0.5 + 2, s * m.sy * 0.22, zc - m.sz * 0.18, 1, m.sy * 0.3, 16)
-		m.b(_l("plain", 120, 20, 22), m.sx * 0.5 + 2, 0, zc - m.sz * 0.05, 1, 12, 40)
-	elif m.variant == 0:
-		m.ball(_l("plain", 200, 170, 140), m.sx * 0.5 + 2, 0, zc + m.sz * 0.12, 1, m.sy * 0.22, m.sz * 0.26)
-		m.b(_l("plain", 30, 26, 30), m.sx * 0.5 + 2, 0, zc - m.sz * 0.22, 1, m.sy * 0.5, m.sz * 0.4)
+	var picture := "leinevertrag" if m.variant == 3 else "portraet_%d" % (int(m.rnd(3) * 4.0) % 4)
+	_art(m, picture, m.sx * 0.5 + 1, zc, m.sy - 16, m.sz - 16)
+
+## Bemalte Flaeche an der Vorderseite (x) eines Moebels.
+static func _art(m: Piece, picture: String, x: float, z: float, width: float, height: float) -> void:
+	m.b(InteriorKit.look("art_" + picture, Color.WHITE), x, 0, z, 1, width, height, Vector3.ZERO, "quad")
 
 static func _tapestry(m: Piece) -> void:
 	var zc := minf(m.k.room.height - 40.0 - m.sz * 0.5, 110.0 + m.sz * 0.5)
-	var col := _l("plain", 120, 18, 22) if m.variant == 1 else (_l("plain", 28, 36, 82) if m.variant == 2 else _l("plain", 70, 78, 50))
-	m.b(col, 0, 0, zc, m.sx, m.sy, m.sz)
+	var picture := "teppich_rat" if m.variant == 1 else ("teppich_hof" if m.variant == 2 else "teppich_verdure")
+	m.b(_l("plain", 52, 34, 26), 0, 0, zc, m.sx, m.sy, m.sz)
+	_art(m, picture, m.sx * 0.5 + 1, zc, m.sy, m.sz)
 	m.cyl(brass(), 3, 0, zc + m.sz * 0.5 + 4, 6, 6, m.sy + 24, Vector3(0, 0, 90))
-	if m.variant == 1:
-		# Rat der Altstadt: weisses Kleeblattkreuz
-		m.b(_l("plain", 220, 214, 200), 5, 0, zc + 10, 1, m.sy * 0.16, m.sz * 0.5)
-		m.b(_l("plain", 220, 214, 200), 5, 0, zc + 30, 1, m.sy * 0.5, m.sz * 0.12)
-	elif m.variant == 2:
-		# Hof: goldenes Ross der Welfen (angedeutet)
-		var g := _l("plain", 190, 150, 60)
-		m.b(g, 5, 0, zc + 10, 1, m.sy * 0.4, m.sz * 0.16)
-		m.b(g, 5, m.sy * 0.12, zc + 40, 1, m.sy * 0.12, m.sz * 0.2, Vector3(0, 0, -25))
-		for i: float in [-1.0, 1.0]:
-			m.b(g, 5, i * m.sy * 0.14, zc - 22, 1, 6, m.sz * 0.18)
-	elif m.variant == 3:
-		_verdure(m, zc)
-
-## Verdure-Tapisserie: Bordure mit Goldlinie, Baeume, Busch, Fransen.
-static func _verdure(m: Piece, zc: float) -> void:
-	var border := _l("plain", 52, 34, 26)
-	var gold := _l("plain", 170, 136, 70)
-	var leaf1 := _l("plain", 48, 62, 38)
-	var leaf2 := _l("plain", 86, 96, 54)
-	var bw := minf(m.sy, m.sz) * 0.08
-	for s: float in [-1.0, 1.0]:
-		m.b(border, 4, 0, zc + s * (m.sz * 0.5 - bw * 0.5), 1, m.sy, bw)
-		m.b(border, 4, s * (m.sy * 0.5 - bw * 0.5), zc, 1, bw, m.sz)
-		m.b(gold, 4.5, 0, zc + s * (m.sz * 0.5 - bw - 3), 1, m.sy - bw * 2, 3)
-		m.b(gold, 4.5, s * (m.sy * 0.5 - bw - 3), zc, 1, 3, m.sz - bw * 2)
-	var fl := zc - m.sz * 0.5 + bw + 20
-	m.b(leaf1, 4.2, 0, fl, 1, m.sy - bw * 2 - 6, 24)
-	for s: float in [-1.0, 1.0]:
-		var ty := s * m.sy * 0.24
-		m.b(_l("plain", 84, 62, 40), 4.6, ty, fl + m.sz * 0.22, 1, 10, m.sz * 0.44)
-		m.ball(leaf1, 4.8, ty, fl + m.sz * 0.5, 1, m.sy * 0.3, m.sz * 0.3)
-		m.ball(leaf2, 5.0, ty + s * 8, fl + m.sz * 0.54, 1, m.sy * 0.18, m.sz * 0.16)
-	m.ball(leaf2, 4.6, 0, fl + 26, 1, m.sy * 0.22, 40)
-	m.ball(leaf1, 4.8, m.sy * 0.05, fl + 34, 1, m.sy * 0.12, 30)
-	for i in 24:
-		m.b(gold, 3, -m.sy * 0.48 + m.sy * 0.96 * i / 23.0, zc - m.sz * 0.5 - 7, 1, 2, 14)
 
 static func _clock(m: Piece) -> void:
 	m.b(polished(), 0, 0, m.sz * 0.5, m.sx, m.sy, m.sz)

@@ -28,6 +28,7 @@ func _init(world_materials: WorldMaterials) -> void:
 	var prism := PrismMesh.new()
 	prism.size = Vector3.ONE
 	_meshes["prism"] = prism
+	_meshes["quad"] = QuadMesh.new()
 	_meshes["barrel"] = TurnedMesh.barrel()
 	_meshes["sack"] = TurnedMesh.sack()
 

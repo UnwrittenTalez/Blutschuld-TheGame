@@ -31,6 +31,13 @@ func get_material(key: String) -> Material:
 	return _cache[key]
 
 func _create(key: String) -> Material:
+	if key.begins_with("art_"):
+		# Gemaelde und Teppiche (tools/asset-pipeline/gemaelde.py)
+		var a := StandardMaterial3D.new()
+		a.albedo_texture = load("res://assets/textures/art/%s.png" % key.trim_prefix("art_"))
+		a.roughness = 0.75
+		a.cull_mode = BaseMaterial3D.CULL_DISABLED
+		return a
 	if key == "glow":
 		var w := ShaderMaterial.new()
 		w.shader = WINDOW
