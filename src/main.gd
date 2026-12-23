@@ -377,6 +377,12 @@ func _evening_shots(director: NightDirector) -> void:
 	for f in 30:
 		await get_tree().physics_frame
 	await _shot("p4_15_baum")
+	for i in mini(2, city.dressing.pumps.size()):
+		var at := WorldLayout.to_3d(city.dressing.pumps[i], 0.0)
+		_look(at + Vector3(2.4, 2.0, 3.0), at + Vector3(0, 0.9, 0))
+		for f in 30:
+			await get_tree().physics_frame
+		await _shot("p4_16_pumpe_brunnen_%d" % i)
 	player.place_at(Vector2(1500, 3800), 0.0)
 	for f in 30:
 		await get_tree().physics_frame

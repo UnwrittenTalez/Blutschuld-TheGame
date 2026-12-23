@@ -74,8 +74,13 @@ func _prop(kind: String, p: Vector2, yaw: float, size: Vector3, color: Color, co
 			for z in [0.22, 0.78]:
 				_part("cyl", "iron", p, yaw, 0, 0, up + h * z, Vector3(size.x * 0.97, size.y * 0.97, 4), IRON)
 		"bucket":
-			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.5, size, color)
-			_part("cyl", "iron", p, yaw, 0, 0, up + h * 0.85, Vector3(size.x + 2.0, size.y + 2.0, 3), IRON)
+			_part("pail", "plain", p, yaw, 0, 0, up + h * 0.5, size, color)
+			_part("cyl", "iron", p, yaw, 0, 0, up + h * 0.82, Vector3(size.x * 0.99, size.y * 0.99, 3), IRON)
+			_part("cyl", "plain", p, yaw, 0, 0, up + h + 0.5, Vector3(size.x * 0.86, size.y * 0.86, 1), color.darkened(0.7))
+			# Henkel
+			for s: float in [-1.0, 1.0]:
+				_part("cyl", "iron", p, yaw, 0, s * size.y * 0.3, up + h + 8, Vector3(2, 2, 20), IRON, 0.0, s * 40.0)
+			_part("cyl", "iron", p, yaw, 0, 0, up + h + 15, Vector3(2, 2, size.y * 0.4), IRON, 0.0, 90.0)
 		"basket":
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.4, Vector3(size.x, size.y, h * 0.8), color)
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.85, Vector3(size.x + 5.0, size.y + 5.0, h * 0.14), color.darkened(0.25))
@@ -114,8 +119,11 @@ func _prop(kind: String, p: Vector2, yaw: float, size: Vector3, color: Color, co
 			for k in 3:
 				_part("cyl", "plain", p, yaw + k * 120.0, 12, 0, up + h * 0.45, Vector3(5, 5, h * 0.9), color, 6.0)
 		"jug":
-			_part("sphere", "plain", p, yaw, 0, 0, up + h * 0.4, Vector3(size.x, size.y, h * 0.8), color)
-			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.85, Vector3(size.x * 0.45, size.y * 0.45, h * 0.3), color)
+			_part("jug", "plain", p, yaw, 0, 0, up + h * 0.5, Vector3(size.x, size.y, h), color)
+			# Henkel
+			for z: float in [0.62, 0.9]:
+				_part("box", "plain", p, yaw, size.x * 0.3, 0, up + h * z, Vector3(size.x * 0.35, 3, 3), color.darkened(0.15))
+			_part("box", "plain", p, yaw, size.x * 0.46, 0, up + h * 0.76, Vector3(3, 3, h * 0.3), color.darkened(0.15))
 		"coil":
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.3, Vector3(size.x, size.y, h * 0.6), color)
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.6, Vector3(size.x * 0.4, size.y * 0.4, 3), color.darkened(0.6))
@@ -341,10 +349,9 @@ func _pump(p: Vector2, yaw: float) -> void:
 	var iron := Color(0.133, 0.15, 0.14)
 	var stone := Color(0.55, 0.51, 0.44)
 	_part("box", "plain", p, yaw, 0, 0, 12, Vector3(70, 70, 24), stone)
-	_part("cyl", "iron", p, yaw, 0, 0, 110, Vector3(26, 26, 170), iron)
-	_part("cyl", "iron", p, yaw, 0, 0, 200, Vector3(34, 34, 14), iron)
-	_part("sphere", "iron", p, yaw, 0, 0, 214, Vector3(20, 20, 20), iron)
-	_part("box", "iron", p, yaw, 30, 0, 120, Vector3(42, 8, 8), iron, -20.0)
+	_part("pump", "iron", p, yaw, 0, 0, 119, Vector3(36, 36, 190), iron)
+	# Speirohr
+	_part("cyl", "iron", p, yaw, 30, 0, 140, Vector3(9, 9, 40), iron, 70.0)
 	_part("box", "iron", p, yaw, -10, 0, 175, Vector3(70, 5, 5), iron, 25.0)
 	_part("box", "plain", p, yaw, 85, 0, 22, Vector3(70, 110, 44), stone.darkened(0.12))
 	_part("box", "water", p, yaw, 85, 0, 43, Vector3(58, 98, 4), Color(0.05, 0.06, 0.08))
@@ -355,6 +362,16 @@ func _well(p: Vector2, yaw: float) -> void:
 	for k in 14:
 		_part("box", "plain", p, k * 360.0 / 14.0, 70, 0, 42, Vector3(20, 36, 84), Color(0.47, 0.43, 0.39).darkened(0.1 * (k % 2)))
 	_part("cyl", "water", p, yaw, 0, 0, 55, Vector3(130, 130, 4), Color(0.05, 0.06, 0.08))
+	# Galgen mit Winde, Seil und Kurbel
+	for s: float in [-1.0, 1.0]:
+		_part("box", "plain", p, yaw, 0, s * 78.0, 130, Vector3(12, 12, 190), DARK_WOOD)
+		_part("box", "plain", p, yaw, 0, s * 62.0, 205, Vector3(8, 42, 8), DARK_WOOD, 0.0, s * 40.0)
+	_part("box", "plain", p, yaw, 0, 0, 230, Vector3(14, 180, 12), DARK_WOOD)
+	_part("barrel", "plain", p, yaw, 0, 0, 176, Vector3(20, 20, 144), WOOD, 0.0, 90.0)
+	_part("cyl", "iron", p, yaw, 0, 92, 176, Vector3(4, 4, 18), IRON, 0.0, 90.0)
+	_part("cyl", "iron", p, yaw, 0, 100, 165, Vector3(4, 4, 24), IRON)
+	_part("cyl", "plain", p, yaw, 9, 0, 122, Vector3(3, 3, 108), Color(0.47, 0.39, 0.275))
+	_part("pail", "plain", p, yaw, 9, 0, 78, Vector3(30, 30, 32), WOOD)
 	_collide(p, yaw, Vector3(150, 150, 85))
 	prop_count += 1
 	_prop("bucket", p + Vector2(115, 0).rotated(deg_to_rad(yaw)), yaw + 40.0, Vector3(34, 34, 36), Color(0.353, 0.275, 0.196))

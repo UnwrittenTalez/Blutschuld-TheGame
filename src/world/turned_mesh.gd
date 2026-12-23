@@ -5,6 +5,11 @@ extends RefCounted
 ## [Hoehe, Halbmesser] von unten nach oben.
 const BARREL := [[-0.5, 0.42], [-0.34, 0.466], [-0.17, 0.492], [0.0, 0.5], [0.17, 0.492], [0.34, 0.466], [0.5, 0.42]]
 const SACK := [[-0.5, 0.36], [-0.42, 0.47], [-0.24, 0.5], [0.02, 0.45], [0.2, 0.36], [0.32, 0.17], [0.37, 0.11], [0.43, 0.15], [0.5, 0.2]]
+## Krug mit Hals und Lippe, Eimer (unten schmaler), Pumpensaeule mit Fuss und Haube.
+const JUG := [[-0.5, 0.3], [-0.44, 0.38], [-0.2, 0.5], [0.02, 0.45], [0.18, 0.24], [0.34, 0.19], [0.46, 0.26], [0.5, 0.25]]
+const PAIL := [[-0.5, 0.39], [-0.3, 0.42], [0.0, 0.45], [0.3, 0.48], [0.5, 0.5]]
+const PUMP := [[-0.5, 0.5], [-0.46, 0.5], [-0.43, 0.36], [-0.39, 0.33], [0.24, 0.29], [0.27, 0.42], [0.31, 0.42], [0.33, 0.32],
+	[0.41, 0.3], [0.43, 0.4], [0.45, 0.3], [0.48, 0.14], [0.5, 0.04]]
 static var _cache := {}
 
 ## Fass; jede zweite Daube ist etwas dunkler.
@@ -14,6 +19,15 @@ static func barrel() -> ArrayMesh:
 ## Sack mit unregelmaessigen Falten.
 static func sack() -> ArrayMesh:
 	return _make("sack", SACK, 16, 0.07, 0.05)
+
+static func jug() -> ArrayMesh:
+	return _make("jug", JUG, 16, 0.0, 0.0)
+
+static func pail() -> ArrayMesh:
+	return _make("pail", PAIL, 16, 0.0, 0.18)
+
+static func pump() -> ArrayMesh:
+	return _make("pump", PUMP, 16, 0.0, 0.0)
 
 static func _make(key: String, profile: Array, segments: int, wobble: float, stripe: float) -> ArrayMesh:
 	if _cache.has(key):
