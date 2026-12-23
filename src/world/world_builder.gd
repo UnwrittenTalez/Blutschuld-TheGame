@@ -18,6 +18,8 @@ const GROUND_LOOK := {
 	G.GRAVEL: ["dirt", Color(0.4, 0.37, 0.31)],
 }
 const LAMP_COLOR := Color(1.0, 0.66, 0.32)
+## Oberkante der Innenraum-Boeden (cm), knapp ueber dem Gelaende der Raumtasche.
+const ROOM_FLOOR := 15.0
 
 var layout: WorldLayout
 var batcher: MeshBatcher
@@ -35,10 +37,25 @@ func build(world_layout: WorldLayout) -> void:
 	_build_leaves()
 	_build_lights(buildings.lights)
 	_build_text(buildings.signs)
+	_build_rooms()
 	var parts := batcher.count()
 	batcher.commit(self)
 	_build_collision()
 	print("BS_WORLD bauteile=", parts, " lichter=", buildings.lights.size() + layout.lamps.size())
+
+## Innenraeume als schlichte Platzhalter (Boden, Waende, Moebelbloecke); die Ausstattung baut Phase 4.
+func _build_rooms() -> void:
+	var floor_col := Color8(70, 64, 58)
+	var wall_col := Color8(96, 90, 82)
+	var furn_col := Color8(78, 58, 40)
+	for rm in layout.rooms:
+		# Boden liegt ueber dem Gelaende der Tasche (sonst scheint Gras durch)
+		_rect_box("flags", rm.r.grow(40.0), ROOM_FLOOR - 10.0, 20.0, floor_col)
+	for b in layout.boxes:
+		if b.kind != K.INTERIOR:
+			continue
+		var h := minf(b.height, 400.0)
+		_rect_box("plain", b.r, h * 0.5, h, wall_col if b.height >= 250.0 else furn_col)
 
 ## Bodenhoehe (cm) an einem Grundriss-Punkt.
 func ground_z(p: Vector2) -> float:
@@ -256,8 +273,16 @@ func _build_collision() -> void:
 	ground.shape = plate
 	ground.position = c + Vector3(0, -0.5, 0)
 	body.add_child(ground)
+	for rm in layout.rooms:
+		# Boden der Innenraum-Tasche (liegt ausserhalb der Stadtplatte)
+		var fl := BoxShape3D.new()
+		fl.size = Vector3(rm.r.size.y + 80.0, 20.0, rm.r.size.x + 80.0) * 0.01
+		var fnode := CollisionShape3D.new()
+		fnode.shape = fl
+		fnode.position = WorldLayout.to_3d(rm.r.get_center(), ROOM_FLOOR - 10.0)
+		body.add_child(fnode)
 	for b in layout.boxes:
-		if not b.solid or b.kind == K.INTERIOR:
+		if not b.solid:
 			continue
 		var h := 300.0 if b.kind == K.WATER_BLOCK else b.height
 		var shape := BoxShape3D.new()

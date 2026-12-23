@@ -1,0 +1,63 @@
+SELFTEST Neues Spiel: Jakob Albers, Aussehen 1, Modell HeldM
+SELFTEST Nacht 1 Start im Raum 'room_gruft' (erwartet room_gruft)
+SELFTEST   Ziel [Haupt] Asche im Kirchhof: › Stille deinen Hunger: trink, bis BLUT 60 erreicht | Wegpunkt: -
+SELFTEST Nach dem Ausgang: Raum '' (erwartet leer)
+SELFTEST Leichter Angriff: Kombo 0, Gegner 90 -> 90, Abstand 96
+SELFTEST Leichter Angriff: Kombo 1, Gegner 69 -> 69, Abstand 106
+SELFTEST Leichter Angriff: Kombo 3, Gegner 45 -> 10, Abstand 106
+SELFTEST Nach schwerem Hieb: Zustand 13, Leben -37, besiegt-Zaehler 1
+SELFTEST Ausweichen: unverwundbar=1
+SELFTEST Nacht 2: Hauptmission '', Raum 'room_gruft', Banner 'NACHT 2', Eintreiber da: 0
+SELFTEST   Ziel [Neben] Letzte Runde: › Gegen zehn Uhr wird es am Markt laut … | Wegpunkt: -
+SELFTEST   Ziel [Neben] Hinrichs Schenke: › Sprich mit Hinrich in der Broyhan-Schenke am Holzmarkt | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST Gebundener Nacht 2: feindlich=0 (0 erwartet), nach Alarm Zustand 9 (nicht Alert 8), nach Treffer feindlich=1 (1 erwartet), Groll Rat=1
+Quest side_hinrichs_schenke: Schritt 'fragen' erledigt (17:04)
+SELFTEST Schenke: 3 Eintreiber erschienen
+Quest side_hinrichs_schenke: Schritt 'kampf' erledigt (17:05)
+SELFTEST Eintreiber am Boden: 3
+SELFTEST   Ziel [Neben] Letzte Runde: › Gegen zehn Uhr wird es am Markt laut … | Wegpunkt: -
+SELFTEST   Ziel [Neben] Hinrichs Schenke: › Sprich mit Hinrich | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST Ansprechbar: npc_buerger=12 npc_buergerin=10 npc_totengraeber=1 npc_gebundener=4 npc_nachtwaechter=2 npc_lampenwaerter=1 npc_daguerreotypist=2 haller_praxis=1 schenke=1 | Wegweiser-Modus 2 | Ort 'Gruft der Nikolaikapelle'
+SELFTEST Stadtleben: (folgt mit Phase 4)
+SELFTEST Gespraech mit Friedrich (npc_buerger, Absicht 'Zum Holzmarkt, in die Broyhan-Schenke. Hinrich zapft bis nach Mitternacht.'): Geruecht 'Der Torschreiber am Steintor schreibt jeden auf, der nachts durchs Tor geht. Mit roter Tinte. Und manchmal streicht er Namen durch.', Notizen 1
+SELFTEST Markt nach 3 s: (Stadtleben folgt mit Phase 4), Saetze 0, Ort ''
+Quest side_letzte_runde: Schritt 'warten' erledigt (23:20)
+SELFTEST 23:20 Rundgang: (Stadtleben folgt mit Phase 4), Licht 0.43
+SELFTEST Nacht 3: Hauptmission 'q03_das_waisengericht', Raum 'room_gruft', Banner 'NACHT 3', Eintreiber da: 0
+SELFTEST   Ziel [Haupt] Das Waisengericht: › Um halb zwölf tagt das Gericht im Ballhof. Bis dahin: trinken – aber halte den Schleier niedrig | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST   Ziel [Neben] Letzte Runde: › Gegen zehn Uhr wird es am Markt laut … | Wegpunkt: -
+SELFTEST   Ziel [Neben] Hinrichs Schenke: › Sprich mit Hinrich in der Broyhan-Schenke am Holzmarkt | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+Quest side_hinrichs_schenke: Schritt 'fragen' erledigt (17:04)
+Quest side_hinrichs_schenke: Schritt 'kampf' erledigt (17:04)
+Quest side_letzte_runde: Schritt 'warten' erledigt (23:31)
+Quest q03_das_waisengericht: Schritt 'warten' erledigt (23:31)
+SELFTEST Gericht: Flag gericht_tagt=1, Kroll da=1
+SELFTEST   Ziel [Haupt] Das Waisengericht: › Geh in den Ballhof und tritt vor die Anklagebank | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST   Ziel [Neben] Letzte Runde: › Ein Mann liegt unter der Laterne am Markt | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST   Ziel [Neben] Hinrichs Schenke: › Sprich mit Hinrich | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST Ballhof-Tuer offen: 1
+SELFTEST Im Ballhof: Raum 'room_ballhof'
+Quest q03_das_waisengericht: Schritt 'vortreten' erledigt (23:32)
+SELFTEST Dialog offen: 'waisengericht'
+SELFTEST Nacht 4: Hauptmission 'q04_der_name_im_blut', Raum 'room_gruft', Banner 'NACHT 4', Eintreiber da: 0
+SELFTEST   Ziel [Haupt] Der Name im Blut: › Folge der Einladung: das Gemälde im Ratssaal (Rathausportal am Markt) | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST   Ziel [Neben] Letzte Runde: › Gegen zehn Uhr wird es am Markt laut … | Wegpunkt: -
+SELFTEST   Ziel [Neben] Hinrichs Schenke: › Sprich mit Hinrich in der Broyhan-Schenke am Holzmarkt | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+Quest side_hinrichs_schenke: Schritt 'fragen' erledigt (17:04)
+Quest side_hinrichs_schenke: Schritt 'kampf' erledigt (17:04)
+SELFTEST Nacht 5: Hauptmission 'q05_akte_brandt', Raum 'room_gruft', Banner 'NACHT 5', Eintreiber da: 0
+SELFTEST   Ziel [Haupt] Akte Brandt: › Zum Alten Rathaus: die Archivtreppe an der Köbelinger Straße | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+SELFTEST   Ziel [Neben] Letzte Runde: › Gegen zehn Uhr wird es am Markt laut … | Wegpunkt: -
+SELFTEST   Ziel [Neben] Hinrichs Schenke: › Sprich mit Hinrich in der Broyhan-Schenke am Holzmarkt | Wegpunkt: HINAUF ZUM KIRCHHOF (ueber Tuer)
+Quest side_hinrichs_schenke: Schritt 'fragen' erledigt (17:04)
+Quest side_hinrichs_schenke: Schritt 'kampf' erledigt (17:04)
+Waffe aufgehoben: stockdegen
+SELFTEST Waffe in der Gruft: da, aufgehoben=1, gefuehrt 'stockdegen'
+SELFTEST Saebel: Gegner 90 -> 42, blutet=1, Ausdauer 85, Deckung=0, Abstand 150, Zustand 8, Sicht 1, Kombo 1
+SELFTEST Parade: Ergebnis 2 (2 erwartet), Gegner taumelt=1, Vitalitaet 100 -> 100
+SELFTEST Block: 1 (1 erwartet), Wuchtschlag: 0 (0 erwartet), Ausdauer 100 -> 84, blockt=0
+SELFTEST Totschlaeger: Zustand 13 -> 13 (bewusstlos, nicht tot: 1)
+SELFTEST Pistole: Abstand 450, Sicht 1, Zustand 8, Ziel erfasst=1, Gegner 80 -> 10, geladen=0, Schleier 0 -> 5
+SELFTEST Nachladen begonnen: 1
+SELFTEST Nach dem Laden: geladen=1, Kugeln 1
+SELFTEST ENDE

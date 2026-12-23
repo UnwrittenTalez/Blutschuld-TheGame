@@ -83,6 +83,12 @@ func _make_rain() -> void:
 	rain.visibility_aabb = AABB(Vector3(-25, -20, -25), Vector3(50, 25, 50))
 	add_child(rain)
 
+## Innenraum: kein Regen (UE ABSEnvironment::SetIndoor).
+func set_indoor(on: bool) -> void:
+	if rain != null:
+		rain.visible = not on
+		rain.emitting = not on
+
 func _process(_delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam and rain:

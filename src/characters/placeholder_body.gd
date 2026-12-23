@@ -63,6 +63,13 @@ func set_hidden_for_dash(on: bool) -> void:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if on else BaseMaterial3D.TRANSPARENCY_DISABLED
 		m.albedo_color.a = 0.12 if on else 1.0
 
+## Leuchten im Blutblick (Alpha 0 = aus).
+func set_glow(c: Color) -> void:
+	for m in _mats:
+		m.emission_enabled = c.a > 0.0
+		m.emission = c
+		m.emission_energy_multiplier = 0.8
+
 ## Weltposition der rechten Hand (Waffengriff).
 func hand_world() -> Vector3:
 	return _hand_r.global_position

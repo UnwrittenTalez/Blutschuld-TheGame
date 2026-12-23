@@ -48,6 +48,8 @@ static func make(seed_value: int = 1) -> WorldLayout:
 	_population(k)
 	l.player_start = WorldLayout.m(313.5, -6)
 	l.player_start_yaw = 180.0
+	# Begehbare Innenraeume der Story- und Missionsgebaeude (Gruft, Praxis, Schenke, Rathaus, Ballhof, Schloss ...)
+	InteriorsLayout.add_altstadt(l)
 	return l
 
 static func _river_and_streets(k: CityKit) -> void:
@@ -319,7 +321,7 @@ static func _story(k: CityKit) -> void:
 	l.light_zones.append({"p": WorldLayout.m(-59, -58), "radius": 900.0, "strength": 0.65})
 	l.light_zones.append({"p": WorldLayout.m(-27, 27), "radius": 700.0, "strength": 0.5})
 
-## Bevoelkerung (nur Daten; die Figuren kommen in Phase 3).
+## Bevoelkerung (Spawn-Daten; NightDirector.spawn_population setzt die Figuren).
 static func _population(k: CityKit) -> void:
 	var l := k.l
 	var rng := k.rng

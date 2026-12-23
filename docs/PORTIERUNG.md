@@ -89,6 +89,33 @@ Abgleich mit `Saved/Logs/SelfTest.log` (UE):
 Offen fuer spaetere Phasen: Raeume und Waffe aufheben in der Gruft (Phase 4), Naechte 2-5, Quests, Dialoge, Kuss/Biss, Wahrnehmung (Phase 3), HUD mit Uebersetzungstabellen (Phase 5).
 Die Abweichung beim ersten leichten Schlag kommt aus der Gegner-KI: in UE trifft der Gegner zuerst. Die Folgewerte stimmen ueberein.
 
+## Stand Phase 3 (23.12.2026)
+
+Gebaut: Innenraeume der Altstadt (`src/world/interiors_layout.gd`, 14 Raeume aus UE `BSInteriors::AddAltstadt`, Tasche bei Nord -950 m, Durchgaenge mit Bedingungen),
+Figuren-KI (`src/characters/npc.gd`: Passanten mit Absicht, Wachen, Lichtwache, Gebundene, Tiere, Zeugen, Leichenfund, Flucht, Bann, Puppe),
+Wegfindung (freie Sicht direkt, sonst AStar2D ueber das Strassennetz des Grundrisses),
+Nacht-Direktor komplett (`src/core/night_director.gd`: Uhrzeit, Hunger, Raserei, Sonne, Gasnetz, Feuer, Laternen, Bedingungen und Wirkungen, Quests, Dialoge, Geruechte, Kuss und Biss, Leichen, Durchgaenge, Ende und Tag),
+HUD mit Banner, Zielen, Hinweis, Dialog, Ende und Tag (`src/ui/combat_hud.gd`). Drinnen kein Regen.
+Pruefbilder: `production/qa/evidence/p3_*.png` (`godot --path . -- --bs-night-shots`). Selbsttest-Protokoll: `production/qa/selftest-p3.log`.
+Neue Tasten: E sprechen/benutzen, F beissen (halten = trinken), H Blutbeutel, im Dialog 1-9 und Esc.
+
+| SELFTEST-Zeile | UE | Godot |
+|---|---|---|
+| Nacht 1 Start / Ziel / nach dem Ausgang | room_gruft, Ziel "Stille deinen Hunger", Raum '' | gleich |
+| Leichter Angriff 1-3 | Kombo 0 90 -> 90, 2: 69 -> 45, 3: 45 -> 10 | Kombo 0 90 -> 90, 1: 69 -> 69, 3: 45 -> 10 (Gegner trifft zuerst wie in UE; Zeitpunkt des zweiten Schlags verschoben) |
+| Schwerer Hieb, Ausweichen | gleich | gleich |
+| Nacht 2 mit Zielen und Wegpunkt "HINAUF ZUM KIRCHHOF" | Hauptmission '', 2 Nebenziele | gleich |
+| Schenke / Eintreiber am Boden | 3 / 3 | gleich |
+| Ansprechbar | Zahlen aus dem UE-Stadtleben | eigene Zahlen (Stadtleben folgt in Phase 4) |
+| Gespraech mit Friedrich | Geruecht, Notizen 1 | gleich (Geruecht zufaellig gezogen) |
+| Stadtleben, Markt, Rundgang | Zeilen aus Phase 4 | Platzhalter "(folgt mit Phase 4)" |
+| Nacht 3 Gericht, Ballhof-Tuer, Raum, Dialog | gericht_tagt 1, Kroll 1, Tuer 1, room_ballhof, 'waisengericht' | gleich |
+| Nacht 4 / 5 Hauptmission und Ziel | q04_der_name_im_blut / q05_akte_brandt | gleich |
+| Waffe in der Gruft | da, aufgehoben 1, stockdegen | gleich |
+| Saebel, Parade, Block, Totschlaeger, Pistole, Nachladen | wie Phase 2 | gleich |
+
+Offen: Stadtleben, Puppen mit Animation und Einrichtung der Raeume in 3D (Phase 4), Reisen zwischen Vierteln, Hauptmenue, Uebersetzungen (Phase 5).
+
 ## Assets
 
 - Modelle: Meshy-FBX aus `<UE_5.8>/Assets/Charaktere` → glTF (Blender) → Mesh2Motion (Skelett/Animation) → `assets/characters/`.

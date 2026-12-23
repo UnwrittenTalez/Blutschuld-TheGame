@@ -400,6 +400,10 @@ static func note_color(n: BS.Note) -> Color:
 	return Color(0.7, 0.1, 0.12)
 
 ## Name der Fraktion.
+## Name des Bezirks (UE BSLayoutUtil::DistrictName).
+static func district_name(d: BS.District) -> String:
+	return ["Ernst-August-Stadt & Bahnhof", "Calenberger Neustadt", "Altstadt", "Glocksee & Linden", "Masch & Unterstadt", "Herrenhausen & Großer Garten", "?"][clampi(d, 0, 6)]
+
 static func faction_name(f: BS.Faction) -> String:
 	return ["—", "Neustädter Hof", "Rat der Altstadt", "Die Ertrunkenen", "Die Lichtwache"][f]
 

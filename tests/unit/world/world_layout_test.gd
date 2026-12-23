@@ -17,7 +17,9 @@ func _count(kind: int) -> int:
 	return _layout.boxes.filter(func(b: WorldLayout.Box) -> bool: return b.kind == kind).size()
 
 func test_altstadt_counts_match_reference() -> void:
-	assert_int(_layout.boxes.size()).is_equal(EXPECTED_BOXES)
+	# Stadtgrundriss ohne die Innenraum-Taschen (Kennungen "int_")
+	var city := _layout.boxes.filter(func(b: WorldLayout.Box) -> bool: return not b.id.begins_with("int_"))
+	assert_int(city.size()).is_equal(EXPECTED_BOXES)
 	assert_int(_layout.ground.size()).is_equal(EXPECTED_GROUND)
 	assert_int(_layout.trees.size()).is_equal(EXPECTED_TREES)
 	assert_int(_layout.lamps.size()).is_equal(EXPECTED_LAMPS)

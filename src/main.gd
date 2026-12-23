@@ -3,7 +3,7 @@ extends Node3D
 ## Argumente nach "--": --bs-shots speichert Pruefbilder (Flugkamera) und beendet sich,
 ## --bs-hell hellt die Nacht zum Pruefen auf (Bilder mit Endung _hell),
 ## --bs-selftest spielt den Selbsttest ab (SELFTEST-Zeilen wie UE), --bs-fly Flugkamera statt Spielfigur,
-## --bs-combat-shots Kampfbilder p2_* speichern.
+## --bs-combat-shots Kampfbilder p2_* speichern, --bs-night-shots Nachtbilder p3_* (Gruft, Dialog, Ballhof).
 
 const SHOT_DIR := "res://production/qa/evidence/"
 ## Name, Standort (Nord, Ost, Hoehe in m), Blickziel (Nord, Ost, Hoehe)
@@ -51,6 +51,10 @@ func _ready() -> void:
 	camera.make_current()
 	var director := get_node("/root/Director") as NightDirector
 	director.layout = layout
+	director.world_root = self
+	director.room_changed.connect(func(id: String) -> void: env.set_indoor(id != ""))
+	if director.game == null:
+		director.game = get_node("/root/Game") as GameState
 	if not fly:
 		_spawn_player(director)
 	_build_terrain()
@@ -63,9 +67,14 @@ func _ready() -> void:
 		st.director = director
 		st.player = player
 		st.world_root = self
+		st.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(st)
 	elif "--bs-combat-shots" in args:
 		_combat_shots(director)
+	elif "--bs-night-shots" in args:
+		_night_shots(director)
+	elif not fly:
+		director.start_night()
 
 func _spawn_player(director: NightDirector) -> void:
 	player = PlayerCharacter.new()
@@ -200,4 +209,42 @@ func _combat_shots(director: NightDirector) -> void:
 		print("BS_SHOT ", s[0])
 		for i in 40:
 			await get_tree().physics_frame
+	get_tree().quit()
+
+func _shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(SHOT_DIR + n + ".png"))
+	print("BS_SHOT ", n)
+
+## Nachtbilder: Aufwachen in der Gruft (Banner, Ziele), Gespraech auf dem Kirchhof, Waisengericht im Ballhof.
+func _night_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	var game := player.game
+	game.new_campaign(BS.Imprint.HELFER, 1)
+	game.campaign.night = 2
+	director.start_night()
+	for i in 60:
+		await get_tree().process_frame
+	await _shot("p3_01_gruft")
+	director.enter_portal(layout.find_portal("exit_gruft"))
+	var ped := director.spawn_npc({"kind": "pedestrian", "name": "Friedrich", "p": player.pos2d() + player.facing2d() * 180.0, "state": "stand"})
+	ped.face_2d(-player.facing2d())
+	for i in 30:
+		await get_tree().process_frame
+	director.talk_to(ped)
+	for i in 10:
+		await get_tree().process_frame
+	await _shot("p3_02_gespraech")
+	director.close_dialog()
+	game.campaign.night = 3
+	director.start_night()
+	director.game_minute = 23.0 * 60.0 + 31.0
+	for i in 5:
+		await get_tree().physics_frame
+	director.enter_portal(layout.find_portal("ballhof"))
+	var mk := layout.find_marker("ballhof_anklagebank")
+	player.place_at(mk.p - Vector2(250, 0), 0.0)
+	for i in 60:
+		await get_tree().process_frame
+	await _shot("p3_03_ballhof")
 	get_tree().quit()

@@ -3,7 +3,7 @@ extends Node
 ## Eingabe der Spielfigur (Port der Spiel-Tasten aus UE Core/BSPlayerController).
 ## Belegung wie UE: WASD/Pfeile, Maus schauen, Rad zoomen, Linksklick/Q leicht, Rechtsklick/R schwer,
 ## Alt/Daumentaste blocken, Umschalt ausweichen/rennen, Strg/C ducken, X Waffe, G Pistole,
-## Mitte/T Ziel, E benutzen, Leertaste beissen, 1-4 Gaben, V Kamera. Menues folgen in Phase 5.
+## Mitte/T Ziel, E benutzen, Leertaste beissen (nochmal: loslassen), H Aderlassblut, 1-4 Gaben, V Kamera. Menues folgen in Phase 5.
 
 ## Grad Drehung je Pixel Mausbewegung.
 const MOUSE_DEG_PER_PX := 0.15
@@ -14,6 +14,7 @@ const KEYS := {
 	"bs_attack": [KEY_Q], "bs_heavy": [KEY_R], "bs_block": [KEY_ALT], "bs_dodge": [KEY_SHIFT], "bs_sneak": [KEY_CTRL, KEY_C],
 	"bs_weapon": [KEY_X], "bs_pistol": [KEY_G], "bs_lock": [KEY_T], "bs_interact": [KEY_E], "bs_bite": [KEY_SPACE],
 	"bs_camera": [KEY_V], "bs_gift1": [KEY_1], "bs_gift2": [KEY_2], "bs_gift3": [KEY_3], "bs_gift4": [KEY_4],
+	"bs_bloodbag": [KEY_H],
 }
 ## Aktion -> Maustasten.
 const MOUSE := {
@@ -86,6 +87,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		player.do_interact()
 	elif event.is_action_pressed("bs_bite"):
 		player.do_bite()
+	elif event.is_action_pressed("bs_bloodbag"):
+		player.drink_blood_bag()
 	elif event.is_action_pressed("bs_camera"):
 		player.toggle_camera_mode()
 	else:

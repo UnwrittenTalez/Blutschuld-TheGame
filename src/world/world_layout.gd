@@ -36,6 +36,32 @@ class Box:
 	## Bit je Fassade (0..3): frei sichtbar?
 	var exposed := 0xF
 
+## Begehbarer Innenraum (UE FBSRoomDef). Raeume liegen als "Taschen" abseits der Stadt;
+## man betritt sie ueber einen Durchgang (Portal) und wird hineinversetzt.
+class Room:
+	extends RefCounted
+	var id := ""
+	var name := ""
+	## Stil (UE EBSRoomStyle), z. B. "gruft", "keller", "schankstube".
+	var style := ""
+	## Bodenflaeche (Innenmass, cm).
+	var r := Rect2()
+	var height := 380.0
+	var vault := false
+	var windows := false
+	## Unterschlupf-Kennung (CampaignData.Shelter.id), wenn man hier den Tag verschlaeft.
+	var shelter := ""
+	var wake := Vector2.ZERO
+	var wake_yaw := 0.0
+	## Zwischenwaende (cm).
+	var inner: Array[Rect2] = []
+	## Moebel: {"kind", "p", "yaw", "size": Vector3, "var"} - gebaut in Phase 4.
+	var furn: Array[Dictionary] = []
+	## Lichter: Vector4(x, y, z ueber Boden, Lumen).
+	var lights: Array[Vector4] = []
+	## Tuerrahmen: {"p", "yaw"}.
+	var doors: Array[Dictionary] = []
+
 var display_name := ""
 var bounds := Rect2()
 var facade_tint := Color(0.6, 0.6, 0.62)
@@ -58,6 +84,10 @@ var gutters: Array[Rect2] = []
 var nodes := PackedVector2Array()
 var adj: Array[PackedInt32Array] = []
 var routes: Array[PackedVector2Array] = []
+var rooms: Array[Room] = []
+## Durchgaenge (UE FBSPortalDef): {"id", "to": Vector2, "to_yaw", "need", "locked_text", "minutes", "room"}.
+## need: "" immer; "open" offene Tuer/Einladung; "flag:x"; "shelter:id"; mehrere mit "|" (oder).
+var portals: Array[Dictionary] = []
 var player_start := Vector2.ZERO
 var player_start_yaw := 0.0
 
@@ -141,6 +171,27 @@ func find_marker(id: String) -> Dictionary:
 			return mk
 	return {}
 
+## Raum an einem Punkt (30 cm Rand) oder null = draussen.
+func room_at(p: Vector2) -> Room:
+	for rm in rooms:
+		if contains(rm.r.grow(30.0), p):
+			return rm
+	return null
+
+## Raum zur Kennung oder null.
+func find_room(id: String) -> Room:
+	for rm in rooms:
+		if rm.id == id:
+			return rm
+	return null
+
+## Durchgang zur Kennung oder leeres Dictionary.
+func find_portal(id: String) -> Dictionary:
+	for pt in portals:
+		if pt.id == id:
+			return pt
+	return {}
+
 ## Naechster Wegknoten, bevorzugt mit freier Linie.
 func nearest_node(p: Vector2) -> int:
 	var best := -1
@@ -171,6 +222,9 @@ func build_graph(max_dist: float, pad: float) -> void:
 
 ## Untergrund fuer Schrittgeraeusche: "stein", "erde" oder "holz".
 func step_surface(p: Vector2) -> String:
+	var rm := room_at(p)
+	if rm != null:
+		return "stein" if rm.style in ["gruft", "keller", "archiv", "gewoelbe", "kirche"] else "holz"
 	for i in range(ground.size() - 1, -1, -1):
 		if not contains(ground[i].r, p):
 			continue

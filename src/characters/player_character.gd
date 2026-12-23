@@ -3,7 +3,7 @@ extends BSCharacter
 ## Die Waise (Port von UE Characters/BSPlayerCharacter): zwei Kameras (schraeg von oben / Third-Person),
 ## Ausweichen, Rennen, Schattenschritt, Nahkampf mit Kombo und schwerem Hieb, Blocken und Parieren,
 ## Ausdauer, Waffenwechsel, Pistole, Zielerfassung, Blutgaben, Leichen tragen.
-## Rechnet wie UE in cm und Sekunden; Biss, Gespraeche und Tueren kommen mit dem Direktor in Phase 3.
+## Rechnet wie UE in cm und Sekunden; Biss, Gespraeche und Tueren laufen ueber den NightDirector.
 ##
 ## Beispiel (Test ohne Szene):
 ##     var p := PlayerCharacter.new()
@@ -1074,30 +1074,90 @@ func fire_pistol() -> void:
 	director.add_schleier(10.0 if director.witnessed(global_position, t, true) else 5.0, "Ein Schuss hallt durch die Gassen.")
 
 ## Leiche aufheben oder ablegen (Taste E). Tueren, Gespraeche und Fluss folgen in Phase 3.
+## Interaktion [E] (UE DoInteract): Leiche ablegen/versenken/aufheben, ansprechen, Bedienpunkt, Laterne.
 func do_interact() -> void:
 	if not _playing():
 		return
 	if carrying != null:
-		carrying.state = BS.NPCState.DEAD
-		carrying.global_position = global_position - global_transform.basis.z * 0.8
+		var it := director.focus_interactable()
+		if it != null and it.kind == NightDirector.IKind.BIN:
+			carrying.hide_in_bin()
+			it.hidden_bodies += 1
+			_toast("Die Leiche verschwindet im Fass. Bis zum Bierbrauer hält der Deckel dicht.", Color(0.8, 0.8, 0.9))
+			director.add_schleier(-3.0)
+		elif director.layout != null and director.layout.dist_to_water(pos2d()) < 260.0:
+			carrying.hide_in_bin()
+			_toast("Die Leine nimmt ihn mit. Morgen treibt er an der Masch an – oder nie.", Color(0.75, 0.8, 0.9), 4.0)
+			director.add_schleier(-5.0)
+			if director.witnessed(global_position, carrying, true):
+				director.add_schleier(8.0, "Jemand hat gesehen, was du in den Fluss geworfen hast.")
+		else:
+			carrying.set_carried(false)
+			carrying.global_position = global_position - global_transform.basis.z * 0.8
 		carrying = null
 		return
 	for n in _npcs():
 		if n.state == BS.NPCState.DEAD and n.kind != BS.NPCKind.RAT and pos2d().distance_to(n.pos2d()) < 170.0:
 			carrying = n
-			n.state = BS.NPCState.CARRIED
+			n.set_carried(true)
 			_toast("Du wuchtest die Leiche auf die Schulter.", Color(0.8, 0.8, 0.9), 2.0)
 			if director.witnessed(global_position, n, true):
 				director.add_schleier(6.0, "Jemand sieht dich mit einer Leiche.")
 			return
+		if director.can_talk_to(n) and pos2d().distance_to(n.pos2d()) < (260.0 if n.kind == BS.NPCKind.ALLY else 220.0):
+			director.talk_to(n)
+			return
+	var foc := director.focus_interactable()
+	if foc != null:
+		director.on_interact(foc)
+		return
+	var lamp_i := director.nearest_lamp(pos2d(), 230.0)
+	if lamp_i >= 0:
+		director.toggle_lamp(lamp_i)
 
-## Biss (Leertaste): naechstes Opfer in Reichweite; der Kuss selbst laeuft ab Phase 3 im Direktor.
-func do_bite() -> void:
-	if not _playing() or director.rage:
-		return
+## Hinweiszeile fuer [E] (UE InteractPrompt).
+func interact_prompt() -> String:
+	if director == null:
+		return ""
 	if carrying != null:
-		do_interact()
-		return
+		var it := director.focus_interactable()
+		if it != null and it.kind == NightDirector.IKind.BIN:
+			return "[E] Leiche im Fass verschwinden lassen"
+		if director.layout != null and director.layout.dist_to_water(pos2d()) < 260.0:
+			return "[E] Leiche in die Leine werfen"
+		return "[E] Leiche ablegen"
+	for n in _npcs():
+		if n.state == BS.NPCState.DEAD and n.kind != BS.NPCKind.RAT and pos2d().distance_to(n.pos2d()) < 170.0:
+			return "[E] Leiche aufheben"
+		if director.can_talk_to(n) and pos2d().distance_to(n.pos2d()) < (260.0 if n.kind == BS.NPCKind.ALLY else 220.0):
+			return "[E] Ansprechen: %s" % n.npc_name
+	var it2 := director.focus_interactable()
+	if it2 != null:
+		match it2.kind:
+			NightDirector.IKind.DOOR:
+				return "[E] %s" % (("Eintreten: %s" if it2.open else "Klingeln: %s") % it2.label)
+			NightDirector.IKind.SHELTER:
+				return "[E] %s – Unterschlupf" % it2.label
+			NightDirector.IKind.TRAVEL:
+				return "[E] %s – Viertel wechseln" % it2.label
+			NightDirector.IKind.BIN:
+				return "Fass"
+			NightDirector.IKind.VALVE:
+				return "[E] Gasschieber %s · %s" % ["zudrehen" if it2.open else "aufdrehen", it2.text]
+			NightDirector.IKind.PICKUP:
+				return "[E] %s nehmen" % it2.label
+			_:
+				var pt := director.layout.find_portal(it2.id) if director.layout != null else {}
+				if not pt.is_empty() and director.can_use_portal(pt, it2) and not it2.id.begins_with("exit_"):
+					return "[E] Eintreten: %s" % it2.label
+				return "[E] %s" % it2.label
+	var li := director.nearest_lamp(pos2d(), 230.0)
+	if li >= 0 and not bool(director.layout.lamps[li].get("broken", false)):
+		return "[E] Gaslaterne löschen (Hahn zu)" if director.lamp_lit(li) else "[E] Gaslaterne wieder anzünden"
+	return ""
+
+## Naechstes beissbares Opfer in Reichweite (UE FindBiteTarget); why erhaelt den Grund.
+func find_bite_target(why: Array = []) -> NPC:
 	var best: NPC = null
 	var best_d := 1e9
 	for n in _npcs():
@@ -1108,8 +1168,47 @@ func do_bite() -> void:
 		if d < r and d < best_d:
 			best_d = d
 			best = n
-	if best != null and director.has_method("start_kiss"):
-		director.call("start_kiss", best)
+	if best != null and not director.can_bite(best, why):
+		return null
+	return best
+
+## Hinweiszeile fuer den Biss.
+func bite_prompt() -> String:
+	if director == null or director.phase != BS.Phase.PLAY:
+		return ""
+	var t := find_bite_target()
+	if t == null:
+		return ""
+	if t.state == BS.NPCState.STUNNED:
+		return "[LEER] BLUTFINISHER · %s" % t.npc_name
+	if t.state == BS.NPCState.CHARMED:
+		return "[LEER] VERFÜHREN · %s" % t.npc_name
+	return "[LEER] BISS · %s" % t.npc_name
+
+## Biss (Leertaste): zweiter Druck loest den Kuss (UE DoBite).
+func do_bite() -> void:
+	if director == null:
+		return
+	if director.phase == BS.Phase.KISS:
+		director.stop_kiss()
+		return
+	if not _playing() or director.rage:
+		return
+	if carrying != null:
+		do_interact()
+		return
+	var why: Array = []
+	var t := find_bite_target(why)
+	if t == null:
+		if not why.is_empty() and String(why[0]) != "":
+			_toast(String(why[0]), Color(1.0, 0.7, 0.6), 2.2)
+		return
+	director.start_kiss(t, director.feed_method_for(t))
+
+## Aderlassblut trinken (Taste H).
+func drink_blood_bag() -> void:
+	if director != null:
+		director.drink_blood_bag()
 
 ## Gabe aus Schnelltasten-Platz 0..3 (Tasten 1-4).
 func use_gift_slot(slot: int) -> void:
