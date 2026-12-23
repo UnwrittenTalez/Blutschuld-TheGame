@@ -4,6 +4,7 @@ Geprueft ueber Bildmodi (`--bs-city-shots`, `--bs-room-shots`, `--bs-motion-shot
 gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 
 ## Offen (sichtbar, klein)
+- Gartenblaetter blass; Waffen werden beim Gehen starr an der Hand gefuehrt.
 - Moebel, Karre, Bank, Leiter, Besen und Wandschirm sind gefaste Quader und Zylinder, keine eigenen Modelle.
 
 ## Noch nicht geprueft

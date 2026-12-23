@@ -46,5 +46,5 @@ void fragment() {
 	NORMAL_MAP_DEPTH = BUMP[slot];
 	RIM = 0.12 * float(slot != 3);
 	RIM_TINT = 0.7;
-	EMISSION = float(slot == 8) * eye_glow.rgb * eye_glow.a * 4.0 + glow.rgb * glow.a * 0.8 + float(slot == 11) * vec3(1.0, 0.5, 0.18) * 3.5;
+	EMISSION = float(slot == 8) * eye_glow.rgb * eye_glow.a * 1.4 + glow.rgb * glow.a * 0.8 + float(slot == 11) * vec3(1.0, 0.5, 0.18) * 3.5;
 }

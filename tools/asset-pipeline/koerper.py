@@ -241,7 +241,7 @@ def make_head(part, female, bun=True, variant=0):
     if not female and variant in (1, 3):
         make_beard(part, form, variant == 3)
     for p in part.verts:
-        p.x *= v["width"]
+        p.x *= 1.0 + (v["width"] - 1.0) * smooth((p.z - 1.555) / 0.04)
         if p.z < 1.668:
             p.z = 1.668 + (p.z - 1.668) * (1.0 + (v["long"] - 1.0) * smooth((p.z - 1.50) / 0.07))
 
@@ -362,9 +362,9 @@ COAT_TOP = [  # z, mitte y, rx, ry, exponent
     (1.445, -0.008, 0.130, 0.092, 2.3), (1.478, -0.010, 0.076, 0.072, 2.0)]
 
 
-def make_coat(part, sh, torso_w, neck=1.0):
+def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0):
     """Oberteil des Gehrocks (auch Dienstjacke): Leib und Aermel aus einem Stueck, Hemdbrust, Revers, Binde."""
-    form = jacket_form(sh, False, torso_w, COAT_TOP)
+    form = jacket_form(sh, False, torso_w, [(z, y, rx * narrow, ry, e) for z, y, rx, ry, e in COAT_TOP])
     emit(part, form, "coat", 0.0052, 6500, None, 0.55)
 
     def half(z):

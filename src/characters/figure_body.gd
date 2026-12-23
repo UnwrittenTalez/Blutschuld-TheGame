@@ -436,14 +436,17 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		var leg := sin(p) * swing
 		# Knie beugt beim Vorschwingen
 		var knee := -(maxf(0.0, cos(p)) * lerpf(0.9, 1.7, run) * (0.45 if wears_skirt() else 1.0) + 0.05) * walk
-		_turn("thigh." + s, leg)
-		_turn("shin." + s, knee)
-		_turn("foot." + s, -(leg + knee) * 0.5)
+		# Stand: ein Bein traegt, das andere ist locker; Fuesse leicht nach aussen
+		var idle := 1.0 - walk
+		var loose := idle * float((s == "L") == (get_instance_id() % 2 == 0))
+		_turn("thigh." + s, leg + 0.05 * loose, 0.0, out * 0.035 * loose)
+		_turn("shin." + s, knee - 0.11 * loose)
+		_turn("foot." + s, -(leg + knee) * 0.5 + 0.06 * loose, -out * 0.16 * idle)
 		_turn("skirt.F" + s, maxf(leg, 0.0) * 0.95 + minf(leg, 0.0) * 0.15)
 		_turn("skirt.B" + s, minf(leg, 0.0) * 0.95 + maxf(leg, 0.0) * 0.15)
 		var arm := -sin(p) * swing * lerpf(0.7, 1.0, run)
-		var elbow := lerpf(0.18, 1.45, run) + maxf(0.0, -sin(p)) * 0.25 * walk
-		var spread := out * ((0.13 if wears_skirt() else 0.06) + breathe * 0.008)
+		var elbow := lerpf(0.30, 1.45, run) + maxf(0.0, -sin(p)) * 0.25 * walk
+		var spread := out * ((0.05 if wears_skirt() else lerpf(-0.11, 0.04, run)) + breathe * 0.008)
 		var grip := lerpf(0.35, 1.0, run)
 		if attack > 0.0:
 			if s == "R":

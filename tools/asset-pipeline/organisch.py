@@ -198,7 +198,10 @@ def emit(part, form, slot, voxel, tris, shade=None, ao=0.45, keep=None, tau=0.01
     for p, w, c in zip(verts, weights, col):
         part.vert(p, w, tuple(float(x) for x in c))
     for f in faces:
-        part.face([base + i for i in f], slot)
+        a, b, c = verts[f[0]], verts[f[1]], verts[f[2]]
+        axis = int(np.argmax(np.abs(np.cross(b - a, c - a))))
+        u, v = [(1, 2), (0, 2), (0, 1)][axis]
+        part.face([base + i for i in f], slot, [(float(verts[i][u]), float(verts[i][v])) for i in f])
 
 
 def drape(part, form, slot, rows, weights, lift=0.004, col=(1.0, 1.0, 1.0), front=1.0):

@@ -230,12 +230,8 @@ for female, name, service in [m for m in ((False, "mann", False), (True, "frau",
         make_head(part("kopf%d" % variant), female, not service, variant)
     armband(part("binde"), sh, female)
     if service:
-        first = len(body.verts)
         koerper.make_trousers(body, female, torso_w)
-        koerper.make_coat(body, sh, torso_w, 0.76)
-        for piece, begin in ((body, first),):
-            for v in piece.verts[begin:]:
-                v.x *= 0.90
+        koerper.make_coat(body, sh, torso_w, 0.76, 0.91)
         cap_flat(part("muetze"))
         long_hair(part("langhaar"))
     elif female:

@@ -12,7 +12,7 @@ var _figures: Array[FigureBody] = []
 var _woman := false
 
 func _initialize() -> void:
-	_woman = "frau" in OS.get_cmdline_user_args()
+	_woman = "frau" in OS.get_cmdline_user_args() or "heldin" in OS.get_cmdline_user_args()
 	_world = Node3D.new()
 	root.add_child(_world)
 	var env := WorldEnvironment.new()
@@ -45,9 +45,11 @@ func _build() -> void:
 	var turns: Array = [180, 145, 90, 0] if kind == "ganz" else [180, 140, 90]
 	for i in turns.size():
 		var f := FigureBody.new()
+		if "heldin" in OS.get_cmdline_user_args():
+			f.model_path = "res://assets/models/heldin.glb"
 		_world.add_child(f)
-		f.setup_look(FigureBody.npc_look(BS.NPCKind.ALLY, _woman, 1, false, {"dress": _woman, "coat": "2c3646", "shirt": "c4beb0",
-			"skin": "deb89c", "hair": "3a2616", "pants": "26242a", "accent": "6a1c22", "long_coat": not _woman}))
+		f.setup_look(FigureBody.npc_look(BS.NPCKind.ALLY, _woman, 1, false, {"dress": _woman, "long_hair": "heldin" in OS.get_cmdline_user_args(), "coat": "2c3646", "shirt": "c4beb0",
+			"skin": "deb89c", "hair": "3a2616", "pants": "26242a", "accent": "6a1c22", "long_coat": not _woman, "hat": "muetze" if "heldin" in OS.get_cmdline_user_args() else ""}))
 		var spread := 0.95 if kind == "ganz" else 0.36
 		f.position.x = (i - (turns.size() - 1) * 0.5) * spread
 		f.rotation_degrees.y = turns[i]
