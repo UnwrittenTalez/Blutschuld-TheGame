@@ -8,8 +8,8 @@ group_uniforms figur;
 instance uniform vec3 coat_color : source_color = vec3(0.17, 0.21, 0.27);
 instance uniform vec3 pants_color : source_color = vec3(0.16, 0.15, 0.16);
 // Gegen das blaue Nachtlicht: Stoffe leuchten sonst grellblau
-uniform vec3 night_tone = vec3(1.0, 0.95, 0.85);
-uniform float desaturate : hint_range(0.0, 1.0) = 0.22;
+uniform vec3 night_tone = vec3(1.0, 0.92, 0.76);
+uniform float desaturate : hint_range(0.0, 1.0) = 0.34;
 uniform vec3 skin_balance = vec3(0.6, 0.47, 0.4);
 instance uniform vec3 skin_color : source_color = vec3(0.84, 0.69, 0.59);
 instance uniform vec3 hair_color : source_color = vec3(0.2, 0.14, 0.1);

@@ -51,6 +51,8 @@ var gun_load := false
 var bitten := false
 ## Leiche auf der Schulter (Besitzer) bzw. selbst getragen.
 var carrying := false
+## Oberarm vor/zurueck, Ellbogen, Abspreizen des rechten Arms beim Tragen (Hand an den Beinen der Leiche).
+const CARRY_ARM := Vector3(-0.3, 2.0, -0.6)
 var carried := false
 var _guard_w := 0.0
 var _drink_w := 0.0
@@ -492,9 +494,10 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		spread += out * 0.35 * _flinch
 		# Leiche auf der rechten Schulter festhalten
 		if carrying and s == "R":
-			arm = 0.85
-			elbow = 1.55
-			spread = -0.05
+			# Hand vor der Brust an den Beinen der Leiche
+			arm = CARRY_ARM.x
+			elbow = CARRY_ARM.y
+			spread = CARRY_ARM.z
 			grip = 1.2
 		if _bitten_w > 0.0:
 			_turn("thigh." + s, lerpf(leg, 0.18, _bitten_w))
