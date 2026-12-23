@@ -89,6 +89,11 @@ var world_root: Node3D
 var interactables: Array[Interactable] = []
 ## Stadtleben der laufenden Nacht (null ohne Welt).
 var city_life: CityLife
+## Partikel und Zerbrechliches der laufenden Nacht (null ohne Welt).
+var particles: Particles
+var breakables: Breakables
+## Bodenhoehe (cm) an einem Grundriss-Punkt, von der Welt geliefert.
+var ground_z := Callable()
 ## Geloeschte Laternen (Index in layout.lamps).
 var lamp_out := PackedByteArray()
 # --- Kuss ---
@@ -663,6 +668,27 @@ func _clear_actors() -> void:
 			city_life.get_parent().remove_child(city_life)
 		city_life.queue_free()
 	city_life = null
+	for node: Node in [particles, breakables]:
+		if is_instance_valid(node):
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.queue_free()
+	particles = null
+	breakables = null
+
+## Partikelstreuung (ohne Welt wirkungslos): speed/up in m/s, size in m.
+func burst(type: Particles.Type, at: Vector3, n: int, speed: float, up: float, life: float, size: float) -> void:
+	if particles != null:
+		particles.burst(type, at, n, speed, up, life, size)
+
+## Zerlegt Kisten, Faesser und Zaunfelder; der Laerm lockt Zeugen an. Liefert die Anzahl.
+func break_at(p: Vector2, z: float, radius: float, push: Vector2, strength: float) -> int:
+	if breakables == null:
+		return 0
+	var broken := breakables.break_in_radius(p, z, radius, push, strength)
+	for at in broken:
+		alarm(at, float(breakables.tuning.noise_radius))
+	return broken.size()
 
 ## Regnet es heute Nacht? (UE RainTonight)
 func rain_tonight() -> bool:
@@ -680,6 +706,12 @@ func spawn_population() -> void:
 		spawn_npc(d, uid)
 		uid += 1
 	if world_root != null:
+		particles = Particles.new()
+		world_root.add_child(particles)
+		breakables = Breakables.new()
+		breakables.particles = particles
+		world_root.add_child(breakables)
+		breakables.build(layout, ground_z if ground_z.is_valid() else func(_p: Vector2) -> float: return 0.0)
 		city_life = CityLife.new()
 		city_life.name = "Stadtleben"
 		city_life.director = self
@@ -1093,6 +1125,8 @@ func _tick_kiss(dt: float) -> void:
 	_gulp_t -= dt
 	if _gulp_t <= 0.0:
 		_gulp_t = 0.45
+		if kiss_method != Feed.REMOTE:
+			burst(Particles.Type.BLOOD, kiss_target.global_position + Vector3(0, 0.6, 0), 2, 0.4, 0.6, 0.5, 0.03)
 	for n in npcs:
 		if n != kiss_target and is_instance_valid(n) and n.is_alerted() and n.pos2d().distance_to(player.pos2d()) < 220.0:
 			force_kiss_stop("Ein Schlag reißt dich los!")
@@ -1411,6 +1445,8 @@ func _tick_sun(dt: float) -> void:
 	# Deckung vor der Sonne: in einem Raum halb, draussen voll (Sonnenstrahl-Abfrage folgt mit Phase 4)
 	var exposed := current_room == ""
 	player.burn(35.0 if exposed else 5.0, dt, false, BS.Ending.SUNRISE)
+	if randf() < 0.35:
+		burst(Particles.Type.ASH, player.global_position + Vector3(0, 0.6, 0), 1, 0.3, 0.9, 0.8, 0.04)
 	fade_amt = minf(1.0, fade_amt + dt * (0.25 if exposed else 0.05))
 	toast("DIE SONNE! Du brennst!" if exposed else "Schatten hält nicht ewig. Ab in einen Unterschlupf!", COL_RED, 1.5)
 

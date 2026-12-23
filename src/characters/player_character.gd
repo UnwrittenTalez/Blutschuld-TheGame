@@ -354,6 +354,10 @@ func _tick_movement(dt: float) -> void:
 		dash_t -= dt
 		_want_speed = BSSettings.num("dash_speed", 3400.0)
 		_want_dir = _dash_dir
+		director.burst(Particles.Type.SHADOW, global_position, 1, 0.1, 0.1, 0.6, 0.3)
+		# Der Schattenschritt reisst Kisten, Faesser und Zaunfelder im Weg mit
+		if director.break_at(pos2d() + _dash_dir * 60.0, global_position.y * 100.0, 70.0, _dash_dir, 900.0) > 0:
+			director.shake(0.2)
 		if dash_t <= 0.0:
 			_clamp_speed(walk)
 			if body != null:
@@ -714,6 +718,9 @@ func swing(range_cm: float, min_dot: float, damage: float, kind: int) -> bool:
 			n.attacked_by_player = true
 			if director.witnessed(global_position, n, true):
 				director.add_schleier(8.0, "Gewalt vor Zeugen.")
+	# Schlag in Kisten, Faesser, Zaeune
+	if director.break_at(pos2d() + f * range_cm * 0.55, global_position.y * 100.0, range_cm * 0.5, f, 900.0 if kind == 2 else 650.0) > 0:
+		hit_any = true
 	if hit_any:
 		if crit:
 			counter_t = 0.0
@@ -943,6 +950,7 @@ func receive_melee(damage: float, from: NPC, unblockable: bool) -> int:
 			counter_t = 1.6
 			stamina = minf(max_stamina, stamina + 15.0)
 			parry_fx_t = 0.6
+			director.burst(Particles.Type.SPARK, mid, 18, 4.2, 2.0, 0.35, 0.035)
 			director.slow_mo(0.45, 0.25)
 			_float("PARIERT!", Color(1.0, 0.85, 0.3), 1.1)
 			return BS.Melee.PARRIED
@@ -951,6 +959,7 @@ func receive_melee(damage: float, from: NPC, unblockable: bool) -> int:
 			stamina -= cost
 			stamina_wait_t = 0.7
 			block_fx_t = 0.3
+			director.burst(Particles.Type.SPARK, mid, 8, 2.6, 1.2, 0.25, 0.03)
 			var leak := damage * w.block_leak
 			game.campaign.health = maxf(0.0, game.campaign.health - leak)
 			health = game.campaign.health
@@ -1048,6 +1057,10 @@ func fire_pistol() -> void:
 	attack_cd = 0.5
 	if t != null:
 		face_2d(t.pos2d() - pos2d())
+	if director.particles != null:
+		var f := facing2d()
+		var ahead := Vector3(f.y, 0.0, -f.x)
+		director.particles.muzzle(global_position + ahead * 0.6 + Vector3(0, 0.45, 0), ahead)
 	director.shake(0.5)
 	if t != null:
 		var dist := t.pos2d().distance_to(pos2d())

@@ -137,8 +137,12 @@ Teil 3 (`interior_builder.gd`, `interior_style.gd`, `interior_furniture.gd`): Hu
 Tueren, alle Moebelarten aus Grundformen, Raumlichter; ohne die UE-Ersatzmodelle (eigene Modelle folgen in der Asset-Aufgabe).
 Das Gelaende ist unter den Raeumen eben (sonst wuchs es durch die Boeden). Bilder: `-- --bs-room-shots` (p4_raum_*).
 
-Offen in Phase 4:
-Zerstoerbares, Partikel (Rauch, Glut, Funken), Puppen mit Animation, Handlaternen/Schirme der Menge. Klaenge kommen mit Phase 5.
+Teil 4 (`breakables.gd` mit `data/breakables.json`, `particles.gd`): Kisten, Saecke, Faesser und Zaunfelder als Jolt-Koerper,
+zerbrechen bei Schlag, Schattenschritt und Fehlschuss (Laerm lockt Zeugen); Blut, Funken, Muendungsfeuer, Glut, Schatten,
+Asche, Atem, Staub. Bild `p4_08_bruch.png`.
+
+Verschoben in die Asset-Aufgabe: Puppen mit Animation und Handlaternen/Schirme der Menge (sie haengen an den neuen Figuren).
+Klaenge kommen mit Phase 5.
 
 ## Assets
 

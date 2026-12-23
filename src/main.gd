@@ -36,6 +36,8 @@ func _ready() -> void:
 	var world := WorldBuilder.new()
 	world.name = "Stadt"
 	add_child(world)
+	var user_args := OS.get_cmdline_user_args()
+	world.dynamic_breakables = not ("--bs-shots" in user_args or "--bs-fly" in user_args)
 	world.build(layout)
 	var env := NightEnvironment.new()
 	add_child(env)
@@ -54,6 +56,7 @@ func _ready() -> void:
 	var director := get_node("/root/Director") as NightDirector
 	director.layout = layout
 	director.world_root = self
+	director.ground_z = world.ground_z
 	director.room_changed.connect(func(id: String) -> void: env.set_indoor(id != ""))
 	if director.game == null:
 		director.game = get_node("/root/Game") as GameState
@@ -262,7 +265,32 @@ func _city_shots(director: NightDirector) -> void:
 			await get_tree().physics_frame
 		await _shot(n)
 		print("BS_SHOT fps=", Engine.get_frames_per_second(), " aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	await _break_shot(director)
 	get_tree().quit()
+
+## Eine Kiste zerschlagen und kurz danach aufnehmen (p4_08_bruch).
+func _break_shot(director: NightDirector) -> void:
+	for it in director.breakables.items:
+		if it.kind != Breakables.Kind.CRATE or it.broken:
+			continue
+		var c := it.body.position
+		var at := Vector2(-c.z, c.x) * 100.0
+		var from := at
+		for a in range(0, 360, 30):
+			var q := at + Vector2(-380, 0).rotated(deg_to_rad(a))
+			if not layout.inside_solid(q, 40.0) and layout.los(q, at):
+				from = q
+				break
+		if from == at:
+			continue
+		_look(WorldLayout.to_3d(from, 230.0), WorldLayout.to_3d(at, 60.0))
+		for i in 30:
+			await get_tree().physics_frame
+		director.break_at(at, c.y * 100.0, 120.0, at - from, 650.0)
+		for i in 18:
+			await get_tree().physics_frame
+		await _shot("p4_08_bruch")
+		return
 
 ## Ein Bild je Innenraum, Kamera in einer Raumecke (p4_raum_*).
 func _room_shots(director: NightDirector) -> void:

@@ -1,0 +1,6 @@
+{
+	"debris_lifetime": 14.0,
+	"max_debris": 160,
+	"noise_radius": 1400.0,
+	"mass": {"CRATE": 70.0, "BARREL": 55.0, "FENCE": 0.0, "SACK": 40.0}
+}

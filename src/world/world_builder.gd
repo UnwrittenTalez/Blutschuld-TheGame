@@ -24,6 +24,8 @@ const ROOM_FLOOR := 15.0
 var layout: WorldLayout
 var batcher: MeshBatcher
 var interiors: InteriorBuilder
+## Kisten und Zaunfelder nicht fest einbauen, weil Breakables sie aufstellt (vor build() setzen).
+var dynamic_breakables := false
 
 ## Baut alles als Kinder dieses Knotens.
 func build(world_layout: WorldLayout) -> void:
@@ -93,6 +95,8 @@ func _build_props(buildings: BuildingBuilder) -> void:
 	var wood := Color8(100, 74, 50)
 	for b in layout.boxes:
 		var c := b.r.get_center()
+		if dynamic_breakables and Breakables.handles(b):
+			continue
 		var z := ground_z(c) if b.kind in [K.GRAVE, K.BARREL, K.CRATE] else 0.0
 		match b.kind:
 			K.WATER_BLOCK, K.INTERIOR:
@@ -271,7 +275,7 @@ func _build_collision() -> void:
 		fnode.position = WorldLayout.to_3d(rm.r.get_center(), ROOM_FLOOR - 10.0)
 		body.add_child(fnode)
 	for b in layout.boxes:
-		if not b.solid:
+		if not b.solid or (dynamic_breakables and Breakables.handles(b)):
 			continue
 		var h := 300.0 if b.kind == K.WATER_BLOCK else b.height
 		var shape := BoxShape3D.new()

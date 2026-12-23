@@ -60,6 +60,7 @@ var prev_node := -1
 ## Ferne Figuren rechnen nur alle lod_interval Sekunden (0 = jedes Bild).
 var lod_interval := 0.0
 var _lod_acc := 0.0
+var _breath_t := 2.0
 var has_home := false
 var home := Vector2.ZERO
 var sit := false
@@ -553,6 +554,8 @@ func take_hit(damage: float, from: Vector3, lethal: bool = true) -> void:
 	combat_show_t = 6.0
 	if director != null:
 		director.float_text(global_position + Vector3(0, 1.1, 0), "-%d" % roundi(damage), Color(1.0, 0.85, 0.3) if damage >= 40.0 else Color(1.0, 0.3, 0.3), 0.8)
+		if lethal:
+			director.burst(Particles.Type.BLOOD, global_position + Vector3(0, 0.3, 0), 6, 1.6, 2.6, 0.9, 0.05)
 	var push := (pos2d() - to_2d(from)).normalized() * _c("hit_push", 380.0)
 	launch_2d(push, 60.0)
 	if health <= 0.0:
@@ -1010,6 +1013,17 @@ func _update_mark() -> void:
 
 # ---------------------------------------------------------------- Ablauf
 
+## Atem in der Kaelte: draussen, nahe der Spielfigur (die selbst nicht atmet, sie ist tot).
+func _breathe(dt: float) -> void:
+	_breath_t -= dt
+	if _breath_t > 0.0 or director == null or director.particles == null or director.player == null:
+		return
+	_breath_t = randf_range(2.8, 4.5) * (0.5 if speed2d() > 330.0 else 1.0)
+	if not is_alive() or pos2d().distance_to(director.player.pos2d()) > 1500.0 or director.layout.room_at(pos2d()) != null:
+		return
+	var fw := facing_3d()
+	director.particles.spawn(Particles.Type.BREATH, global_position + fw * 0.15 + Vector3(0, 0.65, 0), fw * 0.3 + Vector3(0, 0.05, 0), 1.6, 0.09)
+
 func _physics_process(dt: float) -> void:
 	if lod_interval > 0.0:
 		# Fern: seltener denken, ohne Kollision entlang des Strassennetzes versetzen
@@ -1027,6 +1041,7 @@ func _physics_process(dt: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 30.0 * dt)
 	velocity.z = move_toward(velocity.z, 0.0, 30.0 * dt)
 	tick(dt)
+	_breathe(dt)
 	if state == BS.NPCState.KISS or sit:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -1120,12 +1135,23 @@ func _tick_combat(dt: float) -> void:
 			var chance := 0.8 if dist < 900.0 else (0.35 if p.speed2d() > 300.0 else 0.6)
 			var hit := not p.is_invulnerable() and rng.randf() < chance
 			director.float_text(global_position + Vector3(0, 1.2, 0), "KRACH", Color(0.9, 0.9, 1.0), 0.5)
+			if director.particles != null:
+				var fw := facing_3d()
+				director.particles.muzzle(global_position + fw * 0.6 + Vector3(0, 0.45, 0), fw)
+				# Fehlschuesse schlagen in Holz ein (Kisten, Zaeune im Schussfeld)
+				if not hit:
+					var stray := p.pos2d() + Vector2(randf_range(-120.0, 120.0), randf_range(-120.0, 120.0))
+					director.break_at(stray, p.global_position.y * 100.0, 90.0, facing2d(), 500.0)
 			if hit:
 				p.take_hit(16.0 if dist < 900.0 else 10.0, global_position, true)
 		return
 	if kind == BS.NPCKind.LICHTWACHE and dist <= 380.0 and has_los and shoot_cd <= 0.0:
 		# Gaslanze: kurzer Flammenstoss
 		shoot_cd = 1.8
+		if director.particles != null:
+			var fw := facing_3d()
+			director.particles.burst(Particles.Type.EMBER, global_position + fw * 1.2 + Vector3(0, 0.6, 0), 24, 3.0, 1.2, 0.6, 0.06)
+			director.particles.spark_shower(global_position + fw * 0.9 + Vector3(0, 0.6, 0), fw, 14)
 		if not p.is_invulnerable():
 			p.burn(60.0, 0.5, false, BS.Ending.TORPOR)
 			director.toast("Gaslanze! Feuer frisst sich in dein Fleisch.", Color(1.0, 0.4, 0.2), 1.5)
@@ -1185,3 +1211,8 @@ func _tick_combat(dt: float) -> void:
 		wind_up_t = wind_up_len
 		if heavy_wind:
 			director.float_text(global_position + Vector3(0, 1.75, 0), "WUCHTSCHLAG", Color(1.0, 0.45, 0.1), 0.8)
+
+## Blickrichtung in Weltkoordinaten.
+func facing_3d() -> Vector3:
+	var f := facing2d()
+	return Vector3(f.y, 0.0, -f.x)
