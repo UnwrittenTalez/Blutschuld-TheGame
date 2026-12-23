@@ -133,7 +133,11 @@ Die Zahlen der Menge sind Momentaufnahmen und schwanken von Lauf zu Lauf.
 Teil 2 (`src/world/city_dressing.gd`): Strassengeraet, Zunftschilder, Waescheleinen, Rinnsteine, Pumpen, Anschlaege, Gaerten,
 Efeu, Kaehne und Stege. Requisiten: UE 2399, Godot 2067 (UE zaehlt Zusatzteile je nach vorhandenem gescannten Modell).
 
-Offen in Phase 4: Einrichtung der Raeume,
+Teil 3 (`interior_builder.gd`, `interior_style.gd`, `interior_furniture.gd`): Huelle, Gewoelbe/Dachstuhl/Decke, Fenster,
+Tueren, alle Moebelarten aus Grundformen, Raumlichter; ohne die UE-Ersatzmodelle (eigene Modelle folgen in der Asset-Aufgabe).
+Das Gelaende ist unter den Raeumen eben (sonst wuchs es durch die Boeden). Bilder: `-- --bs-room-shots` (p4_raum_*).
+
+Offen in Phase 4:
 Zerstoerbares, Partikel (Rauch, Glut, Funken), Puppen mit Animation, Handlaternen/Schirme der Menge. Klaenge kommen mit Phase 5.
 
 ## Assets

@@ -4,7 +4,8 @@ extends Node3D
 ## --bs-hell hellt die Nacht zum Pruefen auf (Bilder mit Endung _hell),
 ## --bs-selftest spielt den Selbsttest ab (SELFTEST-Zeilen wie UE), --bs-fly Flugkamera statt Spielfigur,
 ## --bs-combat-shots Kampfbilder p2_* speichern, --bs-night-shots Nachtbilder p3_* (Gruft, Dialog, Ballhof),
-## --bs-city-shots Stadtleben p4_* (Markt, Feuerkorb, Droschkenstand, Schmiede).
+## --bs-city-shots Stadtleben p4_* (Markt, Feuerkorb, Droschkenstand, Schmiede),
+## --bs-room-shots ein Bild je Innenraum (p4_raum_*).
 
 const SHOT_DIR := "res://production/qa/evidence/"
 ## Name, Standort (Nord, Ost, Hoehe in m), Blickziel (Nord, Ost, Hoehe)
@@ -76,6 +77,8 @@ func _ready() -> void:
 		_night_shots(director)
 	elif "--bs-city-shots" in args:
 		_city_shots(director)
+	elif "--bs-room-shots" in args:
+		_room_shots(director)
 	elif not fly:
 		director.start_night()
 
@@ -258,6 +261,26 @@ func _city_shots(director: NightDirector) -> void:
 		for i in 60:
 			await get_tree().physics_frame
 		await _shot(n)
+		print("BS_SHOT fps=", Engine.get_frames_per_second(), " aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	get_tree().quit()
+
+## Ein Bild je Innenraum, Kamera in einer Raumecke (p4_raum_*).
+func _room_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	player.game.new_campaign(BS.Imprint.HELFER, 1)
+	director.start_night()
+	director.banner_queue.clear()
+	director.banner_l = 0.0
+	camera.make_current()
+	for rm in layout.rooms:
+		director.current_room = rm.id
+		player.place_at(rm.r.get_center(), 0.0)
+		var from := rm.r.position + Vector2(60, rm.r.size.y - 60)
+		var to := rm.r.position + Vector2(rm.r.size.x * 0.7, rm.r.size.y * 0.35)
+		_look(WorldLayout.to_3d(from, minf(rm.height * 0.75, 300.0)), WorldLayout.to_3d(to, 80.0))
+		for i in 45:
+			await get_tree().physics_frame
+		await _shot("p4_raum_" + rm.id.trim_prefix("room_"))
 		print("BS_SHOT fps=", Engine.get_frames_per_second(), " aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()
 

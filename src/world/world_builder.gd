@@ -23,6 +23,7 @@ const ROOM_FLOOR := 15.0
 
 var layout: WorldLayout
 var batcher: MeshBatcher
+var interiors: InteriorBuilder
 
 ## Baut alles als Kinder dieses Knotens.
 func build(world_layout: WorldLayout) -> void:
@@ -37,25 +38,13 @@ func build(world_layout: WorldLayout) -> void:
 	_build_leaves()
 	_build_lights(buildings.lights)
 	_build_text(buildings.signs)
-	_build_rooms()
-	var parts := batcher.count()
+	interiors = InteriorBuilder.new()
+	add_child(interiors)
+	var room_parts := interiors.build(layout, batcher.materials, ROOM_FLOOR)
+	var parts := batcher.count() + room_parts
 	batcher.commit(self)
 	_build_collision()
 	print("BS_WORLD bauteile=", parts, " lichter=", buildings.lights.size() + layout.lamps.size())
-
-## Innenraeume als schlichte Platzhalter (Boden, Waende, Moebelbloecke); die Ausstattung baut Phase 4.
-func _build_rooms() -> void:
-	var floor_col := Color8(70, 64, 58)
-	var wall_col := Color8(96, 90, 82)
-	var furn_col := Color8(78, 58, 40)
-	for rm in layout.rooms:
-		# Boden liegt ueber dem Gelaende der Tasche (sonst scheint Gras durch)
-		_rect_box("flags", rm.r.grow(40.0), ROOM_FLOOR - 10.0, 20.0, floor_col)
-	for b in layout.boxes:
-		if b.kind != K.INTERIOR:
-			continue
-		var h := minf(b.height, 400.0)
-		_rect_box("plain", b.r, h * 0.5, h, wall_col if b.height >= 250.0 else furn_col)
 
 ## Bodenhoehe (cm) an einem Grundriss-Punkt.
 func ground_z(p: Vector2) -> float:

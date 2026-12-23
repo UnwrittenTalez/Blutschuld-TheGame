@@ -53,3 +53,23 @@ func test_hinrich_and_haller_spawn_in_their_rooms() -> void:
 	# Assert
 	assert_str(String(found.get("schenke", ""))).is_equal("room_schenke")
 	assert_str(String(found.get("haller_praxis", ""))).is_equal("room_praxis")
+
+func test_every_furniture_kind_has_a_builder() -> void:
+	var names: Array = (InteriorFurniture as Script).get_script_method_list().map(func(d: Dictionary) -> String: return d.name)
+	for kind: String in InteriorsLayout.FURN_SIZE:
+		assert_array(InteriorFurniture.KINDS).contains([kind])
+		assert_array(names).contains(["_" + kind])
+
+func test_every_room_builds_shell_and_furniture() -> void:
+	var layout := AltstadtLayout.make()
+	var builder: InteriorBuilder = auto_free(InteriorBuilder.new())
+	add_child(builder)
+	var parts := builder.build(layout, WorldMaterials.new(), 15.0)
+	assert_int(builder.roots.size()).is_equal(layout.rooms.size())
+	for id: String in builder.roots:
+		assert_int((builder.roots[id] as Node3D).get_child_count()).is_greater(3)
+	assert_int(parts).is_greater(1000)
+
+func test_chandelier_hangs_below_ceiling() -> void:
+	assert_float(InteriorFurniture.chandelier_z(300.0, 100.0)).is_equal(245.0)
+	assert_float(InteriorFurniture.chandelier_z(1500.0, 100.0)).is_equal(650.0)

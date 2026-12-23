@@ -4,15 +4,22 @@ extends RefCounted
 
 const TERRAIN_MARGIN := 2000.0
 const OUTER_RADIUS := 600000.0
+## Ebener Rand um die Innenraeume bzw. Uebergang ins Huegelland (cm).
+const POCKET_FLAT := 3000.0
+const POCKET_BLEND := 9000.0
 
 var inner: Rect2
 var center: Vector2
 var seed_value := 1843 + 2 * 7
 var river: Array[Dictionary] = []
+## Flaeche der Innenraum-Taschen: dort bleibt das Gelaende eben, sonst waechst es durch die Boeden.
+var pocket := Rect2()
 
 func _init(layout: WorldLayout) -> void:
 	inner = layout.bounds.grow(TERRAIN_MARGIN)
 	center = inner.get_center()
+	for rm in layout.rooms:
+		pocket = rm.r if pocket.size == Vector2.ZERO else pocket.merge(rm.r)
 	for gr in layout.ground:
 		if gr.type != WorldLayout.Ground.WATER:
 			continue
@@ -106,6 +113,9 @@ func height_at(p: Vector2) -> float:
 		h += (1.0 - _smooth(0.0, 260000.0, ridge)) * (14000.0 + 5000.0 * fbm(p, 60000.0, seed_value + 9, 3))
 	h *= _smooth(0.0, 5000.0, d)
 	h = maxf(h, -80.0)
+	if pocket.size != Vector2.ZERO:
+		var off := p.distance_to(p.clamp(pocket.position, pocket.end))
+		h = lerpf(-2.0, h, _smooth(POCKET_FLAT, POCKET_BLEND, off))
 	if not river.is_empty():
 		var r := river_dist(p)
 		h *= _smooth(2000.0, 45000.0, r)
