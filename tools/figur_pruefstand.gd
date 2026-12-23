@@ -1,0 +1,100 @@
+extends SceneTree
+## Pruefstand fuer erzeugte Figuren. Bilder: a_figur.png (ganz), a_figur_nah.png (Koepfe, Hand), a_figur_gang.png.
+## Aufruf: godot --path . -s res://tools/figur_pruefstand.gd
+
+const OUT := "res://production/qa/evidence/a_figur%s.png"
+
+var _frames := 0
+var _shot := 0
+var _cam: Camera3D
+var _world: Node3D
+var _todo: Array = []  # Callables; erst im Baum posieren
+
+func _initialize() -> void:
+	_world = Node3D.new()
+	root.add_child(_world)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color(0.22, 0.23, 0.26)
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.55, 0.58, 0.65)
+	env.environment.ambient_light_energy = 0.6
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_world.add_child(env)
+	for d: Array in [[Vector3(-35, 35, 0), 1.2, Color(1.0, 0.9, 0.78)], [Vector3(-10, -140, 0), 0.7, Color(0.6, 0.7, 1.0)]]:
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = d[0]
+		sun.light_energy = d[1]
+		sun.light_color = d[2]
+		sun.shadow_enabled = true
+		_world.add_child(sun)
+	_cam = Camera3D.new()
+	_world.add_child(_cam)
+	_build()
+
+func _figure(female: bool, x: float, yaw: float, hat: bool = false) -> FigureBody:
+	var f := FigureBody.new()
+	f.female = female
+	_world.add_child(f)
+	if female:
+		f.setup(Color8(96, 56, 70), Color8(40, 38, 40), Color8(224, 188, 164), Color8(96, 56, 32), Color8(120, 14, 22))
+	else:
+		f.setup(Color8(44, 54, 70), Color8(40, 38, 40), Color8(214, 176, 150), Color8(52, 36, 26), Color8(120, 14, 22))
+	f.position.x = x
+	f.rotation_degrees.y = yaw
+	f.set_part_visible("hut", hat)
+	return f
+
+func _build() -> void:
+	for n in _world.get_children():
+		if n is FigureBody:
+			n.free()
+	_todo.clear()
+	_cam.make_current()
+	if _shot == 0:  # ganze Figur
+		var spec := [[false, 180, false], [false, 145, true], [false, 90, false], [false, 0, false], [true, 180, false],
+			[true, 145, true], [true, 90, false], [true, 0, false]]
+		for i in spec.size():
+			var f := _figure(spec[i][0], (i - 3.5) * 0.8, spec[i][1], spec[i][2])
+			_todo.append(f.pose.bind(0.0, 0.0, 0.0, 0.0))
+		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_cam.size = 2.6
+		_cam.position = Vector3(0, 0.95, 6)
+	elif _shot == 1:  # Koepfe und Hand
+		var spec := [[false, 180, false], [false, 135, false], [false, 90, false], [true, 180, false], [true, 135, false],
+			[true, 135, true]]
+		for i in spec.size():
+			var f := _figure(spec[i][0], (i - 2.5) * 0.34, spec[i][1], spec[i][2])
+			_todo.append(f.pose.bind(0.0, 0.0, 0.0, 0.0))
+		_cam.size = 0.9
+		_cam.position = Vector3(0, 1.62, 6)
+	else:  # Gang, Lauf, Schlag, am Boden
+		var poses := [[0.0, 1.0, 0.0, 0.0, 1.0], [1.57, 1.0, 0.0, 0.0, 1.0], [0.0, 1.0, 1.0, 0.0, 1.0],
+			[1.57, 1.0, 1.0, 0.0, 1.0], [0.0, 0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.4]]
+		for i in poses.size():
+			var f := _figure(false, (i - 3.0) * 1.05, 100)
+			_todo.append(f.pose.bind(poses[i][0], poses[i][1], poses[i][2], poses[i][3], 0.0, 0.0, poses[i][4]))
+			var w := _figure(true, (i - 3.0) * 1.05, 100)
+			w.position.y = -2.0
+			_todo.append(w.pose.bind(poses[i][0], poses[i][1], poses[i][2], poses[i][3], 0.0, 0.0, poses[i][4]))
+		var lie := _figure(false, 3.6, 90)
+		_todo.append(lie.animate.bind(0.016, false, false, true, 0.0))
+		_cam.size = 4.2
+		_cam.position = Vector3(0.1, -0.1, 8)
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames == 3:
+		for c: Callable in _todo:
+			c.call()
+	if _frames == 40:
+		var path: String = OUT % ["", "_nah", "_gang"][_shot]
+		root.get_texture().get_image().save_png(path)
+		print("PRUEFSTAND ", path)
+		_shot += 1
+		if _shot > 2:
+			return true
+		_frames = 0
+		_build()
+	return false

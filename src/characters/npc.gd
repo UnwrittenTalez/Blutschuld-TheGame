@@ -97,6 +97,8 @@ var corpse_check_t := 0.0
 var stuck_t := 0.0
 var defeat_counted := false
 var body: PlaceholderBody
+## Nummer aus init_from; legt das Aussehen fest.
+var look_uid := 0
 var lamp: SpotLight3D
 ## Markierung ueber dem Kopf ("!", "?", "zzz" ...), vom HUD gelesen.
 var mark := ""
@@ -214,6 +216,7 @@ func init_from(d: Dictionary, uid: int) -> void:
 		_:
 			animal = BS.Animal.RATTE
 	rng.seed = uid * 2654435761 + 1843
+	look_uid = uid
 	# Tagesablauf der Passanten: Heimweg, Schenke, Nachtschicht, Besuch
 	if kind == BS.NPCKind.PEDESTRIAN and special.is_empty() and not sit and bool(d.get("random_node", false)):
 		var h := BuildingBuilder.hash01(uid * 7 + 13)
@@ -283,15 +286,12 @@ func _ready() -> void:
 		shape.radius = 0.34
 		shape.height = 1.8
 		col.position = Vector3(0, 0.9, 0)
-		body = PlaceholderBody.new()
-		var coat := Color(0.16, 0.15, 0.13)
-		if kind == BS.NPCKind.WATCHMAN or kind == BS.NPCKind.LICHTWACHE:
-			coat = Color(0.12, 0.16, 0.25)
-		elif kind == BS.NPCKind.BOUND:
-			coat = Color(0.25, 0.08, 0.07)
-		elif dress:
-			coat = Color(0.31, 0.22, 0.27)
-		body.setup(coat, Color(0.05, 0.05, 0.06), Color(0.72, 0.56, 0.46), Color(0.08, 0.06, 0.05), Color(0.5, 0.45, 0.4))
+		var figure := FigureBody.new()
+		figure.female = dress
+		var look := FigureBody.npc_look(kind, dress, look_uid)
+		figure.setup(look["coat"], look["pants"], look["skin"], look["hair"], look["accent"], look["height"])
+		figure.set_part_visible("hut", look["hat"])
+		body = figure
 		add_child(body)
 		if has_lamp:
 			_setup_lamp()

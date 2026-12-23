@@ -1,0 +1,217 @@
+class_name FigureBody
+extends PlaceholderBody
+## Erzeugte Figur (tools/asset-pipeline/figur.py) mit Skelett. Ersetzt PlaceholderBody ohne andere Schnittstelle:
+## Farben je Figur, Haltung und Gang werden hier aus Skelettknochen berechnet.
+## Modellraum: x rechts, y oben, -z vorn. Positive Drehung um x schwingt ein haengendes Glied nach vorn.
+
+const MODELS := {false: "res://assets/models/mann.glb", true: "res://assets/models/frau.glb"}
+const SHADER := preload("res://src/characters/spatial_char_figure.gdshader")
+## Schrittlaenge (m) je ganzer Gangperiode.
+const STRIDE_WALK := 1.35
+const STRIDE_RUN := 2.4
+
+var _model: Node3D
+var _skel: Skeleton3D
+var _hand: BoneAttachment3D
+var _last_pos := Vector3.INF
+var _speed := 0.0
+var _phase := 0.0
+var _attack := 0.0
+var _attack_t := 0.0
+var _meshes: Array[MeshInstance3D] = []
+var _palm: Node3D
+## Frauenmodell (Kleid); vor setup setzen. long_hair setzt es ebenfalls.
+var female := false
+static var _material: ShaderMaterial
+static var _looks := {}
+
+## Aussehen eines NPC, fest aus Art und Nummer (data/figures.json).
+static func npc_look(kind: BS.NPCKind, woman: bool, uid: int) -> Dictionary:
+	if _looks.is_empty():
+		_looks = JSON.parse_string(FileAccess.get_file_as_string("res://data/figures.json"))
+	var pick := func(key: String, salt: int) -> Color:
+		var list: Array = _looks[key]
+		return Color.html(list[int(BuildingBuilder.hash01(uid * 29 + salt) * list.size()) % list.size()])
+	var coat: Color = pick.call("coat_women" if woman else "coat_men", 1)
+	var uniform := kind == BS.NPCKind.WATCHMAN or kind == BS.NPCKind.LICHTWACHE
+	if uniform:
+		coat = Color.html(_looks["coat_uniform"])
+	elif kind == BS.NPCKind.BOUND:
+		coat = Color.html(_looks["coat_bound"])
+	return {
+		"coat": coat, "pants": pick.call("pants", 2), "skin": pick.call("skin", 3), "hair": pick.call("hair", 4),
+		"accent": pick.call("accent", 5),
+		"height": lerpf(_looks["height_min"], _looks["height_max"], BuildingBuilder.hash01(uid * 29 + 6)),
+		"hat": uniform or BuildingBuilder.hash01(uid * 29 + 7) < float(_looks["hat_chance"]),
+	}
+
+## Gibt es die Modelle?
+static func available() -> bool:
+	return ResourceLoader.exists(MODELS[false]) and ResourceLoader.exists(MODELS[true])
+
+## Stoffgewebe und Koernung aus Rauschen, einmal fuer alle Figuren.
+static func _shared_material() -> ShaderMaterial:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = SHADER
+		for spec: Array in [["weave", true, 0.09], ["grain", false, 0.045]]:
+			var tex := NoiseTexture2D.new()
+			tex.width = 256
+			tex.height = 256
+			tex.seamless = true
+			tex.as_normal_map = spec[1]
+			tex.bump_strength = 3.0
+			var noise := FastNoiseLite.new()
+			noise.frequency = spec[2]
+			noise.seed = 1843
+			tex.noise = noise
+			_material.set_shader_parameter(spec[0], tex)
+	return _material
+
+func setup(coat: Color, pants: Color, skin: Color, hair: Color, accent: Color, height: float = 1.0, long_hair: bool = false) -> void:
+	female = female or long_hair
+	scale = Vector3.ONE * height
+	_model = (load(MODELS[female]) as PackedScene).instantiate()
+	add_child(_model)
+	_skel = _model.find_children("*", "Skeleton3D", true, false)[0]
+	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		mi.visibility_range_end = 90.0
+		mi.material_override = _shared_material()
+		mi.set_instance_shader_parameter("coat_color", coat)
+		mi.set_instance_shader_parameter("pants_color", pants)
+		mi.set_instance_shader_parameter("skin_color", skin)
+		mi.set_instance_shader_parameter("hair_color", hair)
+		mi.set_instance_shader_parameter("accent_color", accent)
+		_meshes.append(mi)
+	set_part_visible("hut", false)
+	_hand = BoneAttachment3D.new()
+	_skel.add_child(_hand)
+	_hand.bone_name = _bone_name("hand.R")
+	# Der Knochen beginnt am Handgelenk; die Waffe liegt in der Handflaeche
+	_palm = Node3D.new()
+	_palm.position = Vector3(0, 0.06, 0)
+	_hand.add_child(_palm)
+
+## Schaltbare Teile: "hut".
+func set_part_visible(part: String, on: bool) -> void:
+	var node := _model.find_child(part, true, false) as Node3D
+	if node != null:
+		node.visible = on
+
+func set_hidden_for_dash(on: bool) -> void:
+	hidden_for_dash = on
+	for mi in _meshes:
+		mi.set_instance_shader_parameter("fade", 0.12 if on else 1.0)
+
+func set_glow(c: Color) -> void:
+	for mi in _meshes:
+		mi.set_instance_shader_parameter("glow", c)
+
+## glTF ersetzt Punkte in Knochennamen beim Import.
+func _bone_name(bone: String) -> String:
+	if _skel.find_bone(bone) >= 0:
+		return bone
+	return bone.replace(".", "_")
+
+func _bone(bone: String) -> int:
+	return _skel.find_bone(_bone_name(bone))
+
+## Dreht einen Knochen um Achsen des Modellraums, ausgehend von der Ruhelage.
+func _turn(bone: String, x: float, y: float = 0.0, z: float = 0.0) -> void:
+	var i := _bone(bone)
+	if i < 0:
+		return
+	var rest := _skel.get_bone_global_rest(i).basis.get_rotation_quaternion()
+	var delta := Quaternion.from_euler(Vector3(x, y, z))
+	var local := _skel.get_bone_rest(i).basis.get_rotation_quaternion()
+	_skel.set_bone_pose_rotation(i, local * rest.inverse() * delta * rest)
+
+func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float) -> void:
+	if _skel == null:
+		return
+	var here := global_position if is_inside_tree() else position
+	if _last_pos != Vector3.INF and dt > 0.0:
+		var moved := Vector2(here.x - _last_pos.x, here.z - _last_pos.z).length() / dt
+		_speed = lerpf(_speed, moved if moved < 20.0 else 0.0, minf(1.0, dt * 10.0))
+	_last_pos = here
+	if down:
+		rotation = Vector3(deg_to_rad(-88.0), 0, 0)
+		position = Vector3(0, 0.14, 0)
+		pose_down()
+		return
+	position = Vector3.ZERO
+	var t := Time.get_ticks_msec() * 0.001
+	rotation = Vector3(0, 0, sin(t * 9.0) * 0.12 if dazed else 0.0)
+	var run := clampf((_speed - 2.2) / 2.0, 0.0, 1.0)
+	_phase = fmod(_phase + dt * _speed / lerpf(STRIDE_WALK, STRIDE_RUN, run) * TAU, TAU)
+	_attack = move_toward(_attack, 1.0 if attack else 0.0, dt * (12.0 if attack else 5.0))
+	_attack_t = _attack_t + dt if attack else (_attack_t if _attack > 0.0 else 0.0)
+	pose(_phase, clampf(_speed / 1.2, 0.0, 1.0), run, _attack, deg_to_rad(twist_deg), t, _attack_t)
+
+## Zusammengesackt: Glieder locker, Knie angewinkelt, Kopf zur Seite.
+func pose_down() -> void:
+	_model.position.y = 0.0
+	_turn("thigh.L", 0.22, 0.0, -0.10)
+	_turn("shin.L", -0.55)
+	_turn("thigh.R", 0.04, 0.0, 0.14)
+	_turn("shin.R", -0.10)
+	_turn("upperarm.L", 0.12, 0.0, -0.55)
+	_turn("forearm.L", 0.5)
+	_turn("upperarm.R", -0.05, 0.0, 0.35)
+	_turn("forearm.R", 0.2)
+	_turn("fingers.L", 0.0, 0.0, 0.4)
+	_turn("fingers.R", 0.0, 0.0, -0.4)
+	_turn("spine", 0.0, 0.08)
+	_turn("chest", -0.04)
+	_turn("head", 0.05, 0.6)
+	for tag: String in ["FL", "FR", "BL", "BR"]:
+		_turn("skirt." + tag, 0.0)
+
+## Haltung: phase = Gangperiode, walk/run/attack = Anteile 0..1, strike_t = Sekunden seit Schlagbeginn.
+func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0.0, t: float = 0.0,
+		strike_t: float = 1.0) -> void:
+	var breathe := sin(t * 1.7) * (1.0 - walk)
+	var swing := lerpf(0.5, 0.85, run) * walk * (0.7 if female else 1.0)
+	# Schlag: ausholen (bis 0,14 s), dann durchziehen
+	var strike := smoothstep(0.12, 0.26, strike_t)
+	for side: Array in [["L", 0.0, -1.0], ["R", PI, 1.0]]:
+		var s: String = side[0]
+		var p: float = phase + side[1]
+		var out: float = side[2]
+		var leg := sin(p) * swing
+		# Knie beugt beim Vorschwingen
+		var knee := -(maxf(0.0, cos(p)) * lerpf(0.9, 1.7, run) * (0.45 if female else 1.0) + 0.05) * walk
+		_turn("thigh." + s, leg)
+		_turn("shin." + s, knee)
+		_turn("foot." + s, -(leg + knee) * 0.5)
+		_turn("skirt.F" + s, maxf(leg, 0.0) * 0.95 + minf(leg, 0.0) * 0.15)
+		_turn("skirt.B" + s, minf(leg, 0.0) * 0.95 + maxf(leg, 0.0) * 0.15)
+		var arm := -sin(p) * swing * lerpf(0.7, 1.0, run)
+		var elbow := lerpf(0.18, 1.45, run) + maxf(0.0, -sin(p)) * 0.25 * walk
+		var spread := out * ((0.13 if female else 0.06) + breathe * 0.008)
+		var grip := lerpf(0.35, 1.0, run)
+		if attack > 0.0:
+			if s == "R":
+				arm = lerpf(arm, lerpf(-0.7, 1.55, strike), attack)
+				elbow = lerpf(elbow, lerpf(1.9, 0.25, strike), attack)
+				spread = lerpf(spread, lerpf(0.55, -0.15, strike), attack)
+				grip = lerpf(grip, 1.45, attack)
+			else:
+				arm = lerpf(arm, lerpf(0.9, 0.35, strike), attack)
+				elbow = lerpf(elbow, 1.6, attack)
+				grip = lerpf(grip, 1.45, attack)
+		_turn("upperarm." + s, arm, 0.0, spread)
+		_turn("forearm." + s, elbow)
+		_turn("fingers." + s, 0.0, 0.0, -out * grip)
+		_turn("thumb." + s, -grip * 0.3, 0.0, -out * grip * 0.35)
+	var body_turn := lerpf(-0.45, 0.4, strike) * attack
+	_turn("hips", 0.0, sin(phase) * 0.08 * walk + body_turn * 0.3)
+	_turn("spine", -0.05 * walk - 0.22 * run - 0.12 * attack * strike + breathe * 0.012,
+		twist * 0.5 - sin(phase) * 0.08 * walk + body_turn * 0.4)
+	_turn("chest", breathe * 0.015, twist * 0.5 + body_turn * 0.4)
+	_turn("head", 0.05 * run, sin(t * 0.31) * 0.12 * (1.0 - walk) - body_turn * 0.8)
+	var bob := (absf(cos(phase)) - 0.6) * lerpf(0.035, 0.08, run) * walk
+	_model.position.y = bob
+
+func hand_world() -> Vector3:
+	return _palm.global_position if _palm.is_inside_tree() else Vector3.ZERO

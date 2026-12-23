@@ -128,11 +128,11 @@ func _ready() -> void:
 		director.player = self
 	set_camera_mode(game.campaign.camera_mode as BS.CameraMode if game != null else BS.CameraMode.THIRD_PERSON, true)
 
-## Aussehen: Johanne (0) oder Jakob (1) als Platzhalter in der Dienstjacke der Gasgesellschaft.
+## Aussehen: Johanne (0) oder Jakob (1) in der Dienstjacke der Gasgesellschaft.
 func apply_look() -> void:
 	if body != null:
 		body.queue_free()
-	body = PlaceholderBody.new()
+	body = FigureBody.new()
 	var preset := game.campaign.appearance_preset if game != null else 0
 	var hair := Color8(34, 24, 18) if preset == 1 else Color8(78, 44, 28)
 	body.setup(Color8(44, 54, 70), Color8(34, 32, 34), Color8(232, 200, 180), hair, Color8(150, 10, 18), 1.02 if preset == 1 else 0.96, preset != 1)
