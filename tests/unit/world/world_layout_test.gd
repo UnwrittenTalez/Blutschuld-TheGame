@@ -43,3 +43,34 @@ func test_same_seed_gives_same_layout() -> void:
 	assert_int(again.boxes.size()).is_equal(_layout.boxes.size())
 	for i in [0, 500, 1659]:
 		assert_object(again.boxes[i].r).is_equal(_layout.boxes[i].r)
+
+## Referenz ohne Abkuerzungen: jede Sichtlinie gegen jeden Kasten.
+func _plain_nearest(p: Vector2) -> int:
+	var best := -1
+	var best_d := 6000.0
+	for i in _layout.nodes.size():
+		var d := p.distance_to(_layout.nodes[i])
+		var free := true
+		for bx in _layout.boxes:
+			if bx.solid and WorldLayout.segment_hits_rect(p, _layout.nodes[i], bx.r, 25.0):
+				free = false
+				break
+		if d < best_d and free:
+			best_d = d
+			best = i
+	if best >= 0:
+		return best
+	best = 0
+	for i in _layout.nodes.size():
+		if p.distance_to(_layout.nodes[i]) < p.distance_to(_layout.nodes[best]):
+			best = i
+	return best
+
+func test_nearest_node_matches_exhaustive_search() -> void:
+	var mismatches := 0
+	for x in range(-9000, 9001, 1500):
+		for y in range(-9000, 9001, 1500):
+			var p := Vector2(x + 37.0, y - 53.0)
+			if _layout.nearest_node(p) != _plain_nearest(p):
+				mismatches += 1
+	assert_int(mismatches).is_equal(0)

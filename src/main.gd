@@ -310,8 +310,19 @@ func _perf(director: NightDirector) -> void:
 		RenderingServer.viewport_set_measure_render_time(vp, true)
 		var sums := [0.0, 0.0, 0.0, 0.0]
 		var start := Time.get_ticks_usec()
+		# Ausreisser: laengstes Bild, Bilder ueber 40 ms, laengste Skriptzeit eines Physiktakts
+		var clock := PerfClock.new()
+		add_child(clock)
+		var last := start
+		var worst := 0.0
+		var slow := 0
 		for i in 600:
 			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			var frame_ms := (now - last) / 1000.0
+			last = now
+			worst = maxf(worst, frame_ms)
+			slow += int(frame_ms > 40.0)
 			sums[0] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 			sums[1] += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 			sums[2] += RenderingServer.viewport_get_measured_render_time_cpu(vp)
@@ -319,6 +330,8 @@ func _perf(director: NightDirector) -> void:
 		print("BS_PERF_TEILE prozess=%.2f physik=%.2f render_cpu=%.2f gpu=%.2f" % [sums[0] / 600, sums[1] / 600, sums[2] / 600, sums[3] / 600])
 		print("BS_PERF ", spot, " ms=", snappedf((Time.get_ticks_usec() - start) / 600000.0, 0.01),
 			" aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		print("BS_PERF_SPITZEN laengstes_bild=%.1f ueber40ms=%d laengster_takt_skripte=%.1f takte=%d" % [worst, slow, clock.worst_ms, clock.ticks])
+		clock.queue_free()
 	get_tree().quit()
 
 ## Gesicht nah, draussen und in der Praxis, mit und ohne Nachtsicht-Licht (Belichtung pruefen).

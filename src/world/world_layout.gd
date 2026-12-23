@@ -135,10 +135,16 @@ static func segment_hits_rect(a: Vector2, b: Vector2, r: Rect2, pad: float) -> b
 
 ## Freie Sichtlinie zwischen a und b.
 func los(a: Vector2, b: Vector2, pad: float = 0.0, all_solids: bool = false) -> bool:
+	# Umriss der Strecke: Kaesten ausserhalb werden ohne genaue Pruefung uebergangen
+	var lo := a.min(b) - Vector2(pad, pad)
+	var hi := a.max(b) + Vector2(pad, pad)
 	for bx in boxes:
 		if not (bx.solid if all_solids else bx.blocks_sight):
 			continue
-		if segment_hits_rect(a, b, bx.r, pad):
+		var r := bx.r
+		if r.position.x > hi.x or r.position.y > hi.y or r.position.x + r.size.x < lo.x or r.position.y + r.size.y < lo.y:
+			continue
+		if segment_hits_rect(a, b, r, pad):
 			return false
 	return true
 
@@ -194,16 +200,17 @@ func find_portal(id: String) -> Dictionary:
 
 ## Naechster Wegknoten, bevorzugt mit freier Linie.
 func nearest_node(p: Vector2) -> int:
-	var best := -1
-	var best_d := 6000.0
+	# Nach Entfernung sortiert: die erste freie Linie gewinnt, meist nach ein bis drei Pruefungen
+	var near: Array[Vector2] = []
 	for i in nodes.size():
 		var d := p.distance_to(nodes[i])
-		if d < best_d and los(p, nodes[i], 25.0, true):
-			best_d = d
-			best = i
-	if best >= 0:
-		return best
-	best = 0
+		if d < 6000.0:
+			near.append(Vector2(d, i))
+	near.sort()
+	for c in near:
+		if los(p, nodes[int(c.y)], 25.0, true):
+			return int(c.y)
+	var best := 0
 	for i in nodes.size():
 		if p.distance_to(nodes[i]) < p.distance_to(nodes[best]):
 			best = i
