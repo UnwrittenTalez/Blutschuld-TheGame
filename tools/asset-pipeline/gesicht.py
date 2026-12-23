@@ -10,7 +10,7 @@ import numpy as np
 # Gesichtstypen: Kiefer, Nase, Brauen, Kinn, Lippen, Wangen, Alter
 FACES = [
     {"jaw": 1.00, "nose": 1.00, "brow": 1.0, "chin": 1.0, "lips": 1.00, "cheek": 1.0, "age": 0.0, "width": 1.00, "long": 1.00},
-    {"jaw": 1.28, "nose": 1.28, "brow": 1.6, "chin": 1.5, "lips": 0.78, "cheek": 0.6, "age": 0.35, "width": 1.09, "long": 0.95},
+    {"jaw": 1.13, "nose": 1.30, "brow": 1.7, "chin": 1.3, "lips": 0.76, "cheek": 0.7, "age": 0.45, "width": 1.045, "long": 0.95},
     {"jaw": 0.78, "nose": 0.74, "brow": 0.7, "chin": 0.70, "lips": 1.28, "cheek": 1.45, "age": 0.0, "width": 0.92, "long": 1.05},
     {"jaw": 1.02, "nose": 1.36, "brow": 1.2, "chin": 1.0, "lips": 0.70, "cheek": 1.7, "age": 1.0, "width": 0.96, "long": 1.07}]
 
@@ -117,7 +117,7 @@ def _paint(p, female, variant, hairline):
         hair += 0.62 * _ns((x - 0.062) / 0.006) * _ns((z - 1.628) / 0.014) * _ns((1.700 - z) / 0.01) * _ng(y, 0.022, 0.016) * (0.7 + 0.6 * grain)
     # weicher Haaransatz unter dem modellierten Haar
     h = hairline(p, female)
-    hair += (0.55 if female else 0.80) * _ns((h + (0.006 if female else 0.011)) / (0.009 if female else 0.015))
+    hair += (0.70 if female else 0.80) * _ns((h + (0.013 if female else 0.011)) / (0.018 if female else 0.015))
     return np.clip(np.stack([dark, red, hair], axis=1), 0.0, 1.0)
 
 

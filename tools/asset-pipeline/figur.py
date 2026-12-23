@@ -98,11 +98,14 @@ def coat_tails(schoss):
         p = schoss.verts[i]
         k = smooth((0.95 - p.z) / 0.25)
         a = math.atan2(p.y, p.x)
-        fold = math.sin(a * 11 + 1.3 * math.sin(a * 3))
+        fold = math.sin(a * 9 + 1.3 * math.sin(a * 3))
         back = smooth(-math.sin(a) * 1.5 + 0.4)
-        p.x *= 1.0 + 0.05 * k * fold * back
-        p.y *= 1.0 + 0.07 * k * fold * back
-        shade = 1.0 - 0.22 * k * back * (0.5 - 0.5 * fold)
+        deep = 0.45 + 0.55 * back
+        p.x *= 1.0 + 0.085 * k * fold * deep
+        p.y *= 1.0 + 0.115 * k * fold * deep
+        # Saum haengt ungleich
+        p.z += 0.022 * smooth((0.72 - p.z) / 0.16) * math.sin(a * 5 + 1.0)
+        shade = 1.0 - 0.30 * k * deep * (0.5 - 0.5 * fold)
         schoss.colors[i] = (shade, shade, shade)
 
 
@@ -182,9 +185,9 @@ def shawl(part):
 def long_hair(part):
     """Offenes Haar bis zwischen die Schultern: gewellte Straehnen mit Schattenfurchen, Spitzen ungleich lang."""
     # z, mitte y, halbe Breite, halbe Tiefe
-    prof = [(1.700, -0.070, 0.070, 0.035), (1.660, -0.084, 0.080, 0.034), (1.620, -0.092, 0.084, 0.033),
-            (1.580, -0.092, 0.082, 0.031), (1.540, -0.092, 0.086, 0.030), (1.500, -0.100, 0.092, 0.029),
-            (1.460, -0.108, 0.096, 0.028), (1.415, -0.120, 0.090, 0.025), (1.370, -0.128, 0.080, 0.022),
+    prof = [(1.700, -0.066, 0.070, 0.036), (1.660, -0.078, 0.080, 0.036), (1.620, -0.080, 0.082, 0.038),
+            (1.580, -0.072, 0.074, 0.038), (1.540, -0.068, 0.072, 0.038), (1.500, -0.078, 0.084, 0.036),
+            (1.460, -0.098, 0.094, 0.032), (1.415, -0.118, 0.090, 0.026), (1.370, -0.128, 0.080, 0.022),
             (1.335, -0.128, 0.060, 0.016), (1.300, -0.128, 0.040, 0.010)]
     rows, n = [], 56
     for k, (z, y, rx, ry) in enumerate(prof):
@@ -239,7 +242,7 @@ def hat_woman(part):
             pleat = math.sin(math.radians(256 * i / (n - 1)) * 17)
             rr = r * (1.0 + (0.035 * pleat if k in (1, 2, 3) else 0.008 * pleat))
             shade = 0.86 + 0.14 * pleat if k in (1, 2, 3) else 1.0
-            row.append(part.vert((math.cos(a) * rr * 0.92, y, 1.668 + math.sin(a) * rr * 1.06), H, (shade,) * 3))
+            row.append(part.vert((math.cos(a) * rr * 0.92, y, 1.668 + math.sin(a) * rr * 1.10), H, (shade,) * 3))
         rows.append(row)
     part.grid(rows, "coat", closed=False)
     part.loft([((0, -0.140, 1.668), 0.034, 0.038, H), ((0, -0.150, 1.668), 0.004, 0.004, H)], "coat", 24)
@@ -249,13 +252,13 @@ def hat_woman(part):
         for i in range(n):
             a = math.radians(-38 + 256 * i / (n - 1))
             wave = math.sin(math.radians(256 * i / (n - 1)) * 27)
-            row.append(part.vert((math.cos(a) * r * 0.92, y + 0.004 * wave * (k == 2), 1.668 + math.sin(a) * r * 1.06), H,
+            row.append(part.vert((math.cos(a) * r * 0.92, y + 0.004 * wave * (k == 2), 1.668 + math.sin(a) * r * 1.10), H,
                                  (0.88 + 0.12 * wave,) * 3))
         frill.append(row)
     part.grid(frill, "coat2", closed=False)
     band = []
     for y, r in ((-0.086, 0.0985), (-0.066, 0.108)):
-        band.append([part.vert((math.cos(a) * r * 0.92, y, 1.668 + math.sin(a) * r * 1.06), H, (1.0,) * 3)
+        band.append([part.vert((math.cos(a) * r * 0.92, y, 1.668 + math.sin(a) * r * 1.10), H, (1.0,) * 3)
                      for a in (math.radians(-38 + 256 * i / 36) for i in range(37))])
     part.grid(band, "accent", closed=False)
     for sx in (-1, 1):  # Kinnbaender und Schleife

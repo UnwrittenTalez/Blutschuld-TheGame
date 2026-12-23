@@ -51,6 +51,12 @@ var gun_load := false
 var bitten := false
 ## Leiche auf der Schulter (Besitzer) bzw. selbst getragen.
 var carrying := false
+## Haltung beim Trinken: Oberarm, Ellbogen, Abspreizen (nach innen), Vorbeuge, Kopfneigung.
+const DRINK_POSE: PackedFloat32Array = [0.40, 2.0, 0.55, -0.40, 0.0]
+## So weit rueckt die Figur beim Biss an das Opfer (nur Darstellung), damit der Mund am Hals liegt.
+const DRINK_STEP := 0.42
+## Beim Fern- und Rattenbiss bleibt die Figur, wo sie steht.
+var embrace := true
 ## Oberarm vor/zurueck, Ellbogen, Abspreizen des rechten Arms beim Tragen (Hand an den Beinen der Leiche).
 const CARRY_ARM := Vector3(-0.3, 2.0, -0.6)
 var carried := false
@@ -483,9 +489,9 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		spread = lerpf(spread, -out * 0.2, _load_w)
 		grip = lerpf(grip, 1.45, maxf(_aim_w, _load_w))
 		# Trinken: das Opfer mit beiden Armen umfassen
-		arm = lerpf(arm, 1.25, _drink_w)
-		elbow = lerpf(elbow, 1.15, _drink_w)
-		spread = lerpf(spread, -out * 0.12, _drink_w)
+		arm = lerpf(arm, DRINK_POSE[0], _drink_w)
+		elbow = lerpf(elbow, DRINK_POSE[1], _drink_w)
+		spread = lerpf(spread, -out * DRINK_POSE[2], _drink_w)
 		# Gebissen: Arme haengen schlaff, Knie geben nach
 		arm = lerpf(arm, -0.12, _bitten_w)
 		elbow = lerpf(elbow, 0.25, _bitten_w)
@@ -508,14 +514,15 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		_turn("thumb." + s, -grip * 0.3, 0.0, -out * grip * 0.35)
 	var body_turn := lerpf(-0.45, 0.4, strike) * attack
 	_turn("hips", 0.0, sin(phase) * 0.08 * walk + body_turn * 0.3)
-	var lean := -0.28 * _drink_w + 0.16 * _bitten_w + 0.3 * _flinch - 0.1 * _guard_w
+	var lean := DRINK_POSE[3] * _drink_w + 0.16 * _bitten_w + 0.3 * _flinch - 0.1 * _guard_w
 	_turn("spine", -0.05 * walk - 0.22 * run - 0.12 * attack * strike + breathe * 0.012 + lean,
 		twist * 0.5 - sin(phase) * 0.08 * walk + body_turn * 0.4)
 	_turn("chest", breathe * 0.015, twist * 0.5 + body_turn * 0.4)
-	_turn("head", 0.05 * run - 0.42 * _drink_w + 0.45 * _bitten_w + 0.28 * _flinch - 0.12 * _guard_w,
+	_turn("head", 0.05 * run + DRINK_POSE[4] * _drink_w + 0.45 * _bitten_w + 0.28 * _flinch - 0.12 * _guard_w,
 		sin(t * 0.31) * 0.12 * (1.0 - walk) * (1.0 - _bitten_w) - body_turn * 0.8, 0.4 * _bitten_w - 0.18 * _drink_w)
 	var bob := (absf(cos(phase)) - 0.6) * lerpf(0.035, 0.08, run) * walk
 	_model.position.y = bob
+	_model.position.z = -DRINK_STEP * _drink_w * float(embrace)
 	_place_item()
 
 func hand_world() -> Vector3:

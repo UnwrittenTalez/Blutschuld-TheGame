@@ -290,6 +290,8 @@ func _motion_shots(director: NightDirector) -> void:
 		await get_tree().physics_frame
 	view.call(1.8, 130.0, 3.0)
 	await _shot("p5_tragen")
+	view.call(1.8, -40.0, 2.6)
+	await _shot("p5_tragen_vorn")
 	print("BS_SHOT traegt=", player.carrying != null)
 	get_tree().quit()
 

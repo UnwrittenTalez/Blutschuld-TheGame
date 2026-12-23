@@ -348,6 +348,7 @@ func _animate_body(dt: float) -> void:
 		fig.guard = is_blocking()
 		fig.drinking = director != null and director.phase == BS.Phase.KISS
 		fig.carrying = carrying != null
+		fig.embrace = director != null and director.kiss_method != NightDirector.Feed.REMOTE and director.kiss_method != NightDirector.Feed.RAT
 		fig.gun_aim = pistol_show_t > 0.0 and reload_t <= 0.0
 		fig.gun_load = reload_t > 0.0
 	body.animate(dt, attack_anim_t > 0.0 or heavy_wind_t > 0.0, stagger_t > 0.0, false, twist)
@@ -447,7 +448,8 @@ func _tick_carry() -> void:
 	if not is_instance_valid(carrying) or carrying.state != BS.NPCState.CARRIED:
 		carrying = null
 		return
-	carrying.global_position = global_position + Vector3(0, 0.7, 0) + global_transform.basis.z * 0.1
+	# leicht nach vorn, damit die Beine der Leiche vor der Brust haengen und nicht im Traeger stecken
+	carrying.global_position = global_position + Vector3(0, 0.7, 0) - global_transform.basis.z * 0.12
 	carrying.rotation = rotation
 
 # ---------------------------------------------------------------- Abfragen

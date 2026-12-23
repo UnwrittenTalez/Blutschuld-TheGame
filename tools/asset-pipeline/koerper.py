@@ -112,7 +112,7 @@ def hairline_np(p, female):
         line -= 0.075 * _ng(s, 0.0, 0.36)
     else:
         line -= 0.064 * _ng(s, 0.30, 0.11) * _ns((np.abs(p[:, 0]) - 0.052) / 0.012)
-    return p[:, 2] - line + 0.0025 * np.sin(p[:, 0] * 190.0 + p[:, 1] * 80.0) * _ns(s / 0.5)
+    return p[:, 2] - line + (0.0006 if female else 0.0025) * np.sin(p[:, 0] * 190.0 + p[:, 1] * 80.0) * _ns(s / 0.5)
 
 
 def _strands(p):
@@ -256,7 +256,7 @@ def make_trousers(part, female, torso_w):
 
 def _sleeves(f, sh, female, puff=1.0):
     k = 0.86 if female else 1.0
-    drop = 0.030 if female else 0.0
+    drop = 0.012 if female else 0.0
     for s, sx in (("L", -1), ("R", 1)):
         ua, fa = "upperarm." + s, "forearm." + s
 
@@ -286,7 +286,8 @@ def _jacket_folds(sh):
         d = d + 0.0030 * np.sin(z * 150 + 2.2 * np.sin(x * 45 + y * 30)) * _ng(z, 1.085, 0.050) * (1.0 - arm)
         # Rueckennaht
         d = d + 0.0016 * _ng(x, 0.0, 0.003) * _ns((-y - 0.03) / 0.03)
-        return d
+        # Aermel enden gerade unter dem Aufschlag
+        return np.maximum(d, 0.892 - z)
     return fold
 
 
@@ -327,17 +328,17 @@ def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0, waist=False):
     emit(part, form, "coat", 0.0052, 6500, None, 0.55)
 
     def half(z):
-        return max((z - 1.150) * 0.225, 0.0015)
+        return min(max((z - 1.150) * 0.225, 0.0015), 0.056)
 
     def chest_w(z):
         return torso_w(Vector((0, 0, z)))
     # ein Stueck, damit die Hemdbrust keine Stufen wirft
-    shirt = [[(-half(z) + 2 * half(z) * i / 10, z) for i in range(11)] for z in (1.155 + k * 0.0190 for k in range(17))]
+    shirt = [[(-half(z) + 2 * half(z) * i / 10, z) for i in range(11)] for z in (1.155 + k * 0.0208 for k in range(17))]
     drape(part, form, "coat2", shirt, chest_w(1.36), 0.0030)
     # Weste unter dem Rock, Knopfleiste und Falte im Hemd
     for sx in (-1, 1):
-        vest = [[(sx * (max((z - 1.270) * 0.30, 0.0) * (1 - i / 6) + half(z) * i / 6), z) for i in range(7)]
-                for z in (1.155 + k * 0.0222 for k in range(12))]
+        vest = [[(sx * (half(z) * smooth((z - 1.270) / 0.175) * (1 - i / 6) + half(z) * i / 6), z) for i in range(7)]
+                for z in (1.155 + k * 0.0242 for k in range(13))]
         drape(part, form, "pants", vest, chest_w(1.24), 0.0048, (2.3, 2.1, 1.9))
         fold = [[(sx * 0.0085, z), (sx * 0.0105, z)] for z in (1.300 + k * 0.022 for k in range(7))]
         drape(part, form, "coat2", fold, chest_w(1.38), 0.0038, (0.72, 0.72, 0.72))
@@ -400,16 +401,16 @@ def make_bodice(part, sh, torso_w):
         part.blob((0, y + 0.001, z), 0.0058, 0.0036, 0.0058, "accent", chest_w(z), 10, 6)
     # weisser Kragen mit zwei Spitzen und Brosche
     # hoch geschlossener Ausschnitt aus Kleiderstoff, darueber ein schmaler weisser Rand
-    part.loft([((0, -0.008, 1.466), 0.066, 0.068, one("chest")), ((0, -0.007, 1.520), 0.050, 0.052, one("neck")),
-               ((0, -0.007, 1.546), 0.047, 0.050, one("neck"))], "coat", 40, False, False)
-    part.loft([((0, -0.007, 1.542), 0.0485, 0.0515, one("neck")), ((0, -0.007, 1.558), 0.0490, 0.0520, one("neck"))],
+    part.loft([((0, -0.008, 1.466), 0.066, 0.068, one("chest")), ((0, -0.007, 1.505), 0.050, 0.052, one("neck")),
+               ((0, -0.007, 1.528), 0.047, 0.050, one("neck"))], "coat", 40, False, False)
+    part.loft([((0, -0.007, 1.524), 0.0485, 0.0515, one("neck")), ((0, -0.007, 1.542), 0.0490, 0.0520, one("neck"))],
               "coat2", 40, False, False)
     for sx in (-1, 1):
         rows = [[(sx * (0.004 + (w - 0.004) * i / 5), z) for i in range(6)] for z, w in
-                ((1.412, 0.008), (1.432, 0.036), (1.452, 0.056), (1.470, 0.058))]
-        drape(part, form, "coat2", rows, chest_w(1.44), 0.0045)
-    y = _front(form, 0.0, 1.458)
-    part.blob((0, y + 0.008, 1.458), 0.011, 0.007, 0.013, "brass", one("chest"), 14, 8)
+                ((1.444, 0.006), (1.458, 0.030), (1.474, 0.046), (1.490, 0.048))]
+        drape(part, form, "coat2", rows, chest_w(1.47), 0.0045)
+    y = _front(form, 0.0, 1.478)
+    part.blob((0, y + 0.006, 1.478), 0.011, 0.007, 0.013, "brass", one("chest"), 14, 8)
     part.loft([((0, 0.000, 1.052), 0.116, 0.092, torso_w, 2.3), ((0, 0.001, 1.092), 0.117, 0.093, torso_w, 2.3)],
               "accent", 48, False, False)
 
