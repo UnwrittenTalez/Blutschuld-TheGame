@@ -16,7 +16,7 @@
 	"height_min": 0.9,
 	"height_max": 1.04,
 	"height_woman": 0.95,
-	"spawn_defaults": {"coat": "95959f", "shirt": "aaaab3", "pants": "30303f", "skin": "dabcaa", "hair": "302721", "accent": "c42630", "cap": "272727",
+	"spawn_defaults": {"coat": "95959f", "shirt": "aaaab3", "pants": "30303f", "skin": "dabcaa", "hair": "302721", "accent": "2a2628", "cap": "272727",
 		"height": 1.0, "long_hair": false, "long_coat": false, "hat": "", "shawl": false, "band": "", "eyes": ""},
 	"kinds": {
 		"bound_hof": {"dress": false, "coat": "223428", "shirt": "aa8c46", "pants": "beb8aa", "long_coat": true, "hat": "hut", "cap": "141416"},

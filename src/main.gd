@@ -79,6 +79,8 @@ func _ready() -> void:
 		_combat_shots(director)
 	elif "--bs-motion-shots" in args:
 		_motion_shots(director)
+	elif "--bs-perf" in args:
+		_perf(director)
 	elif "--bs-night-shots" in args:
 		_night_shots(director)
 	elif "--bs-city-shots" in args:
@@ -285,6 +287,24 @@ func _motion_shots(director: NightDirector) -> void:
 	view.call(1.8, 130.0, 3.0)
 	await _shot("p5_tragen")
 	print("BS_SHOT traegt=", player.carrying != null)
+	get_tree().quit()
+
+## Mittlere Bildzeit an festen Standorten (je 600 Bilder ohne VSync).
+func _perf(director: NightDirector) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	player.game.new_campaign(BS.Imprint.HELFER, 1)
+	director.start_night()
+	director.banner_queue.clear()
+	director.game_minute = 22.5 * 60.0
+	for spot: Vector2 in [Vector2(1500, 3800), Vector2(2600, 1500), Vector2(-5200, -7000)]:
+		player.place_at(spot, 0.0)
+		for i in 240:
+			await get_tree().process_frame
+		var start := Time.get_ticks_usec()
+		for i in 600:
+			await get_tree().process_frame
+		print("BS_PERF ", spot, " ms=", snappedf((Time.get_ticks_usec() - start) / 600000.0, 0.01),
+			" aufrufe=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()
 
 func _shot(n: String) -> void:
