@@ -10,7 +10,7 @@ import numpy as np
 # Gesichtstypen: Kiefer, Nase, Brauen, Kinn, Lippen, Wangen, Alter
 FACES = [
     {"jaw": 1.00, "nose": 1.00, "brow": 1.0, "chin": 1.0, "lips": 1.00, "cheek": 1.0, "age": 0.0, "width": 1.00, "long": 1.00},
-    {"jaw": 1.13, "nose": 1.30, "brow": 1.7, "chin": 1.3, "lips": 0.76, "cheek": 0.7, "age": 0.45, "width": 1.045, "long": 0.95},
+    {"jaw": 1.08, "nose": 1.30, "brow": 1.7, "chin": 1.3, "lips": 0.76, "cheek": 0.7, "age": 0.45, "width": 1.045, "long": 0.95},
     {"jaw": 0.78, "nose": 0.74, "brow": 0.7, "chin": 0.70, "lips": 1.28, "cheek": 1.45, "age": 0.0, "width": 0.92, "long": 1.05},
     {"jaw": 1.02, "nose": 1.36, "brow": 1.2, "chin": 1.0, "lips": 0.70, "cheek": 1.7, "age": 1.0, "width": 0.96, "long": 1.07}]
 
@@ -86,7 +86,7 @@ def _paint(p, female, variant, hairline):
     # Augen: Lidfalte, Wimpernschatten, Ringe
     ex = (x - 0.031) / 0.0165
     eye = np.clip(1.0 - ex ** 2, 0.0, 1.0)
-    dark += 0.34 * _ng(z, 1.6705 + 0.0078 * eye, 0.0011) * _ns(eye * 3) * front
+    dark += 0.34 * _ng(z, 1.6696 + 0.0068 * eye, 0.0011) * _ns(eye * 3) * front
     dark += (0.20 if female else 0.10) * _ng(z, 1.6712, 0.0030) * _ng(x, 0.031, 0.013) * front
     dark += (0.06 + 0.20 * v["age"]) * _ng(z, 1.6545 - 0.002 * eye, 0.0022) * _ng(x, 0.030, 0.012) * front
     # Schatten unter Nase und Unterlippe, Nasenfluegel
@@ -117,7 +117,13 @@ def _paint(p, female, variant, hairline):
         hair += 0.62 * _ns((x - 0.062) / 0.006) * _ns((z - 1.628) / 0.014) * _ns((1.700 - z) / 0.01) * _ng(y, 0.022, 0.016) * (0.7 + 0.6 * grain)
     # weicher Haaransatz unter dem modellierten Haar
     h = hairline(p, female)
-    hair += (0.70 if female else 0.80) * _ns((h + (0.013 if female else 0.011)) / (0.018 if female else 0.015))
+    reach = 0.012 if female else 0.019
+    hair += (0.70 if female else 0.82) * _ns((h + reach) / (reach + 0.004)) * (0.94 + 0.12 * grain)
+    if not female and variant == 3:
+        # Bartansatz: laeuft ueber die Kante des modellierten Vollbarts hinaus
+        edge = np.where(x < 0.040, 1.6150 - 1.5 * x * x, 1.6126 + (x - 0.040) * 1.4)
+        lipfree = 1.0 - _ng(x, 0.0, 0.026) * _ng(z, 1.601, 0.0100)
+        hair += 0.78 * _ns((edge + 0.008 - z) / 0.016) * _ns((z - 1.565) / 0.02) * _ns((y - 0.0) / 0.03) * lipfree * (0.7 + 0.6 * grain)
     return np.clip(np.stack([dark, red, hair], axis=1), 0.0, 1.0)
 
 

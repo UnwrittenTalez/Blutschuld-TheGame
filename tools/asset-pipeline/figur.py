@@ -98,13 +98,13 @@ def coat_tails(schoss):
         p = schoss.verts[i]
         k = smooth((0.95 - p.z) / 0.25)
         a = math.atan2(p.y, p.x)
-        fold = math.sin(a * 9 + 1.3 * math.sin(a * 3))
+        fold = math.sin(a * 7 + 1.7 * math.sin(a * 2 + 0.6))
         back = smooth(-math.sin(a) * 1.5 + 0.4)
         deep = 0.45 + 0.55 * back
         p.x *= 1.0 + 0.085 * k * fold * deep
         p.y *= 1.0 + 0.115 * k * fold * deep
         # Saum haengt ungleich
-        p.z += 0.022 * smooth((0.72 - p.z) / 0.16) * math.sin(a * 5 + 1.0)
+        p.z += 0.007 * smooth((0.72 - p.z) / 0.16) * math.sin(a * 3 + 1.0)
         shade = 1.0 - 0.30 * k * deep * (0.5 - 0.5 * fold)
         schoss.colors[i] = (shade, shade, shade)
 
@@ -137,23 +137,29 @@ def cap_flat(part):
     f.add(profile([(1.722, -0.008, 0.089, 0.106, 2.0), (1.752, -0.009, 0.090, 0.108, 2.0), (1.772, -0.012, 0.099, 0.117, 2.2),
                    (1.790, -0.016, 0.094, 0.110, 2.2), (1.804, -0.018, 0.060, 0.072, 2.0)], 0.008), H)
     f.folds.append(lambda p, d: d + 0.0016 * np.sin(np.arctan2(p[:, 1], p[:, 0]) * 9) * np.clip((p[:, 2] - 1.760) / 0.02, 0, 1))
-    emit(part, f, "coat", 0.0032, 1400, lambda p: np.where(p[:, 2:3] < 1.746, 0.55, 1.0) * np.ones((1, 3)), 0.3)
+    emit(part, f, "coat", 0.0026, 3600, lambda p: np.where(p[:, 2:3] < 1.746, 0.55, 1.0) * np.ones((1, 3)), 0.3)
     _peak(part, 1.733, 0.090, 0.104, 0.052, 0.014, H)
 
 
 def _peak(part, z, rx, ry, depth, drop, w):
     """Schirm: Bogen vor der Stirn, nach vorn und zu den Seiten abfallend."""
-    rows = []
-    for k in range(5):
-        t = k / 4
-        row = []
-        for i in range(21):
-            a = math.radians(28 + 124 * i / 20)
-            out = depth * t * math.sin(math.pi * i / 20) ** 0.55
-            row.append(part.vert((math.cos(a) * (rx + out * 0.35), -0.008 + math.sin(a) * (ry + out),
-                                  z - drop * t - 0.008 * t * math.cos(a) ** 2), w, (0.9, 0.9, 0.9)))
-        rows.append(row)
-    part.grid(rows, "leather", closed=False)
+    def rows(lower):
+        out_rows = []
+        for k in range(5):
+            t = k / 4
+            row = []
+            for i in range(21):
+                a = math.radians(28 + 124 * i / 20)
+                out = depth * t * math.sin(math.pi * i / 20) ** 0.55
+                row.append(part.vert((math.cos(a) * (rx + out * 0.35), -0.008 + math.sin(a) * (ry + out),
+                                      z - drop * t - 0.008 * t * math.cos(a) ** 2 - lower), w, (0.9, 0.9, 0.9)))
+            out_rows.append(row)
+        return out_rows
+    # Ober- und Unterseite, vorn durch die Kante verbunden
+    top, bottom = rows(0.0), rows(0.0045)
+    part.grid(top, "leather", closed=False)
+    part.grid(list(reversed(bottom)), "leather", closed=False)
+    part.grid([top[-1], bottom[-1]], "leather", closed=False)
 
 
 def shako(part):

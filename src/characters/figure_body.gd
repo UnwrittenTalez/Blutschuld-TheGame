@@ -57,6 +57,8 @@ const DRINK_POSE: PackedFloat32Array = [0.40, 2.0, 0.55, -0.40, 0.0]
 const DRINK_STEP := 0.42
 ## Beim Fern- und Rattenbiss bleibt die Figur, wo sie steht.
 var embrace := true
+## Wie weit die hinteren Schoesse beim Gehen nachschleppen (rad).
+const SKIRT_DRAG := 0.09
 ## Oberarm vor/zurueck, Ellbogen, Abspreizen des rechten Arms beim Tragen (Hand an den Beinen der Leiche).
 const CARRY_ARM := Vector3(-0.3, 2.0, -0.6)
 var carried := false
@@ -453,8 +455,11 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		_turn("thigh." + s, leg + 0.05 * loose, 0.0, out * 0.035 * loose)
 		_turn("shin." + s, knee - 0.11 * loose)
 		_turn("foot." + s, -(leg + knee) * 0.5 + 0.06 * loose, -out * 0.16 * idle)
-		_turn("skirt.F" + s, maxf(leg, 0.0) * 0.95 + minf(leg, 0.0) * 0.15)
-		_turn("skirt.B" + s, minf(leg, 0.0) * 0.95 + maxf(leg, 0.0) * 0.15)
+		# Schoesse folgen dem Bein, wehen beim Laufen nach hinten und wippen im Schritt
+		var flutter := sin(phase * 2.0 + out) * 0.05 * walk
+		_turn("skirt.F" + s, maxf(leg, 0.0) * 0.95 + minf(leg, 0.0) * 0.15 + flutter * 0.5, 0.0, out * 0.04 * run)
+		_turn("skirt.B" + s, minf(leg, 0.0) * 0.95 + maxf(leg, 0.0) * 0.15 - SKIRT_DRAG * walk - flutter - 0.34 * run,
+			0.0, out * 0.08 * run)
 		var arm := -sin(p) * swing * lerpf(0.7, 1.0, run)
 		var elbow := lerpf(0.30, 1.45, run) + maxf(0.0, -sin(p)) * 0.25 * walk
 		var spread := out * ((0.05 if wears_skirt() else lerpf(-0.11, 0.04, run)) + breathe * 0.008)

@@ -40,21 +40,23 @@ def head_form(female, v):
         f.add(ellipsoid((sx * 0.032 * jaw, 0.046, 1.615), (0.021, 0.026, 0.024)), H, 0.024)
     for sx in (-1, 1):
         # Kiefer: Winkel unter dem Ohr, Unterkante bis zum Kinn
-        angle = (sx * 0.052 * jaw, 0.000, 1.612)
-        f.add(cone((sx * 0.060 * jaw, -0.006, 1.655), angle, 0.014, 0.017), H, 0.016)
+        angle = (sx * 0.047 * jaw, 0.000, 1.612)
+        f.add(cone((sx * 0.056 * jaw, -0.006, 1.655), angle, 0.014, 0.017), H, 0.016)
         f.add(cone(angle, (sx * 0.017 * jaw, 0.064, 1.580), 0.017, 0.013 * chin), H, 0.016)
-        f.add(ellipsoid((sx * 0.043, 0.048, 1.647), (0.019, 0.020, 0.013 * v["cheek"])), H, 0.016)
+        f.add(ellipsoid((sx * 0.047, 0.047, 1.648), (0.019, 0.020, 0.013 * v["cheek"])), H, 0.016)
         f.add(cone((sx * 0.050, 0.064, 1.686), (sx * 0.007, 0.084, 1.688), 0.006 * brow, 0.008 * brow), H, 0.012)
+    for sx in (-1, 1):
+        f.add(ellipsoid((sx * 0.034 * (0.5 + 0.5 * jaw), 0.036, 1.626), (0.022, 0.027, 0.024)), H, 0.030)
     f.add(ellipsoid((0, 0.064, 1.583), (0.020, 0.018 * chin, 0.016)), H, 0.012)
     f.add(ellipsoid((0, 0.060, 1.604), (0.030, 0.024, 0.026)), H, 0.016)
     for sx in (-1, 1):
         f.cut(ellipsoid((sx * 0.031, 0.090, 1.668), (0.0165, 0.017, 0.0100)), 0.006)
     # Nase
     tip = (0, 0.096 + 0.005 * nose, 1.634)
-    f.add(cone((0, 0.076, 1.677), tip, 0.0056, 0.0070 * nose), H, 0.008)
-    f.add(ellipsoid(tip, (0.0086 * nose, 0.0090, 0.0078)), H, 0.005)
+    f.add(cone((0, 0.076, 1.677), tip, 0.0066, 0.0068 * nose), H, 0.010)
+    f.add(ellipsoid(tip, (0.0082 * nose, 0.0088, 0.0076)), H, 0.007)
     for sx in (-1, 1):
-        f.add(ellipsoid((sx * 0.0095 * nose, 0.090, 1.630), (0.0072 * nose, 0.0080, 0.0062)), H, 0.004)
+        f.add(ellipsoid((sx * 0.0080 * nose, 0.089, 1.630), (0.0064 * nose, 0.0078, 0.0058)), H, 0.0075)
         f.cut(ellipsoid((sx * 0.0060, 0.095, 1.6235), (0.0032, 0.0050, 0.0022)), 0.0015)
     # Lippen
     for sx in (-1, 1):
@@ -64,7 +66,7 @@ def head_form(female, v):
     f.cut(ellipsoid((0, 0.089, 1.5840), (0.016, 0.006, 0.0045)), 0.006)
     # Augenlider: Boegen auf dem Augapfel
     for sx in (-1, 1):
-        for dz, r in ((0.0078, 0.0026), (-0.0068, 0.0018)):
+        for dz, r in ((0.0063, 0.0026), (-0.0066, 0.0018)):
             pts = [(sx * (0.031 + dx), y, 1.668 + z) for dx, y, z in
                    ((-0.0140, 0.0745, 0.0), (-0.0060, 0.0790, dz), (0.0050, 0.0788, dz), (0.0140, 0.0730, 0.001))]
             for a, b in zip(pts, pts[1:]):
@@ -81,9 +83,13 @@ def head_form(female, v):
         f.add(ellipsoid((0, 0.036, 1.524), (0.008, 0.008, 0.012)), neck_w, 0.012)
     # Ohren
     for sx in (-1, 1):
-        f.add(ellipsoid((sx * 0.0765, -0.010, 1.655), (0.0075, 0.016, 0.025)), H, 0.006)
-        f.add(ellipsoid((sx * 0.0755, -0.006, 1.637), (0.0055, 0.009, 0.009)), H, 0.004)
-        f.cut(ellipsoid((sx * 0.0850, -0.006, 1.657), (0.0055, 0.008, 0.015)), 0.004)
+        f.add(ellipsoid((sx * 0.0750, -0.010, 1.655), (0.0058, 0.0165, 0.0230)), H, 0.006)
+        f.add(ellipsoid((sx * 0.0745, -0.005, 1.636), (0.0050, 0.0085, 0.0085)), H, 0.004)
+        rim = [(sx * 0.0785, -0.010 + 0.0150 * math.cos(a), 1.657 + 0.0205 * math.sin(a))
+               for a in (math.radians(d) for d in range(-20, 221, 30))]
+        for p0, p1 in zip(rim, rim[1:]):
+            f.add(cone(p0, p1, 0.0030, 0.0030), H, 0.0025)
+        f.cut(ellipsoid((sx * 0.0835, -0.007, 1.654), (0.0050, 0.0080, 0.0125)), 0.003)
     return f, s
 
 
@@ -94,7 +100,7 @@ def eyes(part):
         part.blob((sx * 0.0291, 0.0789, 1.6700), 0.0012, 0.0006, 0.0012, "eyewhite", H, 6, 4)
         # Wimpernrand
         rows = [(sx * (0.031 + dx), y, 1.668 + z) for dx, y, z in
-                ((-0.0140, 0.0752, 0.0004), (-0.0060, 0.0806, 0.0040), (0.0050, 0.0804, 0.0040), (0.0138, 0.0742, 0.0012))]
+                ((-0.0140, 0.0752, -0.0002), (-0.0060, 0.0806, 0.0027), (0.0050, 0.0804, 0.0027), (0.0138, 0.0742, 0.0006))]
         part.loft([(p, 0.0006, r, H) for p, r in zip(rows, (0.0004, 0.0011, 0.0011, 0.0004))], "hair", 6,
                   col=(0.45, 0.45, 0.45))
 
@@ -103,7 +109,7 @@ def eyes(part):
 def hairline_np(p, female):
     """> 0: dort waechst Haar (Meter ueber dem Haaransatz)."""
     s = p[:, 1] / np.maximum(np.hypot(p[:, 0], p[:, 1]), 1e-4)
-    front = 1.690 + ((1.726 if female else 1.742) - 1.690) * _ns(s / 0.85)
+    front = 1.690 + ((1.716 if female else 1.742) - 1.690) * _ns(s / 0.85)
     back = 1.690 - (1.690 - (1.548 if female else 1.578)) * _ns(-s / 0.7)
     line = np.where(s >= 0, front, back)
     if female:
@@ -111,26 +117,44 @@ def hairline_np(p, female):
         line = np.where(s >= 0, line - 0.050 * _ns((np.abs(p[:, 0]) - 0.012) / 0.060), line)
         line -= 0.075 * _ng(s, 0.0, 0.36)
     else:
-        line -= 0.064 * _ng(s, 0.30, 0.11) * _ns((np.abs(p[:, 0]) - 0.052) / 0.012)
-    return p[:, 2] - line + (0.0006 if female else 0.0025) * np.sin(p[:, 0] * 190.0 + p[:, 1] * 80.0) * _ns(s / 0.5)
+        # Koteletten: gerader Streifen mit stumpfem Ende statt Spitze
+        line -= 0.056 * np.exp(-((s - 0.30) / 0.13) ** 4) * _ns((np.abs(p[:, 0]) - 0.052) / 0.012)
+    return p[:, 2] - line + (0.0003 if female else 0.0007) * np.sin(p[:, 0] * 190.0 + p[:, 1] * 80.0) * _ns(s / 0.5)
 
 
-def _strands(p):
-    """Straehnen, die von der Stirn nach hinten und unten laufen."""
+def _flow(p, female):
+    """(quer, entlang) in Metern. Mann: nach hinten gekaemmt. Frau: vom Mittelscheitel seitlich, hinab und zurueck."""
     a = np.arctan2(p[:, 0], p[:, 2] - 1.66)
-    return np.sin(a * 46 + 2.5 * np.sin(p[:, 1] * 38) + np.sin(a * 13) * 2.0)
+    if female:
+        return p[:, 1] + 0.045 * np.abs(a), np.abs(a) * 0.09
+    return a * 0.09, p[:, 1] - 0.35 * p[:, 2]
 
 
-def hair_uv(p):
-    """u quer zu den Straehnen (wie _strands), v entlang von der Stirn nach hinten."""
-    return np.stack([np.arctan2(p[:, 0], p[:, 2] - 1.66) * 0.09, p[:, 1] - 0.35 * p[:, 2]], axis=1)
+def _strands(p, female):
+    """Feine Straehnen (Farbe und kaum Relief)."""
+    u = _flow(p, female)[0]
+    return np.sin(u * 520 + 2.5 * np.sin(p[:, 1] * 38) + np.sin(u * 140) * 2.0)
+
+
+def _locks(p, female):
+    """Wenige grosse Straehnenbuendel: geben dem Haar Form statt Rillen."""
+    u, v = _flow(p, female)
+    return np.sin(u * 150 + 1.4 * np.sin(v * 45 + u * 60))
+
+
+def hair_uv(female):
+    return lambda p: np.stack(_flow(p, female), axis=1)
 
 
 def make_hair(part, female, bun):
     f = Form()
     grow = 0.006
     f.add(ellipsoid((0, -0.009, 1.694), (0.078 + grow, 0.096 + grow, 0.088 + grow)), H)
-    f.add(ellipsoid((0, -0.020, 1.645), (0.079, 0.082, 0.070)), lambda v: neck_w(v), 0.02)
+    if female:
+        f.add(ellipsoid((0, -0.020, 1.645), (0.079, 0.082, 0.070)), lambda v: neck_w(v), 0.02)
+    else:
+        # Nacken: flach anliegend, laeuft duenn in den Hals aus
+        f.add(ellipsoid((0, -0.014, 1.652), (0.073, 0.076, 0.064)), lambda v: neck_w(v), 0.03)
     if female:
         for sx in (-1, 1):
             f.add(ellipsoid((sx * 0.060, 0.006, 1.676), (0.031, 0.070, 0.062)), H, 0.02)
@@ -142,13 +166,13 @@ def make_hair(part, female, bun):
     def shell(p, d):
         h = hairline_np(p, female)
         inside = _ns(h / 0.022)
-        d = d + 0.0085 * (1.0 - inside) - 0.0022 * _strands(p) * inside
+        d = d + (0.0062 if female else 0.0075) * (1.0 - inside) - (0.0017 * _locks(p, female) + 0.0004 * _strands(p, female)) * inside
         if female:
             d = d + 0.004 * _ng(p[:, 0], 0.0, 0.0030) * _ns((p[:, 2] - 1.72) / 0.02)
         return np.maximum(d, -h * 0.6)
     f.folds.append(shell)
-    emit(part, f, "hair", 0.0028, 3600, lambda p: np.repeat((0.84 + 0.16 * _strands(p))[:, None], 3, axis=1), 0.35,
-         uv=hair_uv, wrap=False)
+    emit(part, f, "hair", 0.0022, 7000, lambda p: np.repeat((0.86 + 0.09 * _locks(p, female) + 0.06 * _strands(p, female))[:, None], 3, axis=1),
+         0.35, uv=hair_uv(female), wrap=False)
 
 
 def make_beard(part, head, full):
@@ -161,8 +185,8 @@ def make_beard(part, head, full):
         if full:
             mouth = _ng(x, 0, 0.022) * _ng(z, 1.599, 0.010)
             edge = np.where(x < 0.040, 1.6150 - 1.5 * x * x, 1.6126 + (x - 0.040) * 1.4)
-            t = _ns((edge - z) / 0.020) * (1.0 - mouth)
-            d = base - (0.0105 * t - 0.002) - 0.0010 * np.sin(p[:, 0] * 500 + z * 90) * t
+            t = _ns((edge - z) / 0.034) * (1.0 - mouth)
+            d = base - (0.0105 * t - 0.0012) - 0.0010 * np.sin(p[:, 0] * 500 + z * 90) * t
             d = np.maximum(d, (z - edge) * 0.7)
             d = _smax(d, (1.558 + 2.0 * x * x - z) * 0.8, 0.008)
             return np.maximum(d, 0.020 - p[:, 1])
@@ -369,8 +393,16 @@ def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0, waist=False):
               lambda c, rx: 0.16 + (c[2] - 1.488) * 5.0)
     part.loft([((0, -0.008, 1.480), 0.079 * neck, 0.082 * neck, one("chest")), ((0, -0.008, 1.500), 0.074 * neck, 0.077 * neck, one("neck")),
                ((0, -0.008, 1.520), 0.071 * neck, 0.073 * neck, one("neck"))], "accent", 40, False, False)
-    part.loft([((0, -0.012, 1.470), 0.100, 0.098, one("chest")), ((0, -0.020, 1.508), 0.088, 0.090, one("neck")),
-               ((0, -0.024, 1.540), 0.082, 0.085, one("neck"))], "coat", 40, False, False, lambda c, rx: 0.95)
+    collar = []
+    for z, y, rx, ry, w, rise in ((1.458, -0.010, 0.093, 0.087, "chest", 0.0), (1.494, -0.013, 0.082, 0.081, "neck", 0.6),
+                                  (1.524, -0.016, 0.077, 0.078, "neck", 1.0)):
+        row = []
+        for i in range(37):
+            a = math.pi / 2 + 0.80 + (math.tau - 1.60) * i / 36
+            open_ = smooth(min(i, 36 - i) / 9.0)
+            row.append(part.vert((math.cos(a) * rx, y + math.sin(a) * ry, z - rise * (1.0 - open_) * 0.040), one(w)))
+        collar.append(row)
+    part.grid(collar, "coat", closed=False)
     y = _front(form, 0.0, 1.470)
     knot_y = max(y + 0.008, 0.074 * neck)
     part.blob((0, knot_y, 1.496), 0.010, 0.010, 0.012, "accent", one("chest"), 16, 10)
