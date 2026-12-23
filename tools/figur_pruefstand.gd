@@ -138,13 +138,28 @@ func _heldin_bewegt() -> void:
 	_cam.size = 2.8
 	_cam.position = Vector3(0, 0.95, 6)
 
+func _koepfe() -> void:
+	for i in 8:
+		var f := FigureBody.new()
+		_world.add_child(f)
+		f.setup_look(FigureBody.npc_look(BS.NPCKind.ALLY, i >= 4, 1, false,
+			{"dress": i >= 4, "face": i % 4, "hair": "5a3c24" if i % 4 < 3 else "8c8c92", "skin": "deb89c", "coat": "342c28", "shirt": "c4beb0"}))
+		f.position.x = (i - 3.5) * 0.3
+		f.rotation_degrees.y = 165
+		_todo.append(f.pose.bind(0.0, 0.0, 0.0, 0.0))
+	_cam.size = 0.9
+	_cam.position = Vector3(0, 1.62, 6)
+
 func _build() -> void:
 	for n in _world.get_children():
 		if n is FigureBody or n.get_class() == "Node3D":
 			n.free()
 	_todo.clear()
 	_cam.make_current()
-	if _shot == 6:
+	if _shot == 7:
+		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_koepfe()
+	elif _shot == 6:
 		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_heldin_bewegt()
 	elif _shot == 5:
@@ -193,11 +208,11 @@ func _process(_delta: float) -> bool:
 		for c: Callable in _todo:
 			c.call()
 	if _frames == 40:
-		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen", "_heldin", "_heldin_bewegt"][_shot]
+		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen", "_heldin", "_heldin_bewegt", "_koepfe"][_shot]
 		root.get_texture().get_image().save_png(path)
 		print("PRUEFSTAND ", path)
 		_shot += 1
-		if _shot > 6:
+		if _shot > 7:
 			return true
 		_frames = 0
 		_build()

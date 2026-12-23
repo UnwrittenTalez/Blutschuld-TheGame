@@ -330,10 +330,10 @@ static func _population(k: CityKit) -> void:
 			"August Tolle", "Henriette", "Ernst", "Caroline", "Georg Lampe", "Auguste", "Conrad", "Minna"]:
 		l.spawns.append({"kind": "pedestrian", "name": n, "note": notes[rng.rand_range(0, notes.size() - 1)], "random_node": true})
 	l.spawns.append({"kind": "pedestrian", "special": "petzold", "name": "Witwe Petzold",
-		"look": {"dress": true, "coat": "282226", "shirt": "463c40", "pants": "221c1e", "skin": "dec4b0", "hair": "d6d6dc", "hat": "haube", "shawl": false, "cap": "463c40", "height": 0.93}, "note": "trauer",
+		"look": {"dress": true, "face": 3, "coat": "282226", "shirt": "463c40", "pants": "221c1e", "skin": "dec4b0", "hair": "d6d6dc", "hat": "haube", "shawl": false, "cap": "463c40", "height": 0.93}, "note": "trauer",
 		"p": WorldLayout.m(298, 10), "home": WorldLayout.m(298, 6), "state": "idle", "pool": 45.0})
 	l.spawns.append({"kind": "beggar", "special": "totengraeber", "name": "Totengräber Kruse",
-		"look": {"dress": false, "coat": "463e30", "shirt": "463e30", "skin": "c8a68c", "hair": "5a5046", "hat": "muetze", "cap": "2a251d"}, "note": "angst",
+		"look": {"dress": false, "face": 1, "coat": "463e30", "shirt": "463e30", "skin": "c8a68c", "hair": "5a5046", "hat": "muetze", "cap": "2a251d"}, "note": "angst",
 		"p": WorldLayout.m(338, 52), "state": "stand", "pool": 48.0})
 	l.spawns.append({"kind": "beggar", "name": "Bettler", "look": {"dress": false, "coat": "544c3c", "shirt": "544c3c", "skin": "c4a082", "hair": "6e6050"}, "note": "trauer", "state": "sleep", "pool": 40.0, "p": WorldLayout.m(-30, -152)})
 	for p: Array in [

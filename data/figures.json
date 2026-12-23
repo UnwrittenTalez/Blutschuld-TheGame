@@ -6,6 +6,7 @@
 	"hair": ["1e1612", "5a3c24", "b09260", "8c8c92", "3c1e14", "101012"],
 	"accent": ["80746a", "4a3a2c", "2c3a50", "6a5a30"],
 	"shirt": "c4beb0",
+	"hair_grey": "8c8c92",
 	"woman_chance": 0.45,
 	"long_hair_chance": 0.4,
 	"bonnet_chance": 0.55,
@@ -17,7 +18,7 @@
 	"height_max": 1.04,
 	"height_woman": 0.95,
 	"spawn_defaults": {"coat": "95959f", "shirt": "aaaab3", "pants": "30303f", "skin": "dabcaa", "hair": "302721", "accent": "2a2628", "cap": "272727",
-		"height": 1.0, "long_hair": false, "long_coat": false, "hat": "", "shawl": false, "band": "", "eyes": ""},
+		"face": 0, "height": 1.0, "long_hair": false, "long_coat": false, "hat": "", "shawl": false, "band": "", "eyes": ""},
 	"kinds": {
 		"bound_hof": {"dress": false, "coat": "223428", "shirt": "aa8c46", "pants": "beb8aa", "long_coat": true, "hat": "hut", "cap": "141416"},
 		"bound_rat": {"dress": false, "coat": "28262a", "shirt": "605a54", "pants": "1a181a", "long_coat": true, "hat": "muetze", "cap": "1a181a", "band": "960810"},

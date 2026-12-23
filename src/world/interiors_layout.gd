@@ -276,7 +276,7 @@ static func add_altstadt(l: WorldLayout) -> void:
 	var haller := _person("ally", "Dr. Friedrich Haller", "haller_praxis", "angst", 50.0)
 	haller["look"] = {"coat": Color8(34, 30, 30), "coat2": Color8(200, 196, 186), "pants": Color8(30, 28, 30),
 		"skin": Color8(214, 186, 166), "hair": Color8(196, 196, 200), "long_coat": true}
-	haller["look"] = {"dress": false, "coat": "221e1e", "shirt": "c8c4ba", "pants": "1e1c1e", "skin": "d6baa6", "hair": "c4c4c8", "long_coat": true}
+	haller["look"] = {"dress": false, "face": 3, "coat": "221e1e", "shirt": "c8c4ba", "pants": "1e1c1e", "skin": "d6baa6", "hair": "c4c4c8", "long_coat": true}
 	k.spawn(haller, 6.2, 6.6, 180.0)
 
 	# 3 Dr. Hallers Keller (Unterschlupf)
@@ -319,7 +319,7 @@ static func add_altstadt(l: WorldLayout) -> void:
 	var hinrich := _person("ally", "Hinrich Ohlendorf", "schenke", "euphorie", 55.0)
 	hinrich["look"] = {"coat": Color8(92, 70, 52), "coat2": Color8(206, 200, 186), "pants": Color8(48, 40, 34),
 		"skin": Color8(214, 170, 140), "hair": Color8(120, 84, 56), "coat2_on": true}
-	hinrich["look"] = {"dress": false, "coat": "5c4634", "shirt": "cec8ba", "pants": "30281e", "skin": "d6aa8c", "hair": "785438"}
+	hinrich["look"] = {"dress": false, "face": 1, "coat": "5c4634", "shirt": "cec8ba", "pants": "30281e", "skin": "d6aa8c", "hair": "785438"}
 	k.spawn(hinrich, 8.6, 6.5, 180.0)
 	k.spawn(_person("pedestrian", "Fuhrmann Brinkmann", "", "rausch", 55.0), 1.85, 2.6, 0.0, true)
 	k.spawn(_person("pedestrian", "Schustergeselle Ahrens", "", "rausch", 48.0), 3.35, 9.4, 180.0, true)

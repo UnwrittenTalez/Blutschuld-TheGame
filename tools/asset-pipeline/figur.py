@@ -48,27 +48,36 @@ HEAD = [  # z, mitte y, rx, ry, exponent
     (1.778, -0.010, 0.026, 0.032, 2.0), (1.782, -0.010, 0.004, 0.005, 2.0)]
 
 
+# Gesichtstypen: Kiefer, Nase, Brauen, Kinn, Lippen, Wangen, Alter
+FACES = [
+    {"jaw": 1.00, "nose": 1.00, "brow": 1.0, "chin": 1.0, "lips": 1.00, "cheek": 1.0, "age": 0.0},
+    {"jaw": 1.13, "nose": 1.18, "brow": 1.5, "chin": 1.4, "lips": 0.85, "cheek": 0.6, "age": 0.2},
+    {"jaw": 0.89, "nose": 0.84, "brow": 0.7, "chin": 0.7, "lips": 1.20, "cheek": 1.5, "age": 0.0},
+    {"jaw": 1.02, "nose": 1.25, "brow": 1.1, "chin": 1.1, "lips": 0.70, "cheek": 1.7, "age": 1.0}]
+
+
 class Face:
-    def __init__(self, female):
+    def __init__(self, female, variant=0):
         self.female = female
+        self.v = FACES[variant]
 
     def bumps(self, x, z):
         """Gesichtsrelief: Verschiebung nach vorn (m)."""
         ax = abs(x)
         fem = self.female
-        d = (0.0035 if fem else 0.0065) * g(z, 1.689, 0.008) * g(ax, 0.030, 0.028)          # Brauenbogen
+        d = self.v["brow"] * (0.0035 if fem else 0.0065) * g(z, 1.689, 0.008) * g(ax, 0.030, 0.028)          # Brauenbogen
         d += -0.0105 * g(ax, 0.031, 0.015) * g(z, 1.668, 0.010)                             # Augenhoehle
         if 1.615 < z < 1.690:                                                               # Nase
             t = smooth((1.684 - z) / 0.050)
-            amp = (0.004 + (0.015 if fem else 0.020) * t) * smooth((z - 1.618) / 0.012) * smooth((1.690 - z) / 0.012)
+            amp = self.v["nose"] * (0.004 + (0.015 if fem else 0.020) * t) * smooth((z - 1.618) / 0.012) * smooth((1.690 - z) / 0.012)
             d += amp * g(x, 0.0, 0.0065 + 0.0045 * t)
         d += 0.0055 * g(ax, 0.0105, 0.0055) * g(z, 1.630, 0.0058)                           # Nasenfluegel
-        d += (0.0055 if fem else 0.0045) * g(x, 0, 0.019) * g(z, 1.607, 0.0045)             # Oberlippe
-        d += (0.0065 if fem else 0.0055) * g(x, 0, 0.016) * g(z, 1.592, 0.0050)             # Unterlippe
+        d += self.v["lips"] * (0.0055 if fem else 0.0045) * g(x, 0, 0.019) * g(z, 1.607, 0.0045)             # Oberlippe
+        d += self.v["lips"] * (0.0065 if fem else 0.0055) * g(x, 0, 0.016) * g(z, 1.592, 0.0050)             # Unterlippe
         d += -0.0045 * g(x, 0, 0.022) * g(z, 1.600, 0.0026)                                 # Mundspalt
-        d += (0.003 if fem else 0.006) * g(x, 0, 0.022) * g(z, 1.567, 0.010)                # Kinn
+        d += self.v["chin"] * (0.003 if fem else 0.006) * g(x, 0, 0.022) * g(z, 1.567, 0.010)                # Kinn
         d += 0.0035 * g(ax, 0.052, 0.018) * g(z, 1.645, 0.015)                              # Wangenknochen
-        d += -0.002 * g(ax, 0.045, 0.016) * g(z, 1.608, 0.016)                              # Wange
+        d += -0.002 * self.v["cheek"] * g(ax, 0.045, 0.016) * g(z, 1.608, 0.016)                              # Wange
         return d
 
     def color(self, x, z, front):
@@ -96,10 +105,18 @@ class Face:
         lash = g(z, 1.6752 - 0.0035 * ((ax - 0.031) / 0.016) ** 2, 0.0021) * g(ax, 0.031, 0.015)
         mix((0.28, 0.17, 0.14), smooth((lash - 0.2) / 0.5))
         mix((1.0, 0.93, 0.93), g(ax, 0.009, 0.006) * g(z, 1.628, 0.004))
+        age = self.v["age"]
+        if age > 0.0:
+            # Stirnfalten, Nasen-Mund-Furchen, Traenensaecke
+            for zz in (1.706, 1.716):
+                mix((0.66, 0.50, 0.46), age * g(z, zz, 0.0016) * g(x, 0, 0.040))
+            mix((0.62, 0.46, 0.43), age * g(ax, 0.019 + (1.628 - z) * 0.45, 0.0022) * smooth((1.630 - z) / 0.008) * smooth((z - 1.590) / 0.008))
+            mix((0.74, 0.62, 0.62), age * g(z, 1.657, 0.0024) * g(ax, 0.031, 0.013))
         return tuple(c)
 
     def point(self, a, z):
         _, cy, rx, ry, e = catmull(HEAD, z)
+        rx *= 1.0 + (self.v["jaw"] - 1.0) * g(z, 1.592, 0.032)
         ca, sa = math.cos(a), math.sin(a)
         x = math.copysign(abs(ca) ** (2 / e), ca) * rx
         y = math.copysign(abs(sa) ** (2 / e), sa) * ry + cy
@@ -109,6 +126,7 @@ class Face:
 
     def front_y(self, x, z):
         _, cy, rx, ry, e = catmull(HEAD, z)
+        rx *= 1.0 + (self.v["jaw"] - 1.0) * g(z, 1.592, 0.032)
         return cy + ry * (1 - min(abs(x) / rx, 1.0) ** e) ** (1 / e) + self.bumps(x, z)
 
 
@@ -139,8 +157,36 @@ def hairline(p, female):
     return p.z - line + 0.004 * math.sin(p.x * 75.0 + 1.3) * smooth(s / 0.5)
 
 
-def make_head(part, female, bun=True):
-    face = Face(female)
+def beard(part, face, full):
+    """Schnurrbart, beim Vollbart auch Kinn und Wangen: Schale ueber der Haut."""
+    H = one("head")
+    A = [math.pi / 2 + math.radians(d) for d in range(-72, 73, 6)]
+    zs = [1.548 + i * 0.005 for i in range(17)] if full else [1.6085 + i * 0.0025 for i in range(5)]
+    rows, keep_t = [], {}
+    for z in zs:
+        row = []
+        for a in A:
+            p = face.point(a, z)
+            x = abs(p.x)
+            if full:
+                mouth = g(x, 0, 0.020) * g(z, 1.599, 0.010)
+                edge = 1.6165 - 2.0 * x * x if x < 0.040 else 1.6135 + (x - 0.040) * 1.3
+                t = min((edge - z) / 0.008, 1.0) - mouth * 1.6
+            else:
+                t = min((0.026 - x) / 0.008, (z - 1.6085) / 0.003, (1.6185 - z - x * x * 6.0) / 0.003, 1.0)
+            cy = catmull(HEAD, z)[1]
+            n = Vector((p.x, p.y - cy, 0.0)).normalized()
+            thick = (0.010 if full else 0.0055) * t if t > 0 else -0.003
+            shade = 0.80 + 0.20 * (0.5 + 0.5 * math.sin(a * 41 + z * 900))
+            vi = part.vert(p + n * thick, head_w(p) if z < 1.57 else H, (shade, shade, shade))
+            keep_t[vi] = t
+            row.append(vi)
+        rows.append(row)
+    part.grid(rows, "hair", closed=False, keep=lambda q: max(keep_t[i] for i in q) > 0.0)
+
+
+def make_head(part, female, bun=True, variant=0):
+    face = Face(female, variant)
     zs = [1.440 + i * 0.016 for i in range(7)]
     z = 1.552
     while z < 1.699:
@@ -193,6 +239,8 @@ def make_head(part, female, bun=True):
         part.loft([((sx * 0.078, ey, 1.626), 0.004, 0.008, H), ((sx * 0.084, ey - 0.004, 1.645), 0.006, 0.016, H),
                    ((sx * 0.087, ey - 0.008, 1.668), 0.006, 0.019, H), ((sx * 0.082, ey - 0.008, 1.684), 0.004, 0.012, H)],
                   "skin", 10)
+    if not female and variant in (1, 3):
+        beard(part, face, variant == 3)
     if female and bun:  # Knoten im Nacken (offenes Haar braucht keinen)
         part.blob((0, -0.098, 1.650), 0.052, 0.040, 0.046, "hair", H, 20, 12)
 
@@ -447,13 +495,14 @@ for female, name, service in ((False, "mann", False), (True, "frau", False), (Tr
     body = Part("figur")
     legs_and_boots(body, female)
     arms_and_hands(body, sh, female)
-    make_head(body, female, not service)
     parts = {}
 
     def part(label):
         parts[label] = Part(label)
         return parts[label]
 
+    for variant in range(len(FACES)):
+        make_head(part("kopf%d" % variant), female, not service, variant)
     armband(part("binde"), sh, female)
     if service:
         first = len(body.verts)

@@ -64,10 +64,10 @@ func _build() -> void:
 	_todo.clear()
 	if _shot < 4:
 		var looks: Array = [
-			{"coat": "1c1a1e", "shirt": "d8d2c4", "hair": "8c8c92", "skin": "d6baa6", "accent": "1a181c", "long_coat": true},
-			{"coat": "4a1c22", "shirt": "d8d2c4", "hair": "3c1e14", "skin": "ecccb4", "dress": true},
-			{"coat": "26324a", "shirt": "d8d2c4", "hair": "101012", "skin": "deb89c", "accent": "2a3044", "long_coat": true},
-			{"coat": "2e382c", "shirt": "d8d2c4", "hair": "b09260", "skin": "f0d6c4", "dress": true, "shawl": true}]
+			{"coat": "1c1a1e", "shirt": "d8d2c4", "hair": "8c8c92", "skin": "d6baa6", "accent": "1a181c", "long_coat": true, "face": 3},
+			{"coat": "4a1c22", "shirt": "d8d2c4", "hair": "3c1e14", "skin": "ecccb4", "dress": true, "face": 0},
+			{"coat": "26324a", "shirt": "d8d2c4", "hair": "101012", "skin": "deb89c", "accent": "2a3044", "long_coat": true, "face": 1},
+			{"coat": "2e382c", "shirt": "d8d2c4", "hair": "b09260", "skin": "f0d6c4", "dress": true, "shawl": true, "face": 2}]
 		_figure(Vector3.ZERO, [160.0, 200.0, 195.0, 165.0][_shot], looks[_shot])
 		_cam.fov = 26.0
 		_cam.position = Vector3(0, 1.52, 1.75)

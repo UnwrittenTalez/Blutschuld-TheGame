@@ -148,7 +148,7 @@ func apply_look() -> void:
 	figure.set_part_visible("langhaar", not man)
 	figure.tint_part("muetze", "coat_color", Color8(30, 34, 44))
 	figure.tint_part("figur", "shirt_color", Color8(150, 138, 110))
-	figure.tint_part("figur", "eye_glow", Color(1.0, 0.09, 0.12, 0.3))
+	figure.tint_part("kopf0", "eye_glow", Color(1.0, 0.09, 0.12, 0.3))
 	add_child(body)
 
 ## Modellkennung wie UE (HeldW/HeldM) fuer Selbsttest und Toene.

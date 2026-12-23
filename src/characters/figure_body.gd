@@ -73,7 +73,7 @@ static var _material: ShaderMaterial
 static var _looks := {}
 
 ## Schaltbare Teile beider Modelle.
-const PARTS := ["binde", "schoss", "hut", "muetze", "tschako", "haube", "tuch", "langhaar"]
+const PARTS := ["binde", "schoss", "hut", "muetze", "tschako", "haube", "tuch", "langhaar", "kopf0", "kopf1", "kopf2", "kopf3"]
 
 static func _data() -> Dictionary:
 	if _looks.is_empty():
@@ -134,6 +134,8 @@ static func npc_look(kind: BS.NPCKind, woman: bool, uid: int, hof: bool = false,
 		if fixed.has("dress") and not bool(fixed["dress"]):
 			look["shawl"] = false
 			look["long_hair"] = false
+	# Graue Haare gehoeren zum alten Gesicht (UE: MannAlt/FrauAlt)
+	look["face"] = 3 if look["hair"] == d["hair_grey"] else int(float(roll.call(13)) * 3.0) % 3
 	return look
 
 ## Figur nach einer Aussehensbeschreibung aufbauen.
@@ -154,8 +156,12 @@ func setup_look(look: Dictionary) -> void:
 	if not String(look["band"]).is_empty():
 		set_part_visible("binde", true)
 		tint_part("binde", "accent_color", Color.html(look["band"]))
+	var head := "kopf%d" % int(look.get("face", 0))
+	if head != "kopf0":
+		set_part_visible("kopf0", false)
+		set_part_visible(head, true)
 	if not String(look["eyes"]).is_empty():
-		tint_part("figur", "eye_glow", Color.html(look["eyes"]))
+		tint_part(head, "eye_glow", Color.html(look["eyes"]))
 
 ## Faerbt ein einzelnes Teil.
 func tint_part(part: String, parameter: String, color: Color) -> void:
@@ -202,7 +208,7 @@ func setup(coat: Color, pants: Color, skin: Color, hair: Color, accent: Color, h
 		mi.set_instance_shader_parameter("accent_color", accent)
 		_meshes.append(mi)
 	for part: String in PARTS:
-		set_part_visible(part, part == "schoss")
+		set_part_visible(part, part == "schoss" or part == "kopf0")
 	_hand = BoneAttachment3D.new()
 	_skel.add_child(_hand)
 	_hand.bone_name = _bone_name("hand.R")
