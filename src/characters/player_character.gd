@@ -283,6 +283,8 @@ func tick(dt: float) -> void:
 		gift_cd[k] = float(gift_cd[k]) - dt
 	if schattengestalt_t > 0.0:
 		schattengestalt_t -= dt
+		if director != null and randf() < 0.5:
+			director.burst(Particles.Type.SHADOW, global_position + Vector3(0, randf_range(-0.6, 0.6), 0), 1, 0.1, 0.2, 0.8, 0.26)
 		if game != null:
 			game.campaign.blood = maxf(0.0, game.campaign.blood - 1.5 * dt)
 		if schattengestalt_t <= 0.0 and body != null:
@@ -609,6 +611,7 @@ func do_dash() -> void:
 	dash_cd = BSSettings.num("dash_cooldown", 0.9)
 	if body != null:
 		body.set_hidden_for_dash(true)
+	director.burst(Particles.Type.SHADOW, global_position, 10, 1.2, 0.6, 0.7, 0.3)
 
 ## Freier Ausweichschritt mit kurzer Unverwundbarkeit. Im richtigen Moment: Konter.
 func do_dodge() -> void:
@@ -693,6 +696,7 @@ func swing(range_cm: float, min_dot: float, damage: float, kind: int) -> bool:
 		var was_winding := n.is_winding_up()
 		if not crit and n.try_block(global_position, kind, w.guard_break):
 			blocked = true
+			director.burst(Particles.Type.SPARK, n.global_position + Vector3(0, 0.4, 0) - (n.global_position - global_position).normalized() * 0.3, 8, 2.6, 1.2, 0.25, 0.03)
 			continue
 		var dm := dmg
 		var unaware := n.state != BS.NPCState.ALERT and n.state != BS.NPCState.SEARCH and not n.is_down()
@@ -1003,6 +1007,7 @@ func take_hit(damage: float, from: Vector3, silver: bool = false) -> void:
 	hurt_t = 1.5
 	director.flash(0.6)
 	director.shake(0.4)
+	director.burst(Particles.Type.BLOOD, global_position + Vector3(0, 0.3, 0), 6, 1.5, 2.2, 0.8, 0.05)
 	_float("-%d" % roundi(dmg), Color(1.0, 0.2, 0.2), 0.9, 1.2)
 	launch_2d((pos2d() - BSCharacter.to_2d(from)).normalized() * 420.0)
 	if game.campaign.health <= 0.0:
@@ -1019,6 +1024,8 @@ func burn(per_second: float, dt: float, limelight: bool, if_dead: BS.Ending) -> 
 	health = game.campaign.health
 	hurt_t = 1.0
 	director.burn_amt = maxf(director.burn_amt, 0.7)
+	if randf() < 0.4:
+		director.burst(Particles.Type.ASH, global_position + Vector3(0, randf_range(-0.4, 0.6), 0), 1, 0.2, 0.9, 1.2, 0.04)
 	if game.campaign.health <= 0.0:
 		director.end_night(if_dead)
 
@@ -1100,6 +1107,9 @@ func do_interact() -> void:
 			director.add_schleier(-3.0)
 		elif director.layout != null and director.layout.dist_to_water(pos2d()) < 260.0:
 			carrying.hide_in_bin()
+			if director.particles != null:
+				var fw := facing2d()
+				director.particles.splash(global_position + Vector3(fw.y, 0, -fw.x) * 2.2 - Vector3(0, 0.8, 0), 1.2)
 			_toast("Die Leine nimmt ihn mit. Morgen treibt er an der Masch an – oder nie.", Color(0.75, 0.8, 0.9), 4.0)
 			director.add_schleier(-5.0)
 			if director.witnessed(global_position, carrying, true):
@@ -1277,6 +1287,7 @@ func use_gift(id: String) -> bool:
 	var p := global_position
 	match id:
 		"dunkelheit":
+			director.burst(Particles.Type.SHADOW, p, 24, 3.0, 0.8, 1.2, 0.5)
 			_toast("Die Gasflammen ersticken. Dunkelheit.", Color(0.6, 0.55, 0.8))
 		"laternenloescher":
 			laternenloescher_t = gd.duration
@@ -1323,6 +1334,7 @@ func use_gift(id: String) -> bool:
 				target.attacked_by_player = true
 				if director.witnessed(p, target, true):
 					director.add_schleier(8.0, "Gewalt vor Zeugen.")
+			director.burst(Particles.Type.SHADOW, p, 14, 2.0, 0.8, 0.6, 0.3)
 			director.shake(0.5)
 		"steinhaut":
 			steinhaut_t = gd.duration * flesh_k
@@ -1338,6 +1350,7 @@ func use_gift(id: String) -> bool:
 				elif n.is_human():
 					n.flee(p, 8.0)
 			director.add_schleier(10.0, "Blutsturm – das sieht man noch drei Straßen weiter.")
+			director.burst(Particles.Type.BLOOD, p + Vector3(0, 0.4, 0), 60, 7.0, 5.0, 1.2, 0.06)
 			director.flash(0.8)
 			director.shake(1.0)
 		"blutlenken":

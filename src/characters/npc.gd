@@ -1066,6 +1066,8 @@ func tick(dt: float) -> void:
 	if bleed_t > 0.0 and is_alive() and not is_down():
 		bleed_t -= dt
 		health -= bleed_dps * dt
+		if director != null and randf() < 0.25:
+			director.burst(Particles.Type.BLOOD, global_position + Vector3(0, randf_range(-0.2, 0.3), 0), 1, 0.1, 0.1, 0.6, 0.03)
 		combat_show_t = maxf(combat_show_t, 2.0)
 		if health <= 0.0:
 			bleed_t = 0.0

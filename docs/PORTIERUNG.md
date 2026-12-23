@@ -139,7 +139,8 @@ Das Gelaende ist unter den Raeumen eben (sonst wuchs es durch die Boeden). Bilde
 
 Teil 4 (`breakables.gd` mit `data/breakables.json`, `particles.gd`): Kisten, Saecke, Faesser und Zaunfelder als Jolt-Koerper,
 zerbrechen bei Schlag, Schattenschritt und Fehlschuss (Laerm lockt Zeugen); Blut, Funken, Muendungsfeuer, Glut, Schatten,
-Asche, Atem, Staub. Bild `p4_08_bruch.png`.
+Asche, Atem, Staub. Bild `p4_08_bruch.png`. Dazu Herdrauch aus Schornsteinen, Glut ueber den Feuern,
+Funken am Amboss und Gischt.
 
 Verschoben in die Asset-Aufgabe: Puppen mit Animation und Handlaternen/Schirme der Menge (sie haengen an den neuen Figuren).
 Klaenge kommen mit Phase 5.

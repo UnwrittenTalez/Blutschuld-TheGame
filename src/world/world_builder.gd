@@ -26,6 +26,8 @@ var batcher: MeshBatcher
 var interiors: InteriorBuilder
 ## Kisten und Zaunfelder nicht fest einbauen, weil Breakables sie aufstellt (vor build() setzen).
 var dynamic_breakables := false
+## Schornsteinmuendungen aller Haeuser (UE-cm).
+var chimneys: Array[Vector3] = []
 
 ## Baut alles als Kinder dieses Knotens.
 func build(world_layout: WorldLayout) -> void:
@@ -44,6 +46,7 @@ func build(world_layout: WorldLayout) -> void:
 	add_child(interiors)
 	var room_parts := interiors.build(layout, batcher.materials, ROOM_FLOOR)
 	var parts := batcher.count() + room_parts
+	chimneys = buildings.chimneys
 	batcher.commit(self)
 	_build_collision()
 	print("BS_WORLD bauteile=", parts, " lichter=", buildings.lights.size() + layout.lamps.size())

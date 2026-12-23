@@ -130,6 +130,15 @@ func spark_shower(p: Vector3, dir: Vector3, n: int) -> void:
 		var v := (d + Vector3(randf_range(-0.6, 0.6), randf_range(-0.2, 0.7), randf_range(-0.6, 0.6))).normalized() * randf_range(3.5, 9.0)
 		spawn(Type.SPARK, p, v, randf_range(0.25, 0.7), randf_range(0.02, 0.035))
 
+## Gischt der Leine.
+func splash(p: Vector3, scale_by: float = 1.0) -> void:
+	for i in 22:
+		var a := randf() * TAU
+		var v := Vector3(cos(a) * randf_range(0.8, 2.6), randf_range(2.5, 6.5), sin(a) * randf_range(0.8, 2.6))
+		spawn(Type.SPLASH, p, v * scale_by, randf_range(0.6, 1.2), randf_range(0.12, 0.26) * scale_by)
+	for i in 6:
+		spawn(Type.STEAM, p + Vector3(randf_range(-0.4, 0.4), 0.1, randf_range(-0.4, 0.4)), Vector3(0, 0.4, 0), randf_range(1.5, 2.5), 0.4 * scale_by)
+
 ## Muendungsfeuer: Funken und Pulverdampf.
 func muzzle(p: Vector3, dir: Vector3) -> void:
 	spark_shower(p, dir, 10)

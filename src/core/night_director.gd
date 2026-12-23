@@ -94,6 +94,8 @@ var particles: Particles
 var breakables: Breakables
 ## Bodenhoehe (cm) an einem Grundriss-Punkt, von der Welt geliefert.
 var ground_z := Callable()
+## Schornsteinmuendungen (UE-cm) aus der Welt.
+var chimneys: Array[Vector3] = []
 ## Geloeschte Laternen (Index in layout.lamps).
 var lamp_out := PackedByteArray()
 # --- Kuss ---

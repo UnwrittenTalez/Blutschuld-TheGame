@@ -13,6 +13,8 @@ const TINY := 70.0
 var out: MeshBatcher
 ## Ausladende Lichter: [Position (cm), Farbe, Reichweite (m), Staerke]
 var lights: Array = []
+## Schornsteinmuendungen (UE-cm), fuer den Rauch.
+var chimneys: Array[Vector3] = []
 var signs: Array = []
 
 var _b: WorldLayout.Box
@@ -379,6 +381,7 @@ func _house() -> void:
 	var off := (hash01(s + 3) - 0.5) * (top_s.x if ridge_x else top_s.y) * 0.6
 	var chim := Vector3(top_c.x, top_c.y, body + roof_h * 0.8) + (Vector3(off, 0, 0) if ridge_x else Vector3(0, off, 0))
 	_cube("brick", chim, Vector3(55, 70, roof_h * 0.5 + 120.0), Color8(128, 84, 68))
+	chimneys.append(_w(chim + Vector3(0, 0, roof_h * 0.25 + 60.0)))
 
 	if box.has_door:
 		var big := box.kind == K.BALLHOF or box.kind == K.SCHENKE or palais

@@ -40,6 +40,12 @@ var _fire_lights: Array[OmniLight3D] = []
 var _solids: StaticBody3D
 var _greeted := {}
 var _smith: NPC
+var _anvil := Vector3.ZERO
+var _anvil_t := 0.0
+var _ember_t := 0.0
+var _smoke_t := 0.0
+var _smoke_list_t := 0.0
+var _smoke_tops: Array[Vector3] = []
 var _rng: RandomNumberGenerator
 var _crowd_t := 0.0
 var _carriage_t := 0.0
@@ -306,6 +312,7 @@ func _build_forge() -> void:
 		_part("box", "glow", p, yaw, -30, 0, 92, Vector3(70, 80, 6), Color(1.0, 0.3, 0.06))
 		_part("cyl", "plain", p, yaw, 80, 40, 30, Vector3(55, 55, 60), Color8(96, 78, 60))
 		_part("box", "iron", p, yaw, 80, 40, 72, Vector3(28, 60, 24), Color8(36, 36, 38))
+		_anvil = _at(p, yaw, 80, 40, 86)
 		_part("cyl", "plain", p, yaw, 10, -110, 40, Vector3(70, 70, 80), Color8(80, 60, 40))
 		_collide(p + Vector2(-40, 0).rotated(deg_to_rad(yaw)), yaw, Vector3(120, 150, 90))
 		_fire_lights.append(_light(_at(p, yaw, 30, 0, 120), Color(1.0, 0.42, 0.14), 1.5, 11.0))
@@ -895,9 +902,46 @@ func _tick_carriages(dt: float) -> void:
 		if node >= 0 and node < layout.adj.size() and not layout.adj[node].is_empty():
 			_new_carriage().drive(layout.nodes[node], node, _rng.randi_range(0, 2))
 
+## Herdrauch aus jedem dritten Schornstein der Umgebung, Glut ueber den Feuern, Funken am Amboss.
+func _ambient(dt: float) -> void:
+	var fx := director.particles
+	if fx == null or director.player == null or director.phase != BS.Phase.PLAY:
+		return
+	var pp := director.player.pos2d()
+	_smoke_list_t -= dt
+	if _smoke_list_t <= 0.0:
+		_smoke_list_t = 2.0
+		_smoke_tops.clear()
+		for i in director.chimneys.size():
+			var c := director.chimneys[i]
+			if BuildingBuilder.hash01(i * 13 + 5) <= 0.35 and Vector2(c.x, c.y).distance_to(pp) < 4500.0:
+				_smoke_tops.append(c)
+				if _smoke_tops.size() >= 14:
+					break
+	_smoke_t -= dt
+	if _smoke_t <= 0.0 and not _smoke_tops.is_empty():
+		_smoke_t = 0.7 / _smoke_tops.size()
+		var top: Vector3 = _smoke_tops[randi() % _smoke_tops.size()]
+		var v := Vector3(randf_range(0.35, 0.7), randf_range(0.35, 0.6), randf_range(-0.15, 0.15))
+		fx.spawn(Particles.Type.SMOKE, WorldLayout.to_3d(Vector2(top.x, top.y), top.z), v, randf_range(5.0, 8.0), 0.55)
+	_ember_t -= dt
+	if _ember_t <= 0.0:
+		_ember_t = 0.12
+		for f: Vector2 in fires:
+			if f.distance_to(pp) < 3500.0:
+				var at := WorldLayout.to_3d(f + Vector2(randf_range(-20, 20), randf_range(-20, 20)), 90.0)
+				fx.spawn(Particles.Type.EMBER, at, Vector3(randf_range(-0.1, 0.1), randf_range(0.6, 1.4), randf_range(-0.1, 0.1)), 1.2, 0.025)
+	_anvil_t -= dt
+	if _anvil_t <= 0.0:
+		_anvil_t = randf_range(0.55, 0.9)
+		if is_instance_valid(_smith) and _smith.is_alive() and _smith.state == BS.NPCState.STAND \
+				and Vector2(_anvil.x, _anvil.y).distance_to(pp) < 2500.0 and randf() < 0.85:
+			fx.burst(Particles.Type.SPARK, WorldLayout.to_3d(Vector2(_anvil.x, _anvil.y), _anvil.z), 6, 2.2, 1.6, 0.35, 0.025)
+
 func _physics_process(dt: float) -> void:
 	if director == null or layout == null:
 		return
+	_ambient(dt)
 	_flicker_t -= dt
 	if _flicker_t <= 0.0:
 		_flicker_t = 1.0 / 15.0

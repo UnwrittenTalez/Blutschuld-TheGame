@@ -243,7 +243,7 @@ static func add_altstadt(l: WorldLayout) -> void:
 	k.furn("bones", 7.3, 6.0, 0.0, Vector3(110, 90, 25), 1)
 	k.marker("gruft_asche", 6.6, 6.9, "ASCHE UND PFLOCK", 150.0)
 	k.marker("weapon_stockdegen_gruft", 2.6, 9.4, "Stockdegen", 140.0)
-	k.wall_text("TRAU KEINEM HOF", 7.97, 6.0, 190.0, 180.0, 55.0, blood)
+	k.wall_text("TRAU KEINEM HOF", 7.97, 6.0, 150.0, 180.0, 55.0, blood)
 	var rt := _person("rat", "Ratte", "", "", 7.0)
 	rt["animal"] = "ratte"
 	k.spawn(rt, 2.2, 10.0)

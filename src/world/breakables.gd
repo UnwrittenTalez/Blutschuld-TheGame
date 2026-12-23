@@ -24,6 +24,7 @@ var items: Array[Item] = []
 var particles: Particles
 var tuning := {}
 var _materials := {}
+var _meshes := {}
 
 func _init() -> void:
 	name = "Zerbrechliches"
@@ -125,22 +126,28 @@ func _material(key: String) -> StandardMaterial3D:
 		_materials[key] = m
 	return _materials[key]
 
+## Ein Mesh je Form, damit Godot gleiche Teile gemeinsam zeichnet.
+func _mesh(key: String) -> Mesh:
+	if not _meshes.has(key):
+		if key == "cyl":
+			var c := CylinderMesh.new()
+			c.top_radius = 0.5
+			c.bottom_radius = 0.5
+			c.height = 1.0
+			c.radial_segments = 14
+			c.rings = 0
+			_meshes[key] = c
+		else:
+			_meshes[key] = BoxMesh.new()
+	return _meshes[key]
+
 func _piece(parent: Node3D, mesh: String, mat: String, at: Vector3, size: Vector3) -> void:
 	var node := MeshInstance3D.new()
-	if mesh == "cyl":
-		var c := CylinderMesh.new()
-		c.top_radius = 0.5
-		c.bottom_radius = 0.5
-		c.height = 1.0
-		c.radial_segments = 14
-		c.rings = 0
-		node.mesh = c
-	else:
-		node.mesh = BoxMesh.new()
+	node.mesh = _mesh(mesh)
 	node.scale = size
 	node.position = at
 	node.material_override = _material(mat)
-	node.visibility_range_end = 120.0
+	node.visibility_range_end = 45.0
 	parent.add_child(node)
 
 ## Zerlegt alles Heile im Umkreis (cm). Liefert die Mittelpunkte der zerbrochenen Stuecke.

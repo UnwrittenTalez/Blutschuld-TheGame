@@ -57,6 +57,7 @@ func _ready() -> void:
 	director.layout = layout
 	director.world_root = self
 	director.ground_z = world.ground_z
+	director.chimneys = world.chimneys
 	director.room_changed.connect(func(id: String) -> void: env.set_indoor(id != ""))
 	if director.game == null:
 		director.game = get_node("/root/Game") as GameState
