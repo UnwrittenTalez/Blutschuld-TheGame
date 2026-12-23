@@ -1,6 +1,8 @@
 // Welttriplanare Oberflaeche fuer die instanzierten Bauteile: Instanzfarbe toent die Textur, Naesse glaettet.
 shader_type spatial;
 
+#include "res://assets/shaders/bevel.gdshaderinc"
+
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
@@ -19,6 +21,7 @@ varying vec3 w_pos;
 varying vec3 w_normal;
 
 void vertex() {
+	#include "res://assets/shaders/bevel_vertex.gdshaderinc"
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
@@ -60,5 +63,5 @@ void fragment() {
 	AO = orm.r;
 	METALLIC = metallic;
 	SPECULAR = 0.4;
-	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
+	NORMAL = bevel_normal(normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz), VIEW_MATRIX);
 }

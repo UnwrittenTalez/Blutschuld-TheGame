@@ -4,6 +4,7 @@ extends RefCounted
 
 const SURFACE := preload("res://assets/shaders/surface.gdshader")
 const WINDOW := preload("res://assets/shaders/window.gdshader")
+const PLAIN := preload("res://assets/shaders/spatial_prop_plain.gdshader")
 
 ## Name -> [Textursatz, Meter je Kachel, Naesse, Eigenfarbe, Rauheit, Metall]
 const DEFS := {
@@ -34,21 +35,29 @@ func _create(key: String) -> Material:
 		var w := ShaderMaterial.new()
 		w.shader = WINDOW
 		return w
-	if not DEFS.has(key):
+	if not DEFS.has(key) and (key == "glass" or key == "water"):
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
-		m.roughness = 0.85
-		match key:
-			"iron":
-				m.metallic = 0.7
-				m.roughness = 0.45
-			"glass":
-				m.roughness = 0.08
-				m.metallic = 0.2
-			"water":
-				m.roughness = 0.04
-				m.metallic = 0.35
+		m.roughness = 0.08 if key == "glass" else 0.04
+		m.metallic = 0.2 if key == "glass" else 0.35
 		return m
+	if not DEFS.has(key):
+		var p := ShaderMaterial.new()
+		p.shader = PLAIN
+		var tex := NoiseTexture2D.new()
+		tex.width = 256
+		tex.height = 256
+		tex.seamless = true
+		var noise := FastNoiseLite.new()
+		noise.frequency = 0.035
+		noise.seed = 1843
+		tex.noise = noise
+		p.set_shader_parameter("noise_tex", tex)
+		if key == "iron":
+			p.set_shader_parameter("metallic", 0.7)
+			p.set_shader_parameter("roughness", 0.45)
+			p.set_shader_parameter("grain", 0.14)
+		return p
 	var d: Array = DEFS[key]
 	var base := "res://assets/textures/T_BS_%s_" % d[0]
 	var mat := ShaderMaterial.new()
