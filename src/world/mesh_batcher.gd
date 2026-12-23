@@ -28,6 +28,8 @@ func _init(world_materials: WorldMaterials) -> void:
 	var prism := PrismMesh.new()
 	prism.size = Vector3.ONE
 	_meshes["prism"] = prism
+	_meshes["barrel"] = TurnedMesh.barrel()
+	_meshes["sack"] = TurnedMesh.sack()
 
 ## Achsen (in UE-Koordinaten) zu einem UE-Rotator in Grad.
 static func rot(pitch: float, yaw: float, roll: float = 0.0) -> Array:

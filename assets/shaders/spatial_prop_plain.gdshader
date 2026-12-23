@@ -3,6 +3,8 @@ shader_type spatial;
 
 #include "res://assets/shaders/bevel.gdshaderinc"
 
+// Grundton fuer Teile ohne Instanzfarbe
+uniform vec3 tint : source_color = vec3(1.0);
 uniform float roughness : hint_range(0.0, 1.0) = 0.85;
 uniform float metallic : hint_range(0.0, 1.0) = 0.0;
 // Staerke der Helligkeitsschwankung
@@ -24,7 +26,7 @@ void fragment() {
 	// laenglich gestreckt, damit es an Maserung und Gewebe erinnert
 	float n = texture(noise_tex, p_world.zy * vec2(2.6, 0.7)).r * bl.x + texture(noise_tex, p_world.xz * vec2(0.7, 2.6)).r * bl.y
 		+ texture(noise_tex, p_world.xy * vec2(2.6, 0.7)).r * bl.z;
-	ALBEDO = COLOR.rgb * (1.0 + (n - 0.5) * 2.0 * grain);
+	ALBEDO = COLOR.rgb * tint * (1.0 + (n - 0.5) * 2.0 * grain);
 	ROUGHNESS = clamp(roughness + (0.5 - n) * grain, 0.04, 1.0);
 	METALLIC = metallic;
 	NORMAL = bevel_normal(NORMAL, VIEW_MATRIX);

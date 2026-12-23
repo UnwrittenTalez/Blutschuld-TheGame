@@ -26,6 +26,8 @@ var tuning := {}
 var _materials := {}
 var _meshes := {}
 
+var _base := WorldMaterials.new()
+
 func _init() -> void:
 	name = "Zerbrechliches"
 	tuning = JSON.parse_string(FileAccess.get_file_as_string(DATA))
@@ -102,12 +104,13 @@ func _dress(body: Node3D, it: Item) -> void:
 					_piece(body, "box", "dark", Vector3(sx * (s.x * 0.5 - 0.04), 0, sz * (s.z * 0.5 - 0.04)), Vector3(0.1, s.y + 0.02, 0.1))
 			_piece(body, "box", "dark", Vector3.ZERO, Vector3(s.x + 0.03, s.y * 0.12, s.z + 0.03))
 		Kind.BARREL:
-			_piece(body, "cyl", "dark", Vector3.ZERO, s)
+			_piece(body, "barrel", "dark", Vector3.ZERO, s)
 			for h: float in [-1.0, 1.0]:
-				_piece(body, "cyl", "iron", Vector3(0, h * s.y * 0.32, 0), Vector3(s.x + 0.04, 0.06, s.z + 0.04))
-			_piece(body, "cyl", "wood", Vector3(0, s.y * 0.5, 0), Vector3(s.x - 0.08, 0.03, s.z - 0.08))
+				_piece(body, "hoop", "iron", Vector3(0, h * s.y * 0.32, 0), Vector3(s.x * 0.97, 0.05, s.z * 0.97))
+			_piece(body, "cyl", "wood", Vector3(0, s.y * 0.5, 0), Vector3(s.x * 0.74, 0.02, s.z * 0.74))
 		Kind.SACK:
-			_piece(body, "cyl", "sack", Vector3.ZERO, s)
+			_piece(body, "sack", "sack", Vector3.ZERO, s)
+			_piece(body, "cyl", "dark", Vector3(0, s.y * 0.37, 0), Vector3(s.x * 0.27, 0.04, s.z * 0.27))
 		Kind.FENCE:
 			var n := maxi(3, roundi(s.x / 0.14))
 			for i in n:
@@ -115,21 +118,32 @@ func _dress(body: Node3D, it: Item) -> void:
 			for r: float in [-1.0, 1.0]:
 				_piece(body, "box", "dark", Vector3(0, r * s.y * 0.25, -s.z), Vector3(s.x, 0.1, s.z))
 
-func _material(key: String) -> StandardMaterial3D:
+func _material(key: String) -> ShaderMaterial:
 	if not _materials.has(key):
-		var m := StandardMaterial3D.new()
-		m.roughness = 0.85
-		m.albedo_color = {"wood": Color8(112, 84, 56), "dark": Color8(82, 56, 36), "iron": Color8(34, 34, 34), "sack": Color8(118, 100, 70)}[key]
-		if key == "iron":
-			m.metallic = 0.8
-			m.roughness = 0.5
+		var m := _base.get_material("iron" if key == "iron" else "plain").duplicate() as ShaderMaterial
+		m.set_shader_parameter("tint", {"wood": Color8(112, 84, 56), "dark": Color8(82, 56, 36), "iron": Color8(34, 34, 34), "sack": Color8(118, 100, 70)}[key])
 		_materials[key] = m
 	return _materials[key]
 
 ## Ein Mesh je Form, damit Godot gleiche Teile gemeinsam zeichnet.
 func _mesh(key: String) -> Mesh:
 	if not _meshes.has(key):
-		if key == "cyl":
+		if key == "barrel":
+			_meshes[key] = TurnedMesh.barrel()
+		elif key == "sack":
+			_meshes[key] = TurnedMesh.sack()
+		elif key == "hoop":
+			# offenes Band, sonst fliegt beim Zerbrechen eine volle Scheibe davon
+			var band := CylinderMesh.new()
+			band.top_radius = 0.5
+			band.bottom_radius = 0.5
+			band.height = 1.0
+			band.radial_segments = 18
+			band.rings = 0
+			band.cap_top = false
+			band.cap_bottom = false
+			_meshes[key] = band
+		elif key == "cyl":
 			var c := CylinderMesh.new()
 			c.top_radius = 0.5
 			c.bottom_radius = 0.5

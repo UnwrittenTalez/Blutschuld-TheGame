@@ -70,9 +70,9 @@ func _prop(kind: String, p: Vector2, yaw: float, size: Vector3, color: Color, co
 	var h := size.z
 	match kind:
 		"barrel":
-			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.5, Vector3(size.x, size.y, h), color)
+			_part("barrel", "plain", p, yaw, 0, 0, up + h * 0.5, Vector3(size.x, size.y, h), color)
 			for z in [0.22, 0.78]:
-				_part("cyl", "iron", p, yaw, 0, 0, up + h * z, Vector3(size.x + 3.0, size.y + 3.0, 4), IRON)
+				_part("cyl", "iron", p, yaw, 0, 0, up + h * z, Vector3(size.x * 0.97, size.y * 0.97, 4), IRON)
 		"bucket":
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.5, size, color)
 			_part("cyl", "iron", p, yaw, 0, 0, up + h * 0.85, Vector3(size.x + 2.0, size.y + 2.0, 3), IRON)
@@ -89,8 +89,8 @@ func _prop(kind: String, p: Vector2, yaw: float, size: Vector3, color: Color, co
 			for s in [-65.0, 65.0]:
 				_part("box", "plain", p, yaw, 0, s, up + 22, Vector3(38, 8, 44), color.darkened(0.2))
 		"sack":
-			_part("sphere", "plain", p, yaw, 0, 0, up + h * 0.42, Vector3(size.x, size.y, h * 0.9), color)
-			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.9, Vector3(14, 14, 14), color.darkened(0.15))
+			_part("sack", "plain", p, yaw, 0, 0, up + h * 0.5, Vector3(size.x, size.y, h), color)
+			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.87, Vector3(size.x * 0.27, size.y * 0.27, 4), color.darkened(0.4))
 		"broom":
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.55, Vector3(4, 4, h * 0.85), color, 0.0, 0.0)
 			_part("box", "plain", p, yaw, 0, 0, up + 12, Vector3(14, 26, 24), Color(0.45, 0.36, 0.2))

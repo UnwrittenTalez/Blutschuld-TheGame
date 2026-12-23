@@ -119,9 +119,9 @@ func _build_props(buildings: BuildingBuilder) -> void:
 						[Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(1, 0, 0)])
 					batcher.box("ashlar", Vector3(c.x - 80, c.y, z + 5), Vector3(140, 72, 14), stone)
 			K.BARREL:
-				batcher.add("cyl", "planks", Vector3(c.x, c.y, z + 50), Vector3(72, 72, 100), wood)
+				batcher.add("barrel", "planks", Vector3(c.x, c.y, z + 50), Vector3(72, 72, 100), wood)
 				for h: float in [22.0, 78.0]:
-					batcher.add("cyl", "iron", Vector3(c.x, c.y, z + h), Vector3(76, 76, 6), Color8(50, 46, 42), [], 90.0)
+					batcher.add("cyl", "iron", Vector3(c.x, c.y, z + h), Vector3(70, 70, 6), Color8(50, 46, 42), [], 90.0)
 			K.CRATE:
 				batcher.box("planks", Vector3(c.x, c.y, z + 40), Vector3(90, 90, 80), wood, MeshBatcher.rot(0, BuildingBuilder.hash01(int(c.x)) * 40.0))
 				if BuildingBuilder.hash01(int(c.y)) < 0.5:
