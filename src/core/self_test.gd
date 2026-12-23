@@ -171,7 +171,7 @@ func _tick() -> void:
 			log_line("Ansprechbar: %s| Wegweiser-Modus %d | Ort '%s'" % [rs, g.campaign.waypoint_mode, d.area_name()])
 			var cl := d.city_life
 			if cl != null:
-				log_line("Stadtleben: %d Staende, %d Gruppen, Menge %d, Kutschen %d, Saetze %d" % [cl.extras_stalls, cl.groups.size(), cl.crowd.size(), cl.carriages.size(), d.speech.size()])
+				log_line("Stadtleben: %d Requisiten, %d Staende, %d Gruppen, Menge %d, Kutschen %d, Saetze %d" % [cl.dressing.prop_count, cl.extras_stalls, cl.groups.size(), cl.crowd.size(), cl.carriages.size(), d.speech.size()])
 			else:
 				log_line("FEHLER kein Stadtleben")
 			if first != null:

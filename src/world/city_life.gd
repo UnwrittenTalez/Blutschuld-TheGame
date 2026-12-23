@@ -22,6 +22,8 @@ var seed_value := 1
 var crowd: Array[NPC] = []
 var extras_stalls := 0
 var muggings := 0
+## Strassengeraet (Zaehler, Pumpen).
+var dressing: CityDressing
 ## Standorte der Feuer (cm), fuer Funken ab Phase 4/Partikel.
 var fires: Array[Vector2] = []
 var groups: Array[Dictionary] = []
@@ -73,6 +75,11 @@ func setup() -> void:
 	_solids = StaticBody3D.new()
 	add_child(_solids)
 	_collect_doors()
+	dressing = CityDressing.new(layout, _batcher, _solids, self)
+	dressing.data = _data
+	dressing.seed_value = seed_value
+	dressing.altstadt = altstadt
+	dressing.build()
 	if altstadt:
 		_build_market()
 		_build_forge()
@@ -397,7 +404,7 @@ func _place_fire_baskets() -> void:
 		var p := nd + Vector2(ox, oy)
 		if layout.inside_solid(p, 330.0) or layout.dist_to_water(p) < 400.0:
 			continue
-		if _near_node(p, 200.0) or _near(spots, p, 5000.0) or _near_marker(p, 400.0):
+		if _near_node(p, 200.0) or _near(spots, p, 5000.0) or _near(dressing.pumps, p, 600.0) or _near_marker(p, 400.0):
 			continue
 		spots.append(p)
 	for i in spots.size():

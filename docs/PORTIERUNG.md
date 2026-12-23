@@ -130,7 +130,10 @@ Aufbau je Nacht; Figuren ueber 40 m rechnen seltener. Pruefbilder: `godot --path
 | 23:20 Menge, Kutschen, Ueberfaelle, wach | 5, 3, 1, 2 | 6, 3, 1, 2 |
 
 Die Zahlen der Menge sind Momentaufnahmen und schwanken von Lauf zu Lauf.
-Offen in Phase 4: Strassengeraet, Schilder, Gaerten, Efeu, Pumpen, Kaehne (UE: 2399 Requisiten), Einrichtung der Raeume,
+Teil 2 (`src/world/city_dressing.gd`): Strassengeraet, Zunftschilder, Waescheleinen, Rinnsteine, Pumpen, Anschlaege, Gaerten,
+Efeu, Kaehne und Stege. Requisiten: UE 2399, Godot 2067 (UE zaehlt Zusatzteile je nach vorhandenem gescannten Modell).
+
+Offen in Phase 4: Einrichtung der Raeume,
 Zerstoerbares, Partikel (Rauch, Glut, Funken), Puppen mit Animation, Handlaternen/Schirme der Menge. Klaenge kommen mit Phase 5.
 
 ## Assets

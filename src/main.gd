@@ -239,6 +239,11 @@ func _city_shots(director: NightDirector) -> void:
 		spots["p4_03_feuerkorb"] = [city.fires[-1], 450.0, 230.0]
 	if not city.carriages.is_empty():
 		spots["p4_04_kutsche"] = [city.carriages[0].pos2d(), 700.0, 280.0]
+	spots["p4_05_gasse"] = [Vector2(2000, 0), 1600.0, 260.0]
+	if not city.dressing.pumps.is_empty():
+		spots["p4_06_pumpe"] = [city.dressing.pumps[0], 480.0, 220.0]
+	if not layout.gardens.is_empty():
+		spots["p4_07_garten"] = [layout.gardens[0].get_center(), 1100.0, 550.0]
 	for n: String in spots:
 		var target: Vector2 = spots[n][0]
 		var dist: float = spots[n][1]
