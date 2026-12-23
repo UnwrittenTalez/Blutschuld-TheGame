@@ -16,6 +16,10 @@ var layout: WorldLayout
 var batcher: MeshBatcher
 var solids: StaticBody3D
 var parent: Node3D
+## Ein Efeublatt als Blickziel fuer Pruefbilder.
+var ivy_probe := Transform3D.IDENTITY
+var _leaf_xf: Array[Transform3D] = []
+var _leaf_col: Array[Color] = []
 var data: Dictionary
 var seed_value := 1
 var altstadt := true
@@ -413,14 +417,16 @@ func _gardens() -> void:
 					var variant := r.rand_range(0, 2)
 					var head_col: Color = [Color(0.34, 0.46, 0.27), Color(0.42, 0.52, 0.33), Color(0.33, 0.16, 0.28)][variant]
 					var turn := r.frand_range(0.0, 360.0)
-					_part("sphere", "plain", p, turn, 0, 0, 20, Vector3(24, 24, 20) * sz, head_col, 0.0, 0.0, 45.0)
-					for leaf in 4:
-						_part("sphere", "plain", p, turn + leaf * 90.0, 14.0 * sz, 0, 12, Vector3(22, 24, 5) * sz, head_col.darkened(0.25), 22.0, 0.0, 30.0)
+					_part("sphere", "plain", p, turn, 0, 0, 16, Vector3(17, 17, 15) * sz, head_col, 0.0, 0.0, 45.0)
+					for leaf in 7:
+						_leaf(p, 9.0 + 3.0 * float(leaf % 2), turn + leaf * 51.4, 0.95 - 0.3 * float(leaf % 2), 13.0 * sz,
+							0.42 * sz, head_col.darkened(0.12 * float(leaf % 3)))
 				elif kind < 0.75:
 					var h := r.frand_range(28.0, 42.0)
 					var turn := r.frand_range(0.0, 360.0)
-					for leaf in 3:
-						_part("prism", "plain", p, turn + leaf * 60.0, 0, 0, 6.0 + h * 0.5, Vector3(2, 8, h), Color(0.275, 0.43, 0.3), (leaf - 1) * 14.0, 0.0, 35.0)
+					for leaf in 5:
+						_leaf(p, 6.0 + h * 0.6, turn + leaf * 72.0, 0.18 + 0.1 * float(leaf % 3), 4.0, h * 0.011,
+							Color(0.3, 0.47, 0.33), 0.28)
 				else:
 					# abgeerntet: Grasbueschel und Stoppeln
 					if r.frand() < 0.6:
@@ -451,8 +457,8 @@ func _gardens() -> void:
 				_prop("weed", e, r.frand_range(0.0, 360.0), Vector3(60, 60, h), Color(0.235, 0.314, 0.157))
 				continue
 			var turn := r.frand_range(0.0, 360.0)
-			for leaf in 3:
-				_part("prism", "plain", e, turn + leaf * 120.0, 6, 0, 40.0 * s, Vector3(2, 14, 80.0 * s), Color(0.376, 0.408, 0.235), 15.0, 0.0, 30.0)
+			for leaf in 4:
+				_leaf(e, 32.0 * s, turn + leaf * 90.0, 0.35, 7.0, s * 1.4, Color(0.42, 0.45, 0.27), 0.6)
 		# Vogelscheuche in jedem vierten Garten
 		if gi % 4 == 1:
 			var sp := c + ax * (length * 0.18)
@@ -463,6 +469,7 @@ func _gardens() -> void:
 			_part("sphere", "plain", sp, turn, 0, 0, 172, Vector3(22, 22, 26), SACK)
 			_part("cyl", "plain", sp, turn, 0, 0, 190, Vector3(40, 40, 3), Color(0.157, 0.133, 0.11))
 			_part("cyl", "plain", sp, turn, 0, 0, 198, Vector3(22, 22, 16), Color(0.157, 0.133, 0.11))
+	_commit_foliage(_leaf_xf, _leaf_col, 60.0)
 
 # ---------------------------------------------------------------- Efeu und Wilder Wein
 
@@ -510,27 +517,53 @@ func _ivy() -> void:
 				leaves.append(Transform3D(tilt.scaled(Vector3.ONE * sc), WorldLayout.to_3d(pw, 20.0 + v * hmax) + out * 0.03))
 				shades.append(col)
 			patches += 1
-	_commit_ivy(leaves, shades)
+	if not leaves.is_empty():
+		ivy_probe = leaves[0]
+	_commit_foliage(leaves, shades, 70.0)
 
-## Alle Efeublaetter als ein MultiMesh aus Blattkarten.
-func _commit_ivy(leaves: Array[Transform3D], shades: Array[Color]) -> void:
+## Ein Blatt: Hoehe (cm), Richtung (Grad), Neigung (0 = steht, 1 = liegt), Abstand von der Mitte (cm), Groesse (m).
+func _leaf(p: Vector2, up: float, turn: float, lean: float, reach: float, size: float, color: Color, narrow: float = 1.0) -> void:
+	var yaw := deg_to_rad(turn)
+	var out := Vector3(sin(yaw), 0, -cos(yaw))
+	var basis := Basis.looking_at(-out, Vector3.UP)
+	basis = Basis(basis.x, lean * PI * 0.5) * basis
+	_leaf_xf.append(Transform3D(basis.scaled_local(Vector3(size * narrow, size, size)),
+		WorldLayout.to_3d(p, up) + out * reach * 0.01))
+	_leaf_col.append(color)
+
+## Blattkarten als ein MultiMesh.
+func _commit_foliage(leaves: Array[Transform3D], shades: Array[Color], view_m: float) -> void:
 	if leaves.is_empty():
 		return
 	var card := QuadMesh.new()
 	card.size = Vector2(0.9, 0.9)
 	card.material = TreeFactory.new().leaf_card_material()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = card
-	mm.instance_count = leaves.size()
+	# je Gebiet ein MultiMesh, damit die Sichtweite vom Ort der Blaetter aus zaehlt
+	var chunks := {}
 	for i in leaves.size():
-		mm.set_instance_transform(i, leaves[i])
-		mm.set_instance_color(i, shades[i] * 1.35)
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = mm
-	node.visibility_range_end = 70.0
-	parent.add_child(node)
+		var at := leaves[i].origin
+		var key := Vector2i(floori(at.x / MeshBatcher.CHUNK_M), floori(at.z / MeshBatcher.CHUNK_M))
+		if not chunks.has(key):
+			chunks[key] = []
+		(chunks[key] as Array).append(i)
+	for key: Vector2i in chunks:
+		var ids: Array = chunks[key]
+		var centre := Vector3((key.x + 0.5) * MeshBatcher.CHUNK_M, 0, (key.y + 0.5) * MeshBatcher.CHUNK_M)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = card
+		mm.instance_count = ids.size()
+		for k in ids.size():
+			var xf := leaves[ids[k]]
+			xf.origin -= centre
+			mm.set_instance_transform(k, xf)
+			mm.set_instance_color(k, shades[ids[k]].srgb_to_linear())
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = mm
+		node.position = centre
+		node.visibility_range_end = view_m
+		parent.add_child(node)
 
 # ---------------------------------------------------------------- Leine: Kaehne und Stege
 

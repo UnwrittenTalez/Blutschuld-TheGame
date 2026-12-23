@@ -296,6 +296,11 @@ func _evening_shots(director: NightDirector) -> void:
 		for f in 30:
 			await get_tree().physics_frame
 		await _shot("p4_11_droschke")
+	var ivy := city.dressing.ivy_probe
+	_look(ivy.origin + ivy.basis.z.normalized() * 8.0 + Vector3(0, 0.5, 0), ivy.origin)
+	for f in 30:
+		await get_tree().physics_frame
+	await _shot("p4_13_efeu")
 	player.place_at(Vector2(1500, 3800), 0.0)
 	for f in 30:
 		await get_tree().physics_frame
