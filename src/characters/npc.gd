@@ -97,6 +97,7 @@ var corpse_check_t := 0.0
 var stuck_t := 0.0
 var defeat_counted := false
 var body: PlaceholderBody
+var animal_body: AnimalBody
 ## Nummer aus init_from; legt das Aussehen fest.
 var look_uid := 0
 var lamp: SpotLight3D
@@ -306,31 +307,9 @@ func _exit_tree() -> void:
 		director.unregister_npc(self)
 
 func _build_animal_body() -> void:
-	var m := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	var mat := StandardMaterial3D.new()
-	match animal:
-		BS.Animal.PFERD:
-			cap.radius = 0.45
-			cap.height = 2.2
-			m.rotation_degrees = Vector3(90, 0, 0)
-			m.position = Vector3(0, 1.3, 0)
-			mat.albedo_color = Color8(70, 46, 30)
-		BS.Animal.TAUBE:
-			cap.radius = 0.08
-			cap.height = 0.26
-			m.rotation_degrees = Vector3(90, 0, 0)
-			m.position = Vector3(0, 0.1, 0)
-			mat.albedo_color = Color8(110, 112, 120)
-		_:
-			cap.radius = 0.08
-			cap.height = 0.34
-			m.rotation_degrees = Vector3(90, 0, 0)
-			m.position = Vector3(0, 0.08, 0)
-			mat.albedo_color = Color8(70, 60, 54)
-	cap.material = mat
-	m.mesh = cap
-	add_child(m)
+	animal_body = AnimalBody.new()
+	add_child(animal_body)
+	animal_body.setup(animal, look_uid)
 
 func _setup_lamp() -> void:
 	lamp = SpotLight3D.new()
@@ -612,6 +591,8 @@ func set_glow(on: bool) -> void:
 	glow = on
 	if body != null:
 		body.set_glow(GameData.note_color(note) if on else Color(0, 0, 0, 0))
+	if animal_body != null:
+		animal_body.set_glow(GameData.note_color(note) if on else Color(0, 0, 0, 0))
 
 func _notify_defeated() -> void:
 	if defeat_counted:
@@ -1049,6 +1030,8 @@ func _physics_process(dt: float) -> void:
 		move_and_slide()
 	if body != null:
 		body.animate(dt, wind_up_t > 0.0 or strike_t > 0.0, stagger_t > 0.0 or state == BS.NPCState.DAZED, is_down(), 0.0)
+	if animal_body != null:
+		animal_body.down = is_down()
 	if lamp != null:
 		lamp.visible = is_alive() and not is_down()
 

@@ -2,7 +2,7 @@ class_name Carriage
 extends Node3D
 ## Droschke oder Fuhrwerk mit Pferd (Port von UE ABSCarriage): faehrt das Wegenetz ab, haelt vor
 ## Fussgaengern, ruft die Spielfigur aus dem Weg. Geparkte Wagen stehen, das Pferd nickt.
-## Grundformen, bis eigene Modelle da sind. Vorn ist -Z (wie bei den Figuren).
+## Wagen noch aus Grundformen. Vorn ist -Z (wie bei den Figuren).
 
 const SHOUTS_KEY := "carriage_shouts"
 
@@ -19,7 +19,7 @@ var yaw := 0.0
 var _phase := 0.0
 var _shout_t := 0.0
 var _wheels: Array[Node3D] = []
-var _head: Node3D
+var _horse: AnimalBody
 
 ## Grundriss-Position (cm).
 func pos2d() -> Vector2:
@@ -65,17 +65,13 @@ func _box(f: float, r: float, up: float, size: Vector3, color: Color, parent: No
 	return mi
 
 func _build() -> void:
-	var hide_col: Color = [Color8(70, 46, 30), Color8(40, 30, 24), Color8(120, 110, 100), Color8(22, 20, 20)][variant % 4]
 	var wood := Color8(70, 48, 30)
 	var black := Color8(16, 16, 18)
 	# Pferd vorn
-	_box(220, 0, 125, Vector3(170, 60, 75), hide_col)
-	_head = Node3D.new()
-	_head.position = Vector3(0, 1.5, -2.95)
-	add_child(_head)
-	_box(15, 0, 20, Vector3(70, 30, 36), hide_col, _head)
-	for i in 4:
-		_box(155.0 + 130.0 * float(i / 2), -22.0 + 44.0 * float(i % 2), 45, Vector3(14, 14, 90), hide_col)
+	_horse = AnimalBody.new()
+	add_child(_horse)
+	_horse.setup(BS.Animal.PFERD, variant * 13 + 5)
+	_horse.position = Vector3(0, 0, -2.25)
 	for s in [-1.0, 1.0]:
 		_box(170, 34.0 * s, 105, Vector3(200, 5, 5), wood)
 	if variant == 2:
@@ -157,8 +153,6 @@ func _physics_process(dt: float) -> void:
 	var l := director.layout
 	_shout_t -= dt
 	if parked:
-		_phase += dt
-		_head.rotation.x = deg_to_rad(-4.0 + sin(_phase * 0.9 + variant) * 6.0)
 		return
 	if next < 0 or next >= l.nodes.size():
 		_pick_next()
@@ -195,7 +189,6 @@ func _physics_process(dt: float) -> void:
 	for i in _wheels.size():
 		var d := 120.0 if i >= 2 else 85.0
 		_wheels[i].rotation = Vector3(-_phase / (PI * d) * TAU, 0, PI * 0.5)
-	_head.rotation.x = deg_to_rad(sin(_phase * 0.035) * 5.0 * clampf(speed / 300.0, 0.0, 1.0))
 
 ## Steht q im Weg eines Wagens bei p mit Blickrichtung fwd? (bis 5,2 m, enger Kegel)
 static func is_ahead(p: Vector2, fwd: Vector2, q: Vector2) -> bool:
