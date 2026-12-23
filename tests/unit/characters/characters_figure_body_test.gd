@@ -59,3 +59,16 @@ func test_figure_carried_body_hangs_over_the_shoulder() -> void:
 	var head := _bone_world(f, "head")
 	assert_float(head.y).is_less(hips.y)
 	assert_float(head.z).is_greater(hips.z + 0.3)
+
+func test_figure_spawn_look_replaces_random_values_completely() -> void:
+	for uid in 200:
+		var look := FigureBody.npc_look(BS.NPCKind.ALLY, false, uid, false, {"coat": "221e1e"})
+		assert_str(look["hat"]).is_empty()
+		assert_bool(look["shawl"]).is_false()
+		assert_float(look["height"]).is_equal(1.0)
+
+func test_figure_service_model_does_not_walk_like_a_skirt() -> void:
+	var f: FigureBody = auto_free(FigureBody.new())
+	f.female = true
+	f.model_path = "res://assets/models/heldin.glb"
+	assert_bool(f.wears_skirt()).is_false()

@@ -98,6 +98,8 @@ var night_sight: OmniLight3D
 var _weapon_root: Node3D
 var _pistol_root: Node3D
 var _built_weapon := ""
+## Charakterwahl, fuer die die Figur gebaut ist (Laden/neue Kampagne baut sie neu).
+var _look_preset := 0
 
 func _ready() -> void:
 	reload_len = Weapons.pistol_reload()
@@ -136,6 +138,7 @@ func apply_look() -> void:
 	body = figure
 	# UE PlayerLook: Dienstjacke der Gasgesellschaft, Muetze, rotes Halstuch
 	var man := game != null and game.campaign.appearance_preset == 1
+	_look_preset = 1 if man else 0
 	figure.female = not man
 	figure.model_path = "" if man else "res://assets/models/heldin.glb"
 	figure.setup(Color8(44, 54, 70), Color8(34, 32, 34), Color8(232, 200, 180),
@@ -335,6 +338,8 @@ func _apply_motion(dt: float) -> void:
 func _animate_body(dt: float) -> void:
 	if body == null:
 		return
+	if game != null and game.campaign.appearance_preset != _look_preset:
+		apply_look()
 	var twist := 0.0
 	if swing_t > 0.0:
 		twist = sin((1.0 - swing_t / swing_len) * PI) * (8.0 if swing_style == SWING_THRUST else 22.0) * -swing_side

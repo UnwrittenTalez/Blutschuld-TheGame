@@ -24,6 +24,9 @@ var _palm: Node3D
 var female := false
 ## Eigenes Modell statt Mann/Frau; vor setup setzen.
 var model_path := ""
+## Traegt einen Rock: kuerzere Schritte, Arme weiter abgespreizt.
+func wears_skirt() -> bool:
+	return female and model_path.is_empty()
 ## Was ein Passant mitnimmt (UE BSCityLife): Schirm bei Regen, spaet eine Laterne, sonst manchmal Korb oder Eimer.
 static func walker_item(rain: bool, minute: float, roll: float, second: float) -> String:
 	if rain and roll < 0.6:
@@ -56,7 +59,7 @@ const FALL_S := 0.55
 const RISE_S := 0.9
 ## Huefte im Modellraum; Zielpunkt der Huefte auf der Schulter des Traegers.
 const HIP := Vector3(0, 0.93, 0)
-const SHOULDER := Vector3(0.17, 0.9, 0.0)
+const SHOULDER := Vector3(0.24, 0.9, 0.04)
 
 ## Kurzes Zurueckzucken nach einem Treffer.
 func flinch() -> void:
@@ -77,9 +80,15 @@ static func _data() -> Dictionary:
 		_looks = JSON.parse_string(FileAccess.get_file_as_string("res://data/figures.json"))
 	return _looks
 
-## Aussehen eines NPC (UE RandomLook), fest aus Art und Nummer. override = Werte aus dem Spawn.
+## Aussehen eines NPC (UE RandomLook), fest aus Art und Nummer.
+## override = festes Aussehen aus dem Spawn; es ersetzt den Zufall ganz (UE: bHasLook ? Def.Look : RandomLook).
 static func npc_look(kind: BS.NPCKind, woman: bool, uid: int, hof: bool = false, override: Dictionary = {}) -> Dictionary:
 	var d := _data()
+	if not override.is_empty():
+		var fixed_look: Dictionary = (d["spawn_defaults"] as Dictionary).duplicate()
+		fixed_look["dress"] = woman
+		fixed_look.merge(override, true)
+		return fixed_look
 	var roll := func(salt: int) -> float:
 		return BuildingBuilder.hash01(uid * 29 + salt)
 	var pick := func(key: String, salt: int) -> String:
@@ -125,7 +134,6 @@ static func npc_look(kind: BS.NPCKind, woman: bool, uid: int, hof: bool = false,
 		if fixed.has("dress") and not bool(fixed["dress"]):
 			look["shawl"] = false
 			look["long_hair"] = false
-	look.merge(override, true)
 	return look
 
 ## Figur nach einer Aussehensbeschreibung aufbauen.
@@ -352,8 +360,8 @@ func pose_carried() -> void:
 		_turn("upperarm." + s, 2.35 + out * 0.08, 0.0, out * 0.12)
 		_turn("forearm." + s, 0.15)
 		_turn("fingers." + s, 0.0, 0.0, -out * 0.3)
-		_turn("skirt.F" + s, 2.3)
-		_turn("skirt.B" + s, 1.6)
+		_turn("skirt.F" + s, 2.45)
+		_turn("skirt.B" + s, 2.4)
 	_turn("hips", 0.0)
 	_turn("spine", 0.12)
 	_turn("chest", 0.08)
@@ -369,7 +377,7 @@ func pose_sit(t: float = 0.0) -> void:
 		_turn("thigh." + s, 1.50, 0.0, out * 0.06)
 		_turn("shin." + s, -1.48)
 		_turn("foot." + s, 0.0)
-		_turn("upperarm." + s, 0.42 + breathe * 0.01, 0.0, out * (0.12 if female else 0.08))
+		_turn("upperarm." + s, 0.42 + breathe * 0.01, 0.0, out * (0.12 if wears_skirt() else 0.08))
 		_turn("forearm." + s, 0.85)
 		_turn("fingers." + s, 0.0, 0.0, -out * 0.5)
 		_turn("skirt.F" + s, 1.35)
@@ -402,7 +410,7 @@ func pose_down(w: float = 1.0) -> void:
 func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0.0, t: float = 0.0,
 		strike_t: float = 1.0) -> void:
 	var breathe := sin(t * 1.7) * (1.0 - walk)
-	var swing := lerpf(0.5, 0.85, run) * walk * (0.7 if female else 1.0)
+	var swing := lerpf(0.5, 0.85, run) * walk * (0.7 if wears_skirt() else 1.0)
 	# Schlag: ausholen (bis 0,14 s), dann durchziehen
 	var strike := smoothstep(0.12, 0.26, strike_t)
 	for side: Array in [["L", 0.0, -1.0], ["R", PI, 1.0]]:
@@ -411,7 +419,7 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		var out: float = side[2]
 		var leg := sin(p) * swing
 		# Knie beugt beim Vorschwingen
-		var knee := -(maxf(0.0, cos(p)) * lerpf(0.9, 1.7, run) * (0.45 if female else 1.0) + 0.05) * walk
+		var knee := -(maxf(0.0, cos(p)) * lerpf(0.9, 1.7, run) * (0.45 if wears_skirt() else 1.0) + 0.05) * walk
 		_turn("thigh." + s, leg)
 		_turn("shin." + s, knee)
 		_turn("foot." + s, -(leg + knee) * 0.5)
@@ -419,7 +427,7 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		_turn("skirt.B" + s, minf(leg, 0.0) * 0.95 + maxf(leg, 0.0) * 0.15)
 		var arm := -sin(p) * swing * lerpf(0.7, 1.0, run)
 		var elbow := lerpf(0.18, 1.45, run) + maxf(0.0, -sin(p)) * 0.25 * walk
-		var spread := out * ((0.13 if female else 0.06) + breathe * 0.008)
+		var spread := out * ((0.13 if wears_skirt() else 0.06) + breathe * 0.008)
 		var grip := lerpf(0.35, 1.0, run)
 		if attack > 0.0:
 			if s == "R":

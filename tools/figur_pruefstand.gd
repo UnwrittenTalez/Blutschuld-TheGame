@@ -108,13 +108,46 @@ func _heldinnen() -> void:
 	_cam.size = 2.4
 	_cam.position = Vector3(0, 0.95, 6)
 
+func _heldin_bewegt() -> void:
+	var names := ["", "stockdegen", "saebel", "dolch", "totschlaeger", "hammer", "pistole"]
+	for i in 9:
+		var f := FigureBody.new()
+		f.female = true
+		f.model_path = "res://assets/models/heldin.glb"
+		_world.add_child(f)
+		f.setup(Color8(44, 54, 70), Color8(34, 32, 34), Color8(232, 200, 180), Color8(78, 44, 28), Color8(150, 10, 18))
+		f.set_part_visible("schoss", false)
+		f.set_part_visible("muetze", true)
+		f.set_part_visible("langhaar", true)
+		f.position.x = (i - 4.5) * 0.85
+		f.rotation_degrees.y = 110
+		if i < 3:
+			f.guard = i == 2
+			_todo.append(func() -> void:
+				if f.guard:
+					f.animate(0.001, false, false, false, 0.0)
+					f.animate(1.0, false, false, false, 0.0)
+				else:
+					f.pose(PI * 0.5, 1.0, float(i == 1), 0.0))
+		else:
+			var weapon := FigureBody.prop(names[i - 3 + 1])
+			_todo.append(func() -> void:
+				f.pose(0.0, 0.0, 0.0, 0.0)
+				f.add_child(weapon)
+				weapon.global_position = f.hand_world())
+	_cam.size = 2.8
+	_cam.position = Vector3(0, 0.95, 6)
+
 func _build() -> void:
 	for n in _world.get_children():
 		if n is FigureBody or n.get_class() == "Node3D":
 			n.free()
 	_todo.clear()
 	_cam.make_current()
-	if _shot == 5:
+	if _shot == 6:
+		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_heldin_bewegt()
+	elif _shot == 5:
 		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_heldinnen()
 	elif _shot == 4:
@@ -160,11 +193,11 @@ func _process(_delta: float) -> bool:
 		for c: Callable in _todo:
 			c.call()
 	if _frames == 40:
-		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen", "_heldin"][_shot]
+		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen", "_heldin", "_heldin_bewegt"][_shot]
 		root.get_texture().get_image().save_png(path)
 		print("PRUEFSTAND ", path)
 		_shot += 1
-		if _shot > 5:
+		if _shot > 6:
 			return true
 		_frames = 0
 		_build()

@@ -77,6 +77,8 @@ func _ready() -> void:
 		add_child(st)
 	elif "--bs-combat-shots" in args:
 		_combat_shots(director)
+	elif "--bs-motion-shots" in args:
+		_motion_shots(director)
 	elif "--bs-night-shots" in args:
 		_night_shots(director)
 	elif "--bs-city-shots" in args:
@@ -221,6 +223,70 @@ func _combat_shots(director: NightDirector) -> void:
 			await get_tree().physics_frame
 	get_tree().quit()
 
+## Bewegungsbilder im Spiel: Waffen, Deckung, Biss, Tragen, Fallen (Johanne, Kamera schraeg von vorn).
+func _motion_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	var game := player.game
+	game.new_campaign(BS.Imprint.HELFER, 0)
+	director.start_night()
+	director.banner_queue.clear()
+	director.banner_l = 0.0
+	director.game_minute = 22.5 * 60.0
+	for w in Weapons.all():
+		if not game.campaign.weapons.has(w.id) and w.id != Weapons.PISTOL_ID:
+			game.campaign.weapons.append(w.id)
+	player.place_at(Vector2(1500, 3800), 0.0)
+	camera.make_current()
+	var view := func(height: float, turn: float, dist: float) -> void:
+		var f := player.facing2d().rotated(deg_to_rad(turn))
+		var here := WorldLayout.to_3d(player.pos2d(), 0.0)
+		_look(here + Vector3(f.y, 0, -f.x) * dist + Vector3(0, height, 0), here + Vector3(0, 1.0, 0))
+	for id: String in ["stockdegen", "saebel", "dolch", "totschlaeger", "hammer"]:
+		player.equip_weapon(id, false)
+		view.call(1.6, 40.0, 2.6)
+		for i in 30:
+			await get_tree().physics_frame
+		await _shot("p5_waffe_" + id)
+	player.press_block()
+	for i in 30:
+		await get_tree().physics_frame
+	await _shot("p5_deckung")
+	player.release_block()
+	player.equip_weapon("faeuste", false)
+	var foe := NPC.new()
+	foe.init_npc(BS.NPCKind.PEDESTRIAN, "Passant", "bildopfer", BS.NPCState.IDLE)
+	add_child(foe)
+	foe.global_position = WorldLayout.to_3d(player.pos2d() + player.facing2d() * 90.0, 5.0)
+	foe.face_2d(player.facing2d())
+	for i in 20:
+		await get_tree().physics_frame
+	view.call(1.7, 90.0, 2.8)
+	print("BS_SHOT abstand=", player.pos2d().distance_to(foe.pos2d()))
+	director.start_kiss(foe, 0)
+	for i in 60:
+		await get_tree().physics_frame
+	await _shot("p5_biss")
+	print("BS_SHOT abstand_biss=", player.pos2d().distance_to(foe.pos2d()))
+	director.stop_kiss()
+	for i in 20:
+		await get_tree().physics_frame
+	foe.take_hit(9999.0, player.global_position, true)
+	for i in 14:
+		await get_tree().physics_frame
+	await _shot("p5_fall")
+	for i in 60:
+		await get_tree().physics_frame
+	await _shot("p5_liegt")
+	print("BS_SHOT opfer=", foe.state, " abst=", player.pos2d().distance_to(foe.pos2d()), " phase=", director.phase, " spielt=", player._playing())
+	foe.state = BS.NPCState.DEAD
+	player.do_interact()
+	for i in 40:
+		await get_tree().physics_frame
+	view.call(1.8, 130.0, 3.0)
+	await _shot("p5_tragen")
+	print("BS_SHOT traegt=", player.carrying != null)
+	get_tree().quit()
+
 func _shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(SHOT_DIR + n + ".png"))
@@ -349,6 +415,7 @@ func _break_shot(director: NightDirector) -> void:
 func _room_shots(director: NightDirector) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
 	player.game.new_campaign(BS.Imprint.HELFER, 1)
+	player.apply_look()
 	director.start_night()
 	director.banner_queue.clear()
 	director.banner_l = 0.0
@@ -370,6 +437,7 @@ func _night_shots(director: NightDirector) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
 	var game := player.game
 	game.new_campaign(BS.Imprint.HELFER, 1)
+	player.apply_look()
 	game.campaign.night = 2
 	director.start_night()
 	for i in 60:
