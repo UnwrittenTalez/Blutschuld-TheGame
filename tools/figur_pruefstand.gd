@@ -90,13 +90,34 @@ func _poses() -> void:
 	_cam.size = 2.8
 	_cam.position = Vector3(0, 0.95, 6)
 
+func _heldinnen() -> void:
+	for i in 4:
+		var f := FigureBody.new()
+		f.female = i < 3
+		f.model_path = "res://assets/models/heldin.glb" if i < 3 else ""
+		_world.add_child(f)
+		f.setup(Color8(44, 54, 70), Color8(34, 32, 34), Color8(232, 200, 180), Color8(78, 44, 28), Color8(150, 10, 18))
+		f.set_part_visible("schoss", false)
+		f.set_part_visible("muetze", true)
+		f.set_part_visible("langhaar", i < 3)
+		f.tint_part("muetze", "coat_color", Color8(30, 34, 44))
+		f.tint_part("figur", "shirt_color", Color8(150, 138, 110))
+		f.position.x = (i - 1.5) * 1.0
+		f.rotation_degrees.y = [180.0, 100.0, 0.0, 160.0][i]
+		_todo.append(f.pose.bind(0.0, 0.0, 0.0, 0.0))
+	_cam.size = 2.4
+	_cam.position = Vector3(0, 0.95, 6)
+
 func _build() -> void:
 	for n in _world.get_children():
-		if n is FigureBody:
+		if n is FigureBody or n.get_class() == "Node3D":
 			n.free()
 	_todo.clear()
 	_cam.make_current()
-	if _shot == 4:
+	if _shot == 5:
+		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_heldinnen()
+	elif _shot == 4:
 		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_poses()
 	elif _shot == 3:
@@ -139,11 +160,11 @@ func _process(_delta: float) -> bool:
 		for c: Callable in _todo:
 			c.call()
 	if _frames == 40:
-		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen"][_shot]
+		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen", "_heldin"][_shot]
 		root.get_texture().get_image().save_png(path)
 		print("PRUEFSTAND ", path)
 		_shot += 1
-		if _shot > 4:
+		if _shot > 5:
 			return true
 		_frames = 0
 		_build()

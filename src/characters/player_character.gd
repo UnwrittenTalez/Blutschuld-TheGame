@@ -132,10 +132,20 @@ func _ready() -> void:
 func apply_look() -> void:
 	if body != null:
 		body.queue_free()
-	body = FigureBody.new()
-	var preset := game.campaign.appearance_preset if game != null else 0
-	var hair := Color8(34, 24, 18) if preset == 1 else Color8(78, 44, 28)
-	body.setup(Color8(44, 54, 70), Color8(34, 32, 34), Color8(232, 200, 180), hair, Color8(150, 10, 18), 1.02 if preset == 1 else 0.96, preset != 1)
+	var figure := FigureBody.new()
+	body = figure
+	# UE PlayerLook: Dienstjacke der Gasgesellschaft, Muetze, rotes Halstuch
+	var man := game != null and game.campaign.appearance_preset == 1
+	figure.female = not man
+	figure.model_path = "" if man else "res://assets/models/heldin.glb"
+	figure.setup(Color8(44, 54, 70), Color8(34, 32, 34), Color8(232, 200, 180),
+		Color8(34, 24, 18) if man else Color8(78, 44, 28), Color8(150, 10, 18), 1.02 if man else 0.96)
+	figure.set_part_visible("schoss", false)
+	figure.set_part_visible("muetze", true)
+	figure.set_part_visible("langhaar", not man)
+	figure.tint_part("muetze", "coat_color", Color8(30, 34, 44))
+	figure.tint_part("figur", "shirt_color", Color8(150, 138, 110))
+	figure.tint_part("figur", "eye_glow", Color(1.0, 0.09, 0.12, 0.3))
 	add_child(body)
 
 ## Modellkennung wie UE (HeldW/HeldM) fuer Selbsttest und Toene.

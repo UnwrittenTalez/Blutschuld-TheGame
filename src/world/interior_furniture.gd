@@ -287,9 +287,9 @@ static func _counter(m: Piece) -> void:
 	m.cyl(brass(), -m.sx * 0.3, m.sy * 0.1, m.sz + 20, 6, 6, 34)
 
 static func _barrel(m: Piece) -> void:
-	m.cyl(wood(), 0, 0, m.sz * 0.5, m.sx, m.sy, m.sz)
-	for z: float in [0.15, 0.5, 0.85]:
-		m.cyl(iron(), 0, 0, m.sz * z, m.sx + 4, m.sy + 4, 5)
+	m.b(wood(), 0, 0, m.sz * 0.5, m.sx, m.sy, m.sz, Vector3.ZERO, "barrel")
+	for z: float in [0.15, 0.85]:
+		m.cyl(iron(), 0, 0, m.sz * z, m.sx * 0.95, m.sy * 0.95, 5)
 
 static func _barrel_rack(m: Piece) -> void:
 	m.b(dark_wood(), 0, 0, 12, m.sx, m.sy, 18)
@@ -300,8 +300,8 @@ static func _barrel_rack(m: Piece) -> void:
 	var lie := Vector3(90, 0, 0)
 	for i in n:
 		var y := -m.sy * 0.5 + (m.sy / n) * (i + 0.5)
-		m.cyl(wood(), 0, y, 22 + d * 0.5, d, d, m.sx - 4, lie)
-		m.cyl(iron(), 0, y, 22 + d * 0.5, d + 3, d + 3, 5, lie)
+		m.b(wood(), 0, y, 22 + d * 0.5, d, d, m.sx - 4, lie, "barrel")
+		m.cyl(iron(), 0, y, 22 + d * 0.5, d + 1, d + 1, 5, lie)
 		m.cyl(_l("planks", 60, 44, 30), m.sx * 0.5 - 1, y, 22 + d * 0.5, d - 6, d - 6, 3, lie)
 		m.cyl(brass(), m.sx * 0.5 + 2, y, 22 + d * 0.3, 4, 4, 10, lie)
 		if i < n - 1 and m.sz > 120:
@@ -318,8 +318,10 @@ static func _sacks(m: Piece) -> void:
 	for i in 5:
 		var h1 := m.rnd(i * 11)
 		var h2 := m.rnd(i * 23)
-		m.ball(_l("plain", 150, 128, 90), (h1 - 0.5) * m.sx * 0.6, (h2 - 0.5) * m.sy * 0.6, 20 if i < 3 else 52,
-			70, 50, 42, Vector3(0, h1 * 90.0, (h2 - 0.5) * 20.0))
+		# stehende Saecke am Boden, die oberen liegen quer
+		var lying := i >= 3
+		m.b(_l("plain", 150, 128, 90), (h1 - 0.5) * m.sx * 0.6, (h2 - 0.5) * m.sy * 0.6, 68 if lying else 30,
+			46, 42, 60, Vector3(90.0 if lying else 0.0, h1 * 90.0, (h2 - 0.5) * 10.0), "sack")
 
 static func _fireplace(m: Piece) -> void:
 	var sur := _l("plain", 112, 104, 94) if m.k.room.style in ["kammer", "ratssaal"] else stone()

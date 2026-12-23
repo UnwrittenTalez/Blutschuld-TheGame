@@ -22,6 +22,8 @@ var _meshes: Array[MeshInstance3D] = []
 var _palm: Node3D
 ## Frauenmodell (Kleid); vor setup setzen. long_hair setzt es ebenfalls.
 var female := false
+## Eigenes Modell statt Mann/Frau; vor setup setzen.
+var model_path := ""
 ## Was ein Passant mitnimmt (UE BSCityLife): Schirm bei Regen, spaet eine Laterne, sonst manchmal Korb oder Eimer.
 static func walker_item(rain: bool, minute: float, roll: float, second: float) -> String:
 	if rain and roll < 0.6:
@@ -131,23 +133,24 @@ func setup_look(look: Dictionary) -> void:
 	female = bool(look["dress"])
 	setup(Color.html(look["coat"]), Color.html(look["pants"]), Color.html(look["skin"]), Color.html(look["hair"]),
 		Color.html(look["accent"]), float(look["height"]))
-	_tint("figur", "shirt_color", Color.html(look["shirt"]))
+	tint_part("figur", "shirt_color", Color.html(look["shirt"]))
 	set_part_visible("schoss", bool(look["long_coat"]))
 	var hat: String = look["hat"]
 	if not hat.is_empty():
 		set_part_visible(hat, true)
-		_tint(hat, "coat_color", Color.html(look.get("cap", "161416")))
+		tint_part(hat, "coat_color", Color.html(look.get("cap", "161416")))
 	if bool(look["shawl"]):
 		set_part_visible("tuch", true)
-		_tint("tuch", "coat_color", Color.html(look["coat"]).lightened(0.2))
+		tint_part("tuch", "coat_color", Color.html(look["coat"]).lightened(0.2))
 	set_part_visible("langhaar", bool(look["long_hair"]))
 	if not String(look["band"]).is_empty():
 		set_part_visible("binde", true)
-		_tint("binde", "accent_color", Color.html(look["band"]))
+		tint_part("binde", "accent_color", Color.html(look["band"]))
 	if not String(look["eyes"]).is_empty():
-		_tint("figur", "eye_glow", Color.html(look["eyes"]))
+		tint_part("figur", "eye_glow", Color.html(look["eyes"]))
 
-func _tint(part: String, parameter: String, color: Color) -> void:
+## Faerbt ein einzelnes Teil.
+func tint_part(part: String, parameter: String, color: Color) -> void:
 	var node := _model.find_child(part, true, false) as MeshInstance3D
 	if node != null:
 		node.set_instance_shader_parameter(parameter, color)
@@ -178,7 +181,7 @@ static func _shared_material() -> ShaderMaterial:
 func setup(coat: Color, pants: Color, skin: Color, hair: Color, accent: Color, height: float = 1.0, long_hair: bool = false) -> void:
 	female = female or long_hair
 	scale = Vector3.ONE * height
-	_model = (load(MODELS[female]) as PackedScene).instantiate()
+	_model = (load(MODELS[female] if model_path.is_empty() else model_path) as PackedScene).instantiate()
 	add_child(_model)
 	_skel = _model.find_children("*", "Skeleton3D", true, false)[0]
 	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):

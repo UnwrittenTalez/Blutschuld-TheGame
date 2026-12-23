@@ -139,7 +139,7 @@ def hairline(p, female):
     return p.z - line + 0.004 * math.sin(p.x * 75.0 + 1.3) * smooth(s / 0.5)
 
 
-def make_head(part, female):
+def make_head(part, female, bun=True):
     face = Face(female)
     zs = [1.440 + i * 0.016 for i in range(7)]
     z = 1.552
@@ -193,7 +193,7 @@ def make_head(part, female):
         part.loft([((sx * 0.078, ey, 1.626), 0.004, 0.008, H), ((sx * 0.084, ey - 0.004, 1.645), 0.006, 0.016, H),
                    ((sx * 0.087, ey - 0.008, 1.668), 0.006, 0.019, H), ((sx * 0.082, ey - 0.008, 1.684), 0.004, 0.012, H)],
                   "skin", 10)
-    if female:  # Knoten im Nacken
+    if female and bun:  # Knoten im Nacken (offenes Haar braucht keinen)
         part.blob((0, -0.098, 1.650), 0.052, 0.040, 0.046, "hair", H, 20, 12)
 
 
@@ -439,14 +439,15 @@ def hat_woman(part):
                    ((sx * 0.004, 0.066, 1.520), 0.008, 0.004, H)], "accent", 8)
 
 
-for female, name in ((False, "mann"), (True, "frau")):
+# heldin: Johanne in der Dienstjacke der Gasgesellschaft (UE PlayerLook)
+for female, name, service in ((False, "mann", False), (True, "frau", False), (True, "heldin", True)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     arm, sh = skeleton(female)
     mat = bpy.data.materials.new("figur")
     body = Part("figur")
     legs_and_boots(body, female)
     arms_and_hands(body, sh, female)
-    make_head(body, female)
+    make_head(body, female, not service)
     parts = {}
 
     def part(label):
@@ -454,7 +455,15 @@ for female, name in ((False, "mann"), (True, "frau")):
         return parts[label]
 
     armband(part("binde"), sh, female)
-    if female:
+    if service:
+        first = len(body.verts)
+        clothes_man(body, part("schoss"))
+        for piece, begin in ((body, first), (parts["schoss"], 0)):
+            for v in piece.verts[begin:]:
+                v.x *= 0.90
+        cap_flat(part("muetze"))
+        long_hair(part("langhaar"))
+    elif female:
         clothes_woman(body)
         hat_woman(part("haube"))
         shawl(part("tuch"))
