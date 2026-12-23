@@ -22,6 +22,8 @@ gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 
 ## Figuren (23.12., neu aufgebaut nach Kritik des Nutzers: offen, bis er sie abnimmt)
 - Koerper, Koepfe, Haende, Kleidung entstehen jetzt als verschmolzene Formen (tools/asset-pipeline/organisch.py, koerper.py).
-- Noch sichtbar: Haar und Vollbart wirken plastisch (keine einzelnen Haare); Haaransatz leicht gezackt; Gesichter einer
-  Geschlechtergruppe aehneln sich; Hals eher lang; Rockschoss ist noch eine glatte Schale; Stoffe ohne eigene Texturen.
-- Haube, Hut und Muetze sind noch die alten Formen.
+- Ausgebaut: gemalte Gesichtskarten (gesicht.py), Stoff- und Haartextur (stoff.py), neue Hauben/Huete/Muetze, Weste,
+  Biss- und Tragehaltung, Gemaelde neu gemalt.
+- Noch sichtbar: Haar und Vollbart wirken modelliert; Haaransatz leicht gezackt; Gesichter bleiben puppenhaft; Rockschoss
+  ist steif; Spielerjacke wirkt nachts blauer als auf dem Pruefstand.
+- Physikzeit-Anzeige in --bs-perf 85-104 ms: kann kein Mittelwert sein (Bildzeit 14-25 ms), vermutlich Spitze; offen.

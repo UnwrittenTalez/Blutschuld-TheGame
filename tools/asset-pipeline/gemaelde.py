@@ -40,7 +40,8 @@ def oil(name, src, size, seed, smear=False):
         rnd = random.Random(7)
         cx, cy = int(size[0] * 0.5), int(size[1] * SMEAR_Y)
         for _ in range(170):
-            x, y = cx + rnd.uniform(-20, 20), cy + rnd.uniform(-26, 24)
+            a, r = rnd.uniform(0, math.tau), math.sqrt(rnd.random())
+            x, y = cx + math.cos(a) * r * 19, cy + math.sin(a) * r * 25
             d.ellipse((x - 7, y - 4, x + 7, y + 4), fill=(rnd.randint(70, 104), rnd.randint(44, 62), 34))
     grain(vignette(img, (18, 12, 8)), 34, seed).save("%s/%s.png" % (OUT, name))
 

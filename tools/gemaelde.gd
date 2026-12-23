@@ -53,7 +53,7 @@ func _box(pos: Vector3, size: Vector3, color: Color, glow: bool = false) -> void
 	_world.add_child(m)
 
 func _quill() -> void:
-	_box(Vector3(0.33, 1.0, 0.02), Vector3(0.018, 0.26, 0.008), Color(0.93, 0.9, 0.82), true)
+	_box(Vector3(0.265, 0.88, 0.0), Vector3(0.014, 0.19, 0.006), Color(0.93, 0.9, 0.82), true)
 	var feather := _world.get_child(_world.get_child_count() - 1) as MeshInstance3D
 	feather.rotation_degrees.z = -38.0
 
@@ -89,10 +89,11 @@ func _build() -> void:
 		_figure(Vector3(0, 0, -0.1), 180.0, {"coat": "0c0b0e", "pants": "0c0b0e", "long_coat": true, "accent": "0c0b0e"})
 		# Die Feder in der Hand
 		_quill()
-		for i in 11:
-			var x := -2.6 + i * 0.52
-			_box(Vector3(x, 1.0 if absf(x) > 0.5 else 2.6, 0.1 if absf(x) > 0.5 else -2.1), Vector3(0.03, 0.2, 0.03), Color(0.9, 0.85, 0.7))
-			_box(Vector3(x, 1.14 if absf(x) > 0.5 else 2.74, 0.1 if absf(x) > 0.5 else -2.1), Vector3(0.025, 0.06, 0.025), Color(1.0, 0.65, 0.25), true)
+		# Kerzen auf Messingtellern auf beiden Tischen
+		for x: float in [-2.15, -1.6, -1.05, 1.05, 1.6, 2.15]:
+			_box(Vector3(x, 0.832, 0.2), Vector3(0.09, 0.024, 0.09), Color(0.5, 0.36, 0.12))
+			_box(Vector3(x, 0.944, 0.2), Vector3(0.028, 0.2, 0.028), Color(0.9, 0.85, 0.7))
+			_box(Vector3(x, 1.07, 0.2), Vector3(0.022, 0.05, 0.022), Color(1.0, 0.65, 0.25), true)
 
 func _process(_delta: float) -> bool:
 	_frames += 1
