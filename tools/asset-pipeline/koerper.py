@@ -5,17 +5,11 @@ import math
 import numpy as np
 from mathutils import Vector
 
+from gesicht import FACES, face_uv
 from netz import Part, blend, g, one, smooth
 from organisch import Form, _smax, cone, drape, ellipsoid, emit, profile
 
 H = one("head")
-
-# Gesichtstypen: Kiefer, Nase, Brauen, Kinn, Lippen, Wangen, Alter
-FACES = [
-    {"jaw": 1.00, "nose": 1.00, "brow": 1.0, "chin": 1.0, "lips": 1.00, "cheek": 1.0, "age": 0.0, "width": 1.00, "long": 1.00},
-    {"jaw": 1.22, "nose": 1.22, "brow": 1.5, "chin": 1.4, "lips": 0.80, "cheek": 0.7, "age": 0.3, "width": 1.07, "long": 0.96},
-    {"jaw": 0.82, "nose": 0.78, "brow": 0.7, "chin": 0.75, "lips": 1.22, "cheek": 1.35, "age": 0.0, "width": 0.93, "long": 1.04},
-    {"jaw": 1.02, "nose": 1.30, "brow": 1.2, "chin": 1.0, "lips": 0.72, "cheek": 1.6, "age": 1.0, "width": 0.97, "long": 1.05}]
 
 def _ng(v, m, s):
     return np.exp(-((v - m) / s) ** 2)
@@ -43,7 +37,7 @@ def head_form(female, v):
     f.add(ellipsoid((0, 0.026, 1.700), (0.067, 0.062, 0.052)), H, 0.02)
     f.add(ellipsoid((0, 0.026, 1.640), (0.067 * (0.5 + 0.5 * jaw), 0.059, 0.064)), H, 0.022)
     for sx in (-1, 1):
-        f.add(ellipsoid((sx * 0.036 * jaw, 0.046, 1.615), (0.026, 0.028, 0.028)), H, 0.020)
+        f.add(ellipsoid((sx * 0.032 * jaw, 0.046, 1.615), (0.021, 0.026, 0.024)), H, 0.024)
     for sx in (-1, 1):
         # Kiefer: Winkel unter dem Ohr, Unterkante bis zum Kinn
         angle = (sx * 0.052 * jaw, 0.000, 1.612)
@@ -70,7 +64,7 @@ def head_form(female, v):
     f.cut(ellipsoid((0, 0.089, 1.5840), (0.016, 0.006, 0.0045)), 0.006)
     # Augenlider: Boegen auf dem Augapfel
     for sx in (-1, 1):
-        for dz, r in ((0.0068, 0.0028), (-0.0062, 0.0020)):
+        for dz, r in ((0.0078, 0.0026), (-0.0068, 0.0018)):
             pts = [(sx * (0.031 + dx), y, 1.668 + z) for dx, y, z in
                    ((-0.0140, 0.0745, 0.0), (-0.0060, 0.0790, dz), (0.0050, 0.0788, dz), (0.0140, 0.0730, 0.001))]
             for a, b in zip(pts, pts[1:]):
@@ -93,67 +87,10 @@ def head_form(female, v):
     return f, s
 
 
-def head_shade(female, v):
-    """Farbflecken der Haut: Wangen, Nase, Ohren, Bartschatten, Augenringe."""
-    def f(p):
-        x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
-        c = np.ones((len(p), 3))
-
-        def mix(col, k):
-            c[:] += (np.array(col) - c) * np.clip(k, 0.0, 1.0)[:, None]
-        front = _ns((y - 0.02) / 0.04)
-        mix((1.0, 0.80, 0.78), _ng(x, 0.048, 0.018) * _ng(z, 1.632, 0.018) * front * (0.8 if female else 0.5))
-        mix((1.0, 0.82, 0.80), _ng(x, 0.0, 0.010) * _ng(z, 1.632, 0.008) * front * 0.7)
-        mix((1.0, 0.83, 0.80), _ng(x, 0.082, 0.008) * _ng(z, 1.657, 0.025))
-        mix((0.86, 0.76, 0.76), _ng(x, 0.030, 0.013) * _ng(z, 1.657, 0.005) * front * (0.5 + 0.5 * v["age"]))
-        mix((0.74, 0.60, 0.56), _ng(x, 0.030, 0.014) * _ng(z, 1.674, 0.005) * front)
-        if not female:
-            beard = _ng(z, 1.590, 0.030) * _ng(x, 0.0, 0.060) * front * (1.0 - _ng(x, 0, 0.020) * _ng(z, 1.601, 0.010))
-            mix((0.74, 0.74, 0.78), beard * 1.1)
-        return c
-    return f
-
-
-def face_details(part, form, female, v):
-    """Brauen, Lippen, Mundspalt als aufgelegte Flaechen (scharfe Kanten unabhaengig vom Netz)."""
-    thick = (0.0030 if female else 0.0052) * (0.7 + 0.3 * v["brow"])
-    for sx in (-1, 1):
-        rows = [[], []]
-        lifts = []
-        for k in range(12):
-            t = k / 11
-            x = 0.010 + 0.042 * t
-            z = 1.6855 + 0.0050 * math.sin(math.pi * min(t * 0.8 + 0.1, 1.0)) - 0.002 * t * t
-            h = thick * (1.0 - 0.75 * t ** 2) * (0.75 + 0.25 * smooth(t * 4))
-            rows[0].append((sx * x, z - h * 0.5))
-            rows[1].append((sx * x, z + h * 0.5))
-            lifts.append(0.0008)
-        drape(part, form, "hair", rows, H, lifts + lifts, (0.75, 0.75, 0.75))
-    lip = (0.90, 0.46, 0.46) if female else (0.93, 0.66, 0.62)
-    half = 0.0235
-    for top in (True, False):
-        rows = [[], [], []]
-        for k in range(15):
-            x = -half + 2 * half * k / 14
-            u = 1.0 - (x / half) ** 2
-            bow = 0.0016 * g(abs(x), 0.0062, 0.0045) - 0.0010 * g(x, 0, 0.0035)
-            if top:
-                hi = 1.6018 + (0.0062 + bow) * v["lips"] * u ** 0.6
-                lo = 1.6016
-            else:
-                hi = 1.6010
-                lo = 1.6010 - 0.0085 * v["lips"] * u ** 0.75
-            for r, z in zip(rows, (lo, (lo + hi) * 0.5, hi)):
-                r.append((x, z))
-        drape(part, form, "skin", rows, H, 0.0007, lip if not top else tuple(c * 0.90 for c in lip))
-    line = [[(-0.0245 + 0.049 * k / 14, 1.6013 + d) for k in range(15)] for d in (-0.0007, 0.0007)]
-    drape(part, form, "skin", line, H, 0.0010, (0.34, 0.16, 0.15))
-
-
 def eyes(part):
     for sx in (-1, 1):
         part.blob((sx * 0.031, 0.0655, 1.668), 0.0128, 0.0122, 0.0105, "eyewhite", H, 18, 12)
-        part.blob((sx * 0.0306, 0.0768, 1.6678), 0.0064, 0.0022, 0.0064, "iris", H, 16, 8)
+        part.blob((sx * 0.0306, 0.0768, 1.6678), 0.0056, 0.0022, 0.0056, "iris", H, 16, 8)
         part.blob((sx * 0.0291, 0.0789, 1.6700), 0.0012, 0.0006, 0.0012, "eyewhite", H, 6, 4)
         # Wimpernrand
         rows = [(sx * (0.031 + dx), y, 1.668 + z) for dx, y, z in
@@ -234,8 +171,7 @@ def make_beard(part, head, full):
 def make_head(part, female, bun=True, variant=0):
     v = FACES[variant]
     form, _ = head_form(female, v)
-    emit(part, form, "skin", 0.0022, 9000, head_shade(female, v), 0.40)
-    face_details(part, form, female, v)
+    emit(part, form, "face_f" if female else "face_m", 0.0022, 9000, None, 0.40, uv=face_uv(variant))
     eyes(part)
     make_hair(part, female, bun)
     if not female and variant in (1, 3):
@@ -291,19 +227,19 @@ def make_boots(part, female):
 def make_trousers(part, female, torso_w):
     k = 0.90 if female else 1.0
     f = Form()
-    f.add(ellipsoid((0, -0.008, 0.950), (0.150 * k, 0.102, 0.086)), torso_w)
+    f.add(ellipsoid((0, -0.008, 0.950), (0.166 if female else 0.150, 0.110 if female else 0.102, 0.090)), torso_w)
     for s, sx in (("L", -1), ("R", 1)):
         th, shin = "thigh." + s, "shin." + s
         f.add(cone((sx * 0.078, -0.004, 0.935), (sx * 0.098, 0.004, 0.720), 0.090 * k, 0.074 * k), one(th), 0.03)
         f.add(cone((sx * 0.098, 0.004, 0.720), (sx * 0.101, 0.006, 0.520), 0.074 * k, 0.059 * k), one(th), 0.02)
-        f.add(ellipsoid((sx * 0.101, 0.006, 0.505), (0.059 * k, 0.062 * k, 0.055)), blend(shin, th, 0.5), 0.02)
+        f.add(ellipsoid((sx * 0.101, 0.006, 0.505), (0.054 * k, 0.056 * k, 0.055)), blend(shin, th, 0.5), 0.03)
         f.add(cone((sx * 0.101, 0.002, 0.500), (sx * 0.103, -0.008, 0.300), 0.058 * k, 0.059 * k), one(shin), 0.02)
         f.add(cone((sx * 0.103, -0.008, 0.300), (sx * 0.105, -0.012, 0.095), 0.059 * k, 0.056 * k), one(shin), 0.015)
 
     def creases(p, d):
         x, z = np.abs(p[:, 0]), p[:, 2]
         wave = np.sin(z * 190 + x * 90 + 2.0 * np.sin(p[:, 1] * 60))
-        d = d + 0.0030 * wave * (_ng(z, 0.50, 0.050) + 1.2 * _ng(z, 0.125, 0.040))
+        d = d + 0.0030 * wave * (0.45 * _ng(z, 0.50, 0.050) + 1.2 * _ng(z, 0.125, 0.040))
         d = d + 0.0022 * np.sin((z - x * 1.3) * 150) * _ng(z, 0.875, 0.045) * _ns((p[:, 1] + 0.02) / 0.05)
         # Buegelfalte
         d = d - 0.0016 * _ng(x, 0.102, 0.004) * _ns((p[:, 1] - 0.01) / 0.03) * _ns((0.86 - z) / 0.1)
@@ -321,7 +257,7 @@ def _sleeves(f, sh, female, puff=1.0):
         def at(dx, y, z):
             return (sx * (sh + dx), y, z)
         # Schulterlinie vom Halsansatz zur Schulterkugel
-        f.add(cone((sx * 0.050, -0.012, 1.462 - drop), at(-0.012, -0.008, 1.420 - drop), 0.036 * k, 0.044 * k),
+        f.add(cone((sx * 0.050, -0.012, 1.482 - drop), at(-0.012, -0.008, 1.428 - drop), 0.036 * k, 0.044 * k),
               blend("chest", ua, 0.15), 0.035)
         f.add(cone(at(-0.010, -0.008, 1.405 - drop), at(0.024, -0.006, 1.310), 0.052 * k, 0.047 * k * puff),
               blend("chest", ua, 0.8), 0.024)
@@ -359,12 +295,29 @@ def jacket_form(sh, female, torso_w, table):
 COAT_TOP = [  # z, mitte y, rx, ry, exponent
     (0.955, -0.004, 0.188, 0.128, 2.4), (1.07, 0.002, 0.152, 0.110, 2.4), (1.16, 0.006, 0.158, 0.116, 2.3),
     (1.26, 0.008, 0.180, 0.130, 2.3), (1.34, 0.004, 0.192, 0.132, 2.4), (1.40, -0.004, 0.186, 0.116, 2.5),
-    (1.445, -0.008, 0.130, 0.092, 2.3), (1.478, -0.010, 0.076, 0.072, 2.0)]
+    (1.458, -0.008, 0.138, 0.092, 2.3), (1.497, -0.010, 0.076, 0.072, 2.0)]
 
 
-def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0):
+def make_cuffs(part, sh):
+    """Glatter Aermelaufschlag mit schmaler Manschette (verdeckt den ausgefransten Netzrand)."""
+    for s, sx in (("L", -1), ("R", 1)):
+        fa = one("forearm." + s)
+        part.loft([((sx * (sh + 0.0730), 0.0058, 0.932), 0.0385, 0.0385, fa), ((sx * (sh + 0.0760), 0.0070, 0.912), 0.0400, 0.0400, fa),
+                   ((sx * (sh + 0.0785), 0.0082, 0.890), 0.0395, 0.0395, fa)], "coat", 28, False, False)
+        part.loft([((sx * (sh + 0.0778), 0.0080, 0.896), 0.0300, 0.0300, fa), ((sx * (sh + 0.0802), 0.0092, 0.880), 0.0285, 0.0285, fa)],
+                  "coat2", 24, False, False)
+
+
+FEMALE_WAIST = [(0.955, 1.04), (1.07, 0.86), (1.16, 0.90), (1.26, 0.97)]  # z, Faktor auf die Leibbreite
+
+
+def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0, waist=False):
     """Oberteil des Gehrocks (auch Dienstjacke): Leib und Aermel aus einem Stueck, Hemdbrust, Revers, Binde."""
-    form = jacket_form(sh, False, torso_w, [(z, y, rx * narrow, ry, e) for z, y, rx, ry, e in COAT_TOP])
+    form = jacket_form(sh, False, torso_w, [(z, y, rx * narrow * (dict(FEMALE_WAIST).get(z, 1.0) if waist else 1.0), ry, e)
+                                             for z, y, rx, ry, e in COAT_TOP])
+    if waist:
+        for sx in (-1, 1):
+            form.add(ellipsoid((sx * 0.050, 0.070, 1.300), (0.048, 0.044, 0.050)), one("chest"), 0.045)
     emit(part, form, "coat", 0.0052, 6500, None, 0.55)
 
     def half(z):
@@ -375,6 +328,18 @@ def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0):
     # ein Stueck, damit die Hemdbrust keine Stufen wirft
     shirt = [[(-half(z) + 2 * half(z) * i / 10, z) for i in range(11)] for z in (1.155 + k * 0.0190 for k in range(17))]
     drape(part, form, "coat2", shirt, chest_w(1.36), 0.0030)
+    # Weste unter dem Rock, Knopfleiste und Falte im Hemd
+    for sx in (-1, 1):
+        vest = [[(sx * (max((z - 1.270) * 0.30, 0.0) * (1 - i / 6) + half(z) * i / 6), z) for i in range(7)]
+                for z in (1.155 + k * 0.0222 for k in range(12))]
+        drape(part, form, "pants", vest, chest_w(1.24), 0.0048, (2.3, 2.1, 1.9))
+        fold = [[(sx * 0.0085, z), (sx * 0.0105, z)] for z in (1.300 + k * 0.022 for k in range(7))]
+        drape(part, form, "coat2", fold, chest_w(1.38), 0.0038, (0.72, 0.72, 0.72))
+    for z in (1.175, 1.215, 1.255):
+        part.blob((0, _front(form, 0.0, z) + 0.0062, z), 0.0052, 0.0032, 0.0052, "brass", chest_w(z), 10, 6)
+    for z in (1.318, 1.362, 1.406):
+        part.blob((0, _front(form, 0.0, z) + 0.0036, z), 0.0036, 0.0022, 0.0036, "eyewhite", chest_w(z), 8, 4)
+    make_cuffs(part, sh)
     lapel = [(1.150, 0.004), (1.215, 0.024), (1.285, 0.036), (1.350, 0.040), (1.362, 0.024), (1.374, 0.042),
              (1.425, 0.030), (1.462, 0.018)]
     for sx in (-1, 1):
@@ -392,25 +357,27 @@ def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0):
     seam = [[(-0.0016, 0.962 + i * 0.011), (0.0016, 0.962 + i * 0.011)] for i in range(18)]
     drape(part, form, "coat", seam, chest_w(1.05), 0.0012, (0.45, 0.45, 0.45))
     # Vatermoerder, Halsbinde, niedriger Rockkragen
-    part.loft([((0, -0.008, 1.470), 0.074 * neck, 0.076 * neck, one("chest")), ((0, -0.008, 1.522), 0.068 * neck, 0.070 * neck, one("neck")),
-               ((0, -0.009, 1.528), 0.066 * neck, 0.068 * neck, one("neck"))], "coat2", 40, False, False,
-              lambda c, rx: 0.16 + (c[2] - 1.470) * 5.0)
-    part.loft([((0, -0.008, 1.462), 0.079 * neck, 0.082 * neck, one("chest")), ((0, -0.008, 1.482), 0.074 * neck, 0.077 * neck, one("neck")),
-               ((0, -0.008, 1.502), 0.071 * neck, 0.073 * neck, one("neck"))], "accent", 40, False, False)
-    part.loft([((0, -0.012, 1.452), 0.100, 0.098, one("chest")), ((0, -0.020, 1.490), 0.088, 0.090, one("neck")),
-               ((0, -0.024, 1.522), 0.082, 0.085, one("neck"))], "coat", 40, False, False, lambda c, rx: 0.95)
-    y = _front(form, 0.0, 1.452)
+    part.loft([((0, -0.008, 1.488), 0.074 * neck, 0.076 * neck, one("chest")), ((0, -0.008, 1.540), 0.068 * neck, 0.070 * neck, one("neck")),
+               ((0, -0.009, 1.546), 0.066 * neck, 0.068 * neck, one("neck"))], "coat2", 40, False, False,
+              lambda c, rx: 0.16 + (c[2] - 1.488) * 5.0)
+    part.loft([((0, -0.008, 1.480), 0.079 * neck, 0.082 * neck, one("chest")), ((0, -0.008, 1.500), 0.074 * neck, 0.077 * neck, one("neck")),
+               ((0, -0.008, 1.520), 0.071 * neck, 0.073 * neck, one("neck"))], "accent", 40, False, False)
+    part.loft([((0, -0.012, 1.470), 0.100, 0.098, one("chest")), ((0, -0.020, 1.508), 0.088, 0.090, one("neck")),
+               ((0, -0.024, 1.540), 0.082, 0.085, one("neck"))], "coat", 40, False, False, lambda c, rx: 0.95)
+    y = _front(form, 0.0, 1.470)
     knot_y = max(y + 0.008, 0.074 * neck)
-    part.blob((0, knot_y, 1.478), 0.017, 0.013, 0.014, "accent", one("chest"), 16, 10)
+    part.blob((0, knot_y, 1.496), 0.010, 0.010, 0.012, "accent", one("chest"), 16, 10)
     for sx in (-1, 1):
-        part.loft([((sx * 0.010, knot_y, 1.478), 0.006, 0.007, one("chest")),
-                   ((sx * 0.036, knot_y - 0.006, 1.481), 0.007, 0.016, one("chest")),
-                   ((sx * 0.046, knot_y - 0.012, 1.482), 0.003, 0.008, one("chest"))], "accent", 12)
+        part.loft([((sx * 0.006, knot_y, 1.496), 0.0045, 0.006, one("chest")),
+                   ((sx * 0.026, knot_y - 0.003, 1.499), 0.0040, 0.012, one("chest")),
+                   ((sx * 0.040, knot_y - 0.009, 1.498), 0.0015, 0.008, one("chest"))], "accent", 12)
+        part.loft([((sx * 0.004, knot_y + 0.001, 1.490), 0.008, 0.003, one("chest")),
+                   ((sx * 0.019, knot_y - 0.001, 1.458), 0.010, 0.002, one("chest"))], "accent", 8)
 
 DRESS_TOP = [  # Mieder: z, mitte y, rx, ry, exponent
     (1.050, 0.000, 0.110, 0.086, 2.3), (1.16, 0.004, 0.124, 0.094, 2.3), (1.27, 0.014, 0.144, 0.112, 2.3),
-    (1.34, 0.008, 0.154, 0.104, 2.4), (1.40, -0.004, 0.162, 0.092, 2.6), (1.445, -0.008, 0.108, 0.074, 2.3),
-    (1.478, -0.008, 0.062, 0.062, 2.0)]
+    (1.34, 0.008, 0.154, 0.104, 2.4), (1.40, -0.004, 0.162, 0.092, 2.6), (1.458, -0.008, 0.116, 0.076, 2.3),
+    (1.495, -0.008, 0.060, 0.061, 2.0)]
 
 
 def make_bodice(part, sh, torso_w):

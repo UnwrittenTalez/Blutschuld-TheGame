@@ -19,6 +19,11 @@ instance uniform vec4 eye_glow : source_color = vec4(0.0);
 instance uniform vec4 glow : source_color = vec4(0.0);
 instance uniform float fade : hint_range(0.0, 1.0) = 1.0;
 
+group_uniforms gesicht;
+// Gemalte Karten (tools/asset-pipeline/gesicht.py): R dunkelt, G roetet, B = Haar, je vier Gesichter
+uniform sampler2D face_m : hint_default_black, filter_linear_mipmap, repeat_enable;
+uniform sampler2D face_f : hint_default_black, filter_linear_mipmap, repeat_enable;
+
 group_uniforms gewebe;
 uniform sampler2D weave : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
@@ -35,7 +40,10 @@ void fragment() {
 	if (fade < fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
 		discard;
 	}
-	int slot = clamp(int(UV2.x + 0.5), 0, 11);
+	int raw = clamp(int(UV2.x + 0.5), 0, 13);
+	float is_face = float(raw >= 12);
+	vec3 paint = mix(texture(face_m, UV).rgb, texture(face_f, UV).rgb, float(raw == 13)) * is_face;
+	int slot = raw >= 12 ? 3 : raw;
 	vec3 tinted[12] = { coat_color, shirt_color, pants_color, skin_color, hair_color, accent_color,
 		vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0) };
 	float speck = texture(grain, UV * TILE[slot] * 0.37).r;
@@ -43,11 +51,13 @@ void fragment() {
 	// Haut gedaempft und warm: sonst wirkt sie unter der Nachtbelichtung kreideweiss
 	ALBEDO *= mix(vec3(1.0), skin_balance, float(slot == 3));
 	ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))), desaturate) * night_tone;
+	ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.56, 0.54), paint.g) * (1.0 - 0.78 * paint.r);
+	ALBEDO = mix(ALBEDO, hair_color * COLOR.rgb * 0.6, paint.b);
 	ROUGHNESS = ROUGH[slot];
 	METALLIC = float(slot == 9 || slot == 10);
 	SPECULAR = 0.25 + 0.1 * float(slot == 3);
 	NORMAL_MAP = texture(weave, UV * TILE[slot]).rgb;
-	NORMAL_MAP_DEPTH = BUMP[slot];
+	NORMAL_MAP_DEPTH = BUMP[slot] * (1.0 - is_face);
 	RIM = 0.12 * float(slot != 3);
 	RIM_TINT = 0.7;
 	EMISSION = float(slot == 8) * eye_glow.rgb * eye_glow.a * 1.4 + glow.rgb * glow.a * 0.8 + float(slot == 11) * vec3(1.0, 0.5, 0.18) * 3.5;

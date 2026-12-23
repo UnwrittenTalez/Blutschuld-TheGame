@@ -3,6 +3,8 @@
 # Blender-Achsen: x = rechts, y = vorn, z = oben (glTF/Godot: vorn = -Z).
 # UV = Meter auf der Flaeche, UV2.x = Farbkennung (SLOTS), Vertexfarbe = Schattierung (Lippen, Brauen ...).
 import math
+
+import numpy as np
 import os
 import sys
 
@@ -12,7 +14,9 @@ from mathutils import Vector
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from netz import WHITE, Part, blend, bones as make_bones, catmull, export, g, one, smooth  # noqa: E402
 import koerper  # noqa: E402
-from koerper import FACES, make_head  # noqa: E402
+import gesicht
+from koerper import FACES, make_head
+from organisch import Form, emit, profile  # noqa: E402
 
 OUT = sys.argv[sys.argv.index("--") + 1]
 
@@ -124,12 +128,29 @@ def dress_skirt(part):
 
 
 def cap_flat(part):
-    """Schirmmuetze."""
+    """Weiche Schirmmuetze: gestauchter Deckel, dunkles Band, gewoelbter Schirm."""
     H = one("head")
-    part.loft([((0, -0.008, 1.728), 0.096, 0.110, H), ((0, -0.010, 1.765), 0.098, 0.112, H),
-               ((0, -0.014, 1.792), 0.112, 0.126, H), ((0, -0.016, 1.806), 0.070, 0.080, H),
-               ((0, -0.016, 1.812), 0.012, 0.014, H)], "coat", 32)
-    part.loft([((0, 0.082, 1.731), 0.070, 0.050, H), ((0, 0.084, 1.737), 0.066, 0.052, H)], "leather", 24)
+    f = Form()
+    f.add(profile([(1.722, -0.008, 0.089, 0.106, 2.0), (1.752, -0.009, 0.090, 0.108, 2.0), (1.772, -0.012, 0.099, 0.117, 2.2),
+                   (1.790, -0.016, 0.094, 0.110, 2.2), (1.804, -0.018, 0.060, 0.072, 2.0)], 0.008), H)
+    f.folds.append(lambda p, d: d + 0.0016 * np.sin(np.arctan2(p[:, 1], p[:, 0]) * 9) * np.clip((p[:, 2] - 1.760) / 0.02, 0, 1))
+    emit(part, f, "coat", 0.0032, 1400, lambda p: np.where(p[:, 2:3] < 1.746, 0.55, 1.0) * np.ones((1, 3)), 0.3)
+    _peak(part, 1.733, 0.090, 0.104, 0.052, 0.014, H)
+
+
+def _peak(part, z, rx, ry, depth, drop, w):
+    """Schirm: Bogen vor der Stirn, nach vorn und zu den Seiten abfallend."""
+    rows = []
+    for k in range(5):
+        t = k / 4
+        row = []
+        for i in range(21):
+            a = math.radians(28 + 124 * i / 20)
+            out = depth * t * math.sin(math.pi * i / 20) ** 0.55
+            row.append(part.vert((math.cos(a) * (rx + out * 0.35), -0.008 + math.sin(a) * (ry + out),
+                                  z - drop * t - 0.008 * t * math.cos(a) ** 2), w, (0.9, 0.9, 0.9)))
+        rows.append(row)
+    part.grid(rows, "leather", closed=False)
 
 
 def shako(part):
@@ -138,7 +159,7 @@ def shako(part):
     part.loft([((0, -0.008, 1.730), 0.096, 0.110, H), ((0, -0.010, 1.82), 0.100, 0.114, H),
                ((0, -0.012, 1.895), 0.108, 0.122, H), ((0, -0.012, 1.904), 0.092, 0.106, H)], "coat", 32)
     part.loft([((0, -0.008, 1.737), 0.099, 0.113, H), ((0, -0.009, 1.760), 0.099, 0.113, H)], "leather", 32, False, False)
-    part.loft([((0, 0.084, 1.728), 0.068, 0.052, H), ((0, 0.087, 1.735), 0.062, 0.054, H)], "leather", 24)
+    _peak(part, 1.736, 0.099, 0.112, 0.050, 0.016, H)
     part.blob((0, 0.107, 1.825), 0.026, 0.008, 0.032, "brass", H, 14, 8)
 
 
@@ -183,32 +204,67 @@ def long_hair(part):
 
 
 def hat_man(part):
+    """Zylinder mit geschwungener Krempe."""
     H = one("head")
-    part.loft([((0, -0.006, 1.738), 0.146, 0.152, H), ((0, -0.006, 1.745), 0.150, 0.156, H),
-               ((0, -0.006, 1.752), 0.140, 0.146, H)], "coat", 32)
-    part.loft([((0, -0.008, 1.748), 0.094, 0.108, H), ((0, -0.010, 1.84), 0.088, 0.101, H),
-               ((0, -0.012, 1.928), 0.098, 0.111, H), ((0, -0.012, 1.936), 0.090, 0.103, H)], "coat", 32)
-    part.loft([((0, -0.008, 1.752), 0.0975, 0.1115, H), ((0, -0.009, 1.785), 0.0955, 0.109, H)], "leather", 32, False, False)
+    n = 48
+    rows = []
+    for k in range(6):
+        t = k / 5
+        row = []
+        for i in range(n):
+            a = math.tau * i / n
+            x = math.cos(a) * (0.094 + 0.050 * t)
+            y = -0.008 + math.sin(a) * (0.108 + 0.054 * t)
+            z = 1.748 + t ** 2 * (0.020 * math.cos(a) ** 4 - 0.008 * math.sin(a) ** 2) + (0.004 if k == 5 else 0.0)
+            row.append(part.vert((x, y, z), H, (1.0 - 0.25 * t * (k == 5),) * 3))
+        rows.append(row)
+    part.grid(rows, "coat")
+    part.loft([((0, -0.008, 1.746), 0.095, 0.109, H), ((0, -0.009, 1.800), 0.0895, 0.1025, H), ((0, -0.010, 1.86), 0.089, 0.102, H),
+               ((0, -0.012, 1.912), 0.097, 0.110, H), ((0, -0.012, 1.926), 0.095, 0.108, H), ((0, -0.012, 1.931), 0.080, 0.092, H)],
+              "coat", n)
+    part.loft([((0, -0.008, 1.750), 0.0962, 0.1102, H), ((0, -0.009, 1.782), 0.0925, 0.1060, H)], "leather", n, False, False)
 
 
 def hat_woman(part):
-    """Schute: eine Haube vom Nacken bis zur Krempe um das Gesicht."""
+    """Schute: gefaelteltes Kopfteil, Krempe um das Gesicht mit weisser Ruesche, Band und Schleife."""
     H = one("head")
-    depth = [(-0.142, 0.020), (-0.128, 0.068), (-0.090, 0.099), (-0.038, 0.109), (0.014, 0.111), (0.048, 0.114),
-             (0.068, 0.121)]
+    depth = [(-0.140, 0.036), (-0.130, 0.072), (-0.104, 0.092), (-0.086, 0.095), (-0.060, 0.106), (-0.020, 0.109),
+             (0.020, 0.111), (0.050, 0.116), (0.072, 0.126)]
+    n = 73
     rows = []
-    for y, r in depth:
+    for k, (y, r) in enumerate(depth):
         row = []
-        for i in range(37):
-            a = math.radians(-38 + 256 * i / 36)
-            shade = 0.9 if y > 0.06 else 1.0
-            row.append(part.vert((math.cos(a) * r * 0.92, y, 1.668 + math.sin(a) * r * 1.06), H, (shade, shade, shade)))
+        for i in range(n):
+            a = math.radians(-38 + 256 * i / (n - 1))
+            pleat = math.sin(math.radians(256 * i / (n - 1)) * 17)
+            rr = r * (1.0 + (0.035 * pleat if k in (1, 2, 3) else 0.008 * pleat))
+            shade = 0.86 + 0.14 * pleat if k in (1, 2, 3) else 1.0
+            row.append(part.vert((math.cos(a) * rr * 0.92, y, 1.668 + math.sin(a) * rr * 1.06), H, (shade,) * 3))
         rows.append(row)
     part.grid(rows, "coat", closed=False)
-    part.loft([((0, -0.142, 1.668), 0.020, 0.020, H), ((0, -0.150, 1.668), 0.004, 0.004, H)], "coat", 16)
-    for sx in (-1, 1):  # Kinnbaender
-        part.loft([((sx * 0.100, 0.040, 1.590), 0.010, 0.003, H), ((sx * 0.052, 0.052, 1.535), 0.009, 0.003, H),
-                   ((sx * 0.004, 0.066, 1.520), 0.008, 0.004, H)], "accent", 8)
+    part.loft([((0, -0.140, 1.668), 0.034, 0.038, H), ((0, -0.150, 1.668), 0.004, 0.004, H)], "coat", 24)
+    frill = []
+    for k, (y, r) in enumerate(((0.052, 0.113), (0.064, 0.114), (0.078, 0.118))):
+        row = []
+        for i in range(n):
+            a = math.radians(-38 + 256 * i / (n - 1))
+            wave = math.sin(math.radians(256 * i / (n - 1)) * 27)
+            row.append(part.vert((math.cos(a) * r * 0.92, y + 0.004 * wave * (k == 2), 1.668 + math.sin(a) * r * 1.06), H,
+                                 (0.88 + 0.12 * wave,) * 3))
+        frill.append(row)
+    part.grid(frill, "coat2", closed=False)
+    band = []
+    for y, r in ((-0.086, 0.0985), (-0.066, 0.108)):
+        band.append([part.vert((math.cos(a) * r * 0.92, y, 1.668 + math.sin(a) * r * 1.06), H, (1.0,) * 3)
+                     for a in (math.radians(-38 + 256 * i / 36) for i in range(37))])
+    part.grid(band, "accent", closed=False)
+    for sx in (-1, 1):  # Kinnbaender und Schleife
+        part.loft([((sx * 0.098, 0.030, 1.596), 0.012, 0.003, H), ((sx * 0.050, 0.056, 1.548), 0.010, 0.003, H),
+                   ((sx * 0.006, 0.074, 1.540), 0.008, 0.004, H)], "accent", 8)
+        part.loft([((sx * 0.004, 0.078, 1.540), 0.004, 0.006, H), ((sx * 0.026, 0.076, 1.546), 0.005, 0.012, H),
+                   ((sx * 0.034, 0.072, 1.546), 0.002, 0.005, H)], "accent", 10)
+        part.loft([((sx * 0.005, 0.078, 1.538), 0.006, 0.003, H), ((sx * 0.018, 0.080, 1.506), 0.008, 0.002, H)], "accent", 8)
+    part.blob((0, 0.080, 1.540), 0.008, 0.007, 0.007, "accent", H, 10, 6)
 
 
 # heldin: Johanne in der Dienstjacke der Gasgesellschaft (UE PlayerLook)
@@ -231,7 +287,7 @@ for female, name, service in [m for m in ((False, "mann", False), (True, "frau",
     armband(part("binde"), sh, female)
     if service:
         koerper.make_trousers(body, female, torso_w)
-        koerper.make_coat(body, sh, torso_w, 0.76, 0.91)
+        koerper.make_coat(body, sh, torso_w, 0.76, 0.91, True)
         cap_flat(part("muetze"))
         long_hair(part("langhaar"))
     elif female:
@@ -247,6 +303,9 @@ for female, name, service in [m for m in ((False, "mann", False), (True, "frau",
         hat_man(part("hut"))
         cap_flat(part("muetze"))
         shako(part("tschako"))
+    if not service:
+        gesicht.save_atlas(os.path.join(OUT, "..", "textures", "faces", "face_%s.png" % ("f" if female else "m")),
+                           [koerper.head_form(female, v)[0] for v in FACES], female)
     tris = 0
     for piece in [body, *parts.values()]:
         ob = piece.build(arm, mat)

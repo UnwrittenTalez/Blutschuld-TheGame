@@ -179,7 +179,7 @@ def _decimate(verts, faces, tris):
     return out_v, out_f
 
 
-def emit(part, form, slot, voxel, tris, shade=None, ao=0.45, keep=None, tau=0.018):
+def emit(part, form, slot, voxel, tris, shade=None, ao=0.45, keep=None, tau=0.018, uv=None):
     """Netz der Form in ein netz.Part uebernehmen. shade(p) -> (N,3) Farbfaktor, keep(p) -> Maske je Flaeche."""
     verts, faces = form.surface(voxel)
     verts, faces = _decimate(verts, faces, tris)
@@ -197,7 +197,16 @@ def emit(part, form, slot, voxel, tris, shade=None, ao=0.45, keep=None, tau=0.01
     base = len(part.verts)
     for p, w, c in zip(verts, weights, col):
         part.vert(p, w, tuple(float(x) for x in c))
+    mapped = None if uv is None else uv(verts)
     for f in faces:
+        if mapped is not None:
+            corners = mapped[f].copy()
+            # Naht am Hinterkopf: Flaechen nicht quer ueber die ganze Karte ziehen
+            if np.ptp(corners[:, 0]) > 0.125:
+                low = corners[:, 0] < corners[:, 0].max() - 0.125
+                corners[low, 0] += 0.25
+            part.face([base + i for i in f], slot, [(float(x), float(y)) for x, y in corners])
+            continue
         a, b, c = verts[f[0]], verts[f[1]], verts[f[2]]
         axis = int(np.argmax(np.abs(np.cross(b - a, c - a))))
         u, v = [(1, 2), (0, 2), (0, 1)][axis]

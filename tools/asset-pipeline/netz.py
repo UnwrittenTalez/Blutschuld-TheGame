@@ -4,7 +4,7 @@ import math
 import bpy
 from mathutils import Vector
 
-SLOTS = ["coat", "coat2", "pants", "skin", "hair", "accent", "leather", "eyewhite", "iris", "brass", "steel", "flame"]
+SLOTS = ["coat", "coat2", "pants", "skin", "hair", "accent", "leather", "eyewhite", "iris", "brass", "steel", "flame", "face_m", "face_f"]
 WHITE = (1.0, 1.0, 1.0)
 
 
