@@ -37,6 +37,28 @@ var sitting := false
 ## Getragenes Geraet: "", "laterne", "blendlaterne", "stange", "schirm", "korb", "eimer".
 var held := ""
 var _item: Node3D
+## Haltungswuensche, je Takt vom Besitzer gesetzt.
+var guard := false
+var drinking := false
+var bitten := false
+## Leiche auf der Schulter (Besitzer) bzw. selbst getragen.
+var carrying := false
+var carried := false
+var _guard_w := 0.0
+var _drink_w := 0.0
+var _bitten_w := 0.0
+var _flinch := 0.0
+## 0 = steht, 1 = liegt.
+var _fall := 0.0
+const FALL_S := 0.55
+const RISE_S := 0.9
+## Huefte im Modellraum; Zielpunkt der Huefte auf der Schulter des Traegers.
+const HIP := Vector3(0, 0.93, 0)
+const SHOULDER := Vector3(0.17, 0.9, 0.0)
+
+## Kurzes Zurueckzucken nach einem Treffer.
+func flinch() -> void:
+	_flinch = 1.0
 ## Name -> [Knochen, Ruhelage global, lokal * global^-1]
 var _bones := {}
 var _skip := 0.0
@@ -253,12 +275,14 @@ static func pose_interval(distance: float) -> float:
 func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float) -> void:
 	if _skel == null:
 		return
-	var here := global_position if is_inside_tree() else position
+	var first := _last_pos == Vector3.INF
+	var owner_node := get_parent() as Node3D
+	var here := owner_node.global_position if owner_node != null and owner_node.is_inside_tree() else position
 	if _last_pos != Vector3.INF and dt > 0.0:
 		var moved := Vector2(here.x - _last_pos.x, here.z - _last_pos.z).length() / dt
 		_speed = lerpf(_speed, moved if moved < 20.0 else 0.0, minf(1.0, dt * 10.0))
 	_last_pos = here
-	if not down and is_inside_tree():
+	if not down and not carried and is_inside_tree():
 		var cam := get_viewport().get_camera_3d()
 		var interval := pose_interval(cam.global_position.distance_to(here)) if cam != null else 0.0
 		if interval < 0.0:
@@ -269,11 +293,21 @@ func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float)
 		dt = _skip
 		_skip = 0.0
 	if _item != null:
-		_item.visible = not down
-	if down:
-		rotation = Vector3(deg_to_rad(-88.0), 0, 0)
-		position = Vector3(0, 0.14, 0)
-		pose_down()
+		_item.visible = not (down or carrying or drinking or bitten)
+	_guard_w = move_toward(_guard_w, 1.0 if guard else 0.0, dt * 9.0)
+	_drink_w = move_toward(_drink_w, 1.0 if drinking else 0.0, dt * 5.0)
+	_bitten_w = move_toward(_bitten_w, 1.0 if bitten else 0.0, dt * 4.0)
+	_flinch = move_toward(_flinch, 0.0, dt * 3.5)
+	if carried:
+		_fall = 1.0
+		pose_carried()
+		return
+	# Umfallen und Aufstehen; wer schon am Boden auftaucht, liegt sofort
+	if first and down:
+		_fall = 1.0
+	_fall = move_toward(_fall, 1.0 if down else 0.0, dt / (FALL_S if down else RISE_S))
+	if _fall > 0.0:
+		pose_fall(_fall)
 		return
 	position = Vector3.ZERO
 	if sitting:
@@ -287,6 +321,40 @@ func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float)
 	_attack = move_toward(_attack, 1.0 if attack else 0.0, dt * (12.0 if attack else 5.0))
 	_attack_t = _attack_t + dt if attack else (_attack_t if _attack > 0.0 else 0.0)
 	pose(_phase, clampf(_speed / 1.2, 0.0, 1.0), run, _attack, deg_to_rad(twist_deg), t, _attack_t)
+
+## Zusammenbrechen: erst knicken die Knie, dann kippt der Koerper nach hinten.
+func pose_fall(w: float) -> void:
+	var tip := smoothstep(0.2, 1.0, w)
+	tip *= tip
+	rotation = Vector3(deg_to_rad(-88.0) * tip, 0, 0)
+	position = Vector3(0, 0.14 * tip, 0)
+	pose_down(smoothstep(0.0, 0.7, w))
+	var buckle := sin(minf(w, 1.0) * PI)
+	_model.position.y = -0.18 * buckle * (1.0 - tip)
+	for s: String in ["L", "R"]:
+		_turn("thigh." + s, 0.8 * buckle + (0.22 if s == "L" else 0.04) * w)
+		_turn("shin." + s, -1.4 * buckle - (0.55 if s == "L" else 0.10) * w)
+
+## Ueber der Schulter: Bauch nach unten, Kopf und Arme hinter dem Traeger, Beine davor.
+func pose_carried() -> void:
+	var b := Basis(Vector3.RIGHT, deg_to_rad(142.0)) * Basis(Vector3.UP, PI)
+	_model.position = Vector3.ZERO
+	transform = Transform3D(b.scaled_local(scale), SHOULDER - b * (HIP * scale))
+	for side: Array in [["L", -1.0], ["R", 1.0]]:
+		var s: String = side[0]
+		var out: float = side[1]
+		_turn("thigh." + s, 2.4, 0.0, out * 0.03)
+		_turn("shin." + s, -0.25)
+		_turn("foot." + s, -0.4)
+		_turn("upperarm." + s, 2.35 + out * 0.08, 0.0, out * 0.12)
+		_turn("forearm." + s, 0.15)
+		_turn("fingers." + s, 0.0, 0.0, -out * 0.3)
+		_turn("skirt.F" + s, 2.3)
+		_turn("skirt.B" + s, 1.6)
+	_turn("hips", 0.0)
+	_turn("spine", 0.12)
+	_turn("chest", 0.08)
+	_turn("head", 0.2, 0.3)
 
 ## Sitzen: Oberschenkel waagerecht, Unterschenkel hinab, Haende im Schoss.
 func pose_sit(t: float = 0.0) -> void:
@@ -309,21 +377,21 @@ func pose_sit(t: float = 0.0) -> void:
 	_turn("head", 0.02, sin(t * 0.27) * 0.25)
 
 ## Zusammengesackt: Glieder locker, Knie angewinkelt, Kopf zur Seite.
-func pose_down() -> void:
+func pose_down(w: float = 1.0) -> void:
 	_model.position.y = 0.0
-	_turn("thigh.L", 0.22, 0.0, -0.10)
-	_turn("shin.L", -0.55)
-	_turn("thigh.R", 0.04, 0.0, 0.14)
-	_turn("shin.R", -0.10)
-	_turn("upperarm.L", 0.12, 0.0, -0.55)
-	_turn("forearm.L", 0.5)
-	_turn("upperarm.R", -0.05, 0.0, 0.35)
-	_turn("forearm.R", 0.2)
-	_turn("fingers.L", 0.0, 0.0, 0.4)
-	_turn("fingers.R", 0.0, 0.0, -0.4)
-	_turn("spine", 0.0, 0.08)
-	_turn("chest", -0.04)
-	_turn("head", 0.05, 0.6)
+	_turn("thigh.L", 0.22 * w, 0.0, -0.10 * w)
+	_turn("shin.L", -0.55 * w)
+	_turn("thigh.R", 0.04 * w, 0.0, 0.14 * w)
+	_turn("shin.R", -0.10 * w)
+	_turn("upperarm.L", 0.12 * w, 0.0, -0.55 * w)
+	_turn("forearm.L", 0.5 * w)
+	_turn("upperarm.R", -0.05 * w, 0.0, 0.35 * w)
+	_turn("forearm.R", 0.2 * w)
+	_turn("fingers.L", 0.0, 0.0, 0.4 * w)
+	_turn("fingers.R", 0.0, 0.0, -0.4 * w)
+	_turn("spine", 0.0, 0.08 * w)
+	_turn("chest", -0.04 * w)
+	_turn("head", 0.05 * w, 0.6 * w)
 	for tag: String in ["FL", "FR", "BL", "BR"]:
 		_turn("skirt." + tag, 0.0)
 
@@ -366,16 +434,42 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 			elbow = 1.75 if held == "schirm" else (1.0 if held in ["stange", "blendlaterne"] else 0.2)
 			spread = out * 0.16
 			grip = 1.4
+		# Deckung: beide Unterarme vor Gesicht und Brust
+		arm = lerpf(arm, 1.05 if s == "R" else 0.85, _guard_w)
+		elbow = lerpf(elbow, 1.75, _guard_w)
+		spread = lerpf(spread, -out * 0.22, _guard_w)
+		grip = lerpf(grip, 1.45, maxf(_guard_w, _drink_w))
+		# Trinken: das Opfer mit beiden Armen umfassen
+		arm = lerpf(arm, 1.25, _drink_w)
+		elbow = lerpf(elbow, 1.15, _drink_w)
+		spread = lerpf(spread, -out * 0.12, _drink_w)
+		# Gebissen: Arme haengen schlaff, Knie geben nach
+		arm = lerpf(arm, -0.12, _bitten_w)
+		elbow = lerpf(elbow, 0.25, _bitten_w)
+		grip = lerpf(grip, 0.2, _bitten_w)
+		arm += 0.5 * _flinch
+		spread += out * 0.35 * _flinch
+		# Leiche auf der rechten Schulter festhalten
+		if carrying and s == "R":
+			arm = 1.35
+			elbow = 1.2
+			spread = 0.1
+			grip = 1.2
+		if _bitten_w > 0.0:
+			_turn("thigh." + s, lerpf(leg, 0.18, _bitten_w))
+			_turn("shin." + s, lerpf(knee, -0.36, _bitten_w))
 		_turn("upperarm." + s, arm, 0.0, spread)
 		_turn("forearm." + s, elbow)
 		_turn("fingers." + s, 0.0, 0.0, -out * grip)
 		_turn("thumb." + s, -grip * 0.3, 0.0, -out * grip * 0.35)
 	var body_turn := lerpf(-0.45, 0.4, strike) * attack
 	_turn("hips", 0.0, sin(phase) * 0.08 * walk + body_turn * 0.3)
-	_turn("spine", -0.05 * walk - 0.22 * run - 0.12 * attack * strike + breathe * 0.012,
+	var lean := -0.28 * _drink_w + 0.16 * _bitten_w + 0.3 * _flinch - 0.1 * _guard_w
+	_turn("spine", -0.05 * walk - 0.22 * run - 0.12 * attack * strike + breathe * 0.012 + lean,
 		twist * 0.5 - sin(phase) * 0.08 * walk + body_turn * 0.4)
 	_turn("chest", breathe * 0.015, twist * 0.5 + body_turn * 0.4)
-	_turn("head", 0.05 * run, sin(t * 0.31) * 0.12 * (1.0 - walk) - body_turn * 0.8)
+	_turn("head", 0.05 * run - 0.42 * _drink_w + 0.45 * _bitten_w + 0.28 * _flinch - 0.12 * _guard_w,
+		sin(t * 0.31) * 0.12 * (1.0 - walk) * (1.0 - _bitten_w) - body_turn * 0.8, 0.4 * _bitten_w - 0.18 * _drink_w)
 	var bob := (absf(cos(phase)) - 0.6) * lerpf(0.035, 0.08, run) * walk
 	_model.position.y = bob
 	_place_item()

@@ -536,6 +536,8 @@ func take_hit(damage: float, from: Vector3, lethal: bool = true) -> void:
 		kill()
 		return
 	health -= damage
+	if body is FigureBody:
+		(body as FigureBody).flinch()
 	combat_show_t = 6.0
 	if director != null:
 		director.float_text(global_position + Vector3(0, 1.1, 0), "-%d" % roundi(damage), Color(1.0, 0.85, 0.3) if damage >= 40.0 else Color(1.0, 0.3, 0.3), 0.8)
@@ -1035,6 +1037,10 @@ func _physics_process(dt: float) -> void:
 	if state != BS.NPCState.CARRIED and state != BS.NPCState.HIDDEN:
 		move_and_slide()
 	if body != null:
+		var fig := body as FigureBody
+		if fig != null:
+			fig.carried = state == BS.NPCState.CARRIED
+			fig.bitten = state == BS.NPCState.KISS
 		body.animate(dt, wind_up_t > 0.0 or strike_t > 0.0, stagger_t > 0.0 or state == BS.NPCState.DAZED, is_down(), 0.0)
 	if animal_body != null:
 		animal_body.down = is_down()

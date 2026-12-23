@@ -328,6 +328,11 @@ func _animate_body(dt: float) -> void:
 	var twist := 0.0
 	if swing_t > 0.0:
 		twist = sin((1.0 - swing_t / swing_len) * PI) * (8.0 if swing_style == SWING_THRUST else 22.0) * -swing_side
+	var fig := body as FigureBody
+	if fig != null:
+		fig.guard = is_blocking()
+		fig.drinking = director != null and director.phase == BS.Phase.KISS
+		fig.carrying = carrying != null
 	body.animate(dt, attack_anim_t > 0.0 or heavy_wind_t > 0.0, stagger_t > 0.0, false, twist)
 
 # ---------------------------------------------------------------- Bewegung
@@ -988,6 +993,8 @@ func receive_melee(damage: float, from: NPC, unblockable: bool) -> int:
 
 ## Treffer an der Spielfigur (silver: Silberschrot verhindert Heilung).
 func take_hit(damage: float, from: Vector3, silver: bool = false) -> void:
+	if body is FigureBody:
+		(body as FigureBody).flinch()
 	if director == null or game == null or is_invulnerable() or not _playing():
 		return
 	var dmg := damage

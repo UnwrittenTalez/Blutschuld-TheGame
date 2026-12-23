@@ -61,13 +61,45 @@ func _roles() -> void:
 	_cam.size = 2.8
 	_cam.position = Vector3(0, 0.95, 6)
 
+func _poses() -> void:
+	var set_ups: Array = [
+		func(f: FigureBody) -> void: f.guard = true,
+		func(f: FigureBody) -> void: f.flinch(),
+		func(f: FigureBody) -> void: f.drinking = true,
+		func(f: FigureBody) -> void: f.bitten = true,
+		func(f: FigureBody) -> void: f.carrying = true,
+		func(f: FigureBody) -> void: f.carried = true,
+		func(_f: FigureBody) -> void: pass,
+		func(_f: FigureBody) -> void: pass]
+	for i in set_ups.size():
+		var root_node := Node3D.new()
+		_world.add_child(root_node)
+		root_node.position.x = (i - 3.5) * 0.95
+		root_node.rotation_degrees.y = 100
+		var f := FigureBody.new()
+		root_node.add_child(f)
+		f.setup_look(FigureBody.npc_look(BS.NPCKind.PEDESTRIAN, i == 3, 13 + i))
+		(set_ups[i] as Callable).call(f)
+		var down := i >= 5
+		var secs := 0.12 if i == 1 else (0.33 if i == 6 else 1.0)
+		_todo.append(func() -> void:
+			f.animate(0.001, false, false, false, 0.0)
+			f.animate(secs, false, false, down, 0.0))
+		if i == 1:
+			_todo.append(func() -> void: f.flinch(); f.animate(0.01, false, false, false, 0.0))
+	_cam.size = 2.8
+	_cam.position = Vector3(0, 0.95, 6)
+
 func _build() -> void:
 	for n in _world.get_children():
 		if n is FigureBody:
 			n.free()
 	_todo.clear()
 	_cam.make_current()
-	if _shot == 3:
+	if _shot == 4:
+		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_poses()
+	elif _shot == 3:
 		_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_roles()
 	elif _shot == 0:  # ganze Figur
@@ -107,11 +139,11 @@ func _process(_delta: float) -> bool:
 		for c: Callable in _todo:
 			c.call()
 	if _frames == 40:
-		var path: String = OUT % ["", "_nah", "_gang", "_rollen"][_shot]
+		var path: String = OUT % ["", "_nah", "_gang", "_rollen", "_posen"][_shot]
 		root.get_texture().get_image().save_png(path)
 		print("PRUEFSTAND ", path)
 		_shot += 1
-		if _shot > 3:
+		if _shot > 4:
 			return true
 		_frames = 0
 		_build()
