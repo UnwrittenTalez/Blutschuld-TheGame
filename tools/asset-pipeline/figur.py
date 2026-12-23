@@ -452,10 +452,27 @@ def shawl(part):
 
 
 def long_hair(part):
-    """Offenes Haar bis zwischen die Schultern."""
-    part.loft([((0, -0.070, 1.70), 0.070, 0.035, one("head")), ((0, -0.092, 1.62), 0.084, 0.032, one("head")),
-               ((0, -0.092, 1.54), 0.086, 0.030, blend("neck", "head", 0.5)), ((0, -0.108, 1.46), 0.096, 0.028, one("chest")),
-               ((0, -0.128, 1.37), 0.078, 0.022, one("chest")), ((0, -0.128, 1.30), 0.020, 0.010, one("chest"))], "hair", 24)
+    """Offenes Haar bis zwischen die Schultern: gewellte Straehnen mit Schattenfurchen, Spitzen ungleich lang."""
+    # z, mitte y, halbe Breite, halbe Tiefe
+    prof = [(1.700, -0.070, 0.070, 0.035), (1.660, -0.084, 0.080, 0.034), (1.620, -0.092, 0.084, 0.033),
+            (1.580, -0.092, 0.082, 0.031), (1.540, -0.092, 0.086, 0.030), (1.500, -0.100, 0.092, 0.029),
+            (1.460, -0.108, 0.096, 0.028), (1.415, -0.120, 0.090, 0.025), (1.370, -0.128, 0.080, 0.022),
+            (1.335, -0.128, 0.060, 0.016), (1.300, -0.128, 0.040, 0.010)]
+    rows, n = [], 56
+    for k, (z, y, rx, ry) in enumerate(prof):
+        w = one("head") if z > 1.57 else blend("neck", "head", 0.5) if z > 1.50 else one("chest")
+        row = []
+        for i in range(n):
+            a = math.tau * i / n
+            strand = math.sin(a * 13 + 2.2 * math.sin(z * 23.0))
+            bulge = 1.0 + 0.11 * strand
+            tip = 0.030 * max(math.sin(a * 7 + 1.0), 0.0) if k >= len(prof) - 2 else 0.0
+            shade = 0.74 + 0.26 * (0.5 + 0.5 * strand)
+            row.append(part.vert((math.cos(a) * rx * bulge, y + math.sin(a) * ry * bulge, z - tip), w, (shade, shade, shade)))
+        rows.append(row)
+    part.grid(rows, "hair")
+    part.face(rows[-1], "hair")
+    part.face(list(reversed(rows[0])), "hair")
 
 
 def hat_man(part):

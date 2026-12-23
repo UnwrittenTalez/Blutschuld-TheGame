@@ -133,8 +133,12 @@ static func _table(m: Piece) -> void:
 		m.cyl(black(), 0, 0, m.sz + 4, 8, 8, 8)
 	elif m.k.room.style == "schankstube":
 		var mug := _l("plain", 150, 140, 120)
-		m.cyl(mug, m.sx * 0.2, m.sy * 0.15, m.sz + 9, 10, 10, 16)
-		m.cyl(mug, -m.sx * 0.25, -m.sy * 0.1, m.sz + 9, 10, 10, 16)
+		# Steinzeugkruege mit Henkel
+		for at: Vector2 in [Vector2(m.sx * 0.2, m.sy * 0.15), Vector2(-m.sx * 0.25, -m.sy * 0.1)]:
+			m.b(mug, at.x, at.y, m.sz + 9, 13, 13, 17, Vector3.ZERO, "jug")
+			m.b(mug, at.x, at.y + 8, m.sz + 9.5, 2.5, 2, 9)
+			for h: float in [5.0, 14.0]:
+				m.b(mug, at.x, at.y + 6, m.sz + h, 2.5, 5, 2)
 		m.candle(0, 0, m.sz)
 
 static func _chair(m: Piece) -> void:
