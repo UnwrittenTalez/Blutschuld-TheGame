@@ -117,7 +117,7 @@ def _paint(p, female, variant, hairline):
         hair += 0.62 * _ns((x - 0.062) / 0.006) * _ns((z - 1.628) / 0.014) * _ns((1.700 - z) / 0.01) * _ng(y, 0.022, 0.016) * (0.7 + 0.6 * grain)
     # weicher Haaransatz unter dem modellierten Haar
     h = hairline(p, female)
-    hair += 0.80 * _ns((h + 0.011) / 0.015) * (0.85 + 0.15 * np.sin(np.arctan2(p[:, 0], z - 1.66) * 46 + y * 40))
+    hair += (0.55 if female else 0.80) * _ns((h + (0.006 if female else 0.011)) / (0.009 if female else 0.015))
     return np.clip(np.stack([dark, red, hair], axis=1), 0.0, 1.0)
 
 

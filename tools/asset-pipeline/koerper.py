@@ -121,6 +121,11 @@ def _strands(p):
     return np.sin(a * 46 + 2.5 * np.sin(p[:, 1] * 38) + np.sin(a * 13) * 2.0)
 
 
+def hair_uv(p):
+    """u quer zu den Straehnen (wie _strands), v entlang von der Stirn nach hinten."""
+    return np.stack([np.arctan2(p[:, 0], p[:, 2] - 1.66) * 0.09, p[:, 1] - 0.35 * p[:, 2]], axis=1)
+
+
 def make_hair(part, female, bun):
     f = Form()
     grow = 0.006
@@ -142,7 +147,8 @@ def make_hair(part, female, bun):
             d = d + 0.004 * _ng(p[:, 0], 0.0, 0.0030) * _ns((p[:, 2] - 1.72) / 0.02)
         return np.maximum(d, -h * 0.6)
     f.folds.append(shell)
-    emit(part, f, "hair", 0.0028, 3600, lambda p: np.repeat((0.80 + 0.22 * _strands(p))[:, None], 3, axis=1), 0.35)
+    emit(part, f, "hair", 0.0028, 3600, lambda p: np.repeat((0.84 + 0.16 * _strands(p))[:, None], 3, axis=1), 0.35,
+         uv=hair_uv, wrap=False)
 
 
 def make_beard(part, head, full):
@@ -394,9 +400,9 @@ def make_bodice(part, sh, torso_w):
         part.blob((0, y + 0.001, z), 0.0058, 0.0036, 0.0058, "accent", chest_w(z), 10, 6)
     # weisser Kragen mit zwei Spitzen und Brosche
     # hoch geschlossener Ausschnitt aus Kleiderstoff, darueber ein schmaler weisser Rand
-    part.loft([((0, -0.008, 1.466), 0.066, 0.068, one("chest")), ((0, -0.007, 1.505), 0.050, 0.052, one("neck")),
-               ((0, -0.007, 1.528), 0.047, 0.050, one("neck"))], "coat", 40, False, False)
-    part.loft([((0, -0.007, 1.524), 0.0485, 0.0515, one("neck")), ((0, -0.007, 1.542), 0.0490, 0.0520, one("neck"))],
+    part.loft([((0, -0.008, 1.466), 0.066, 0.068, one("chest")), ((0, -0.007, 1.520), 0.050, 0.052, one("neck")),
+               ((0, -0.007, 1.546), 0.047, 0.050, one("neck"))], "coat", 40, False, False)
+    part.loft([((0, -0.007, 1.542), 0.0485, 0.0515, one("neck")), ((0, -0.007, 1.558), 0.0490, 0.0520, one("neck"))],
               "coat2", 40, False, False)
     for sx in (-1, 1):
         rows = [[(sx * (0.004 + (w - 0.004) * i / 5), z) for i in range(6)] for z, w in

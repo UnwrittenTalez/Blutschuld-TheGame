@@ -195,6 +195,7 @@ static func _shared_material() -> ShaderMaterial:
 			noise.seed = 1843
 			tex.noise = noise
 			_material.set_shader_parameter(spec[0], tex)
+		_material.set_shader_parameter("cloth", load("res://assets/textures/figuren/stoff.png"))
 		for gender: String in ["m", "f"]:
 			_material.set_shader_parameter("face_" + gender, load("res://assets/textures/faces/face_%s.png" % gender))
 	return _material

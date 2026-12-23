@@ -1,6 +1,6 @@
 // Blutschuld / Claude: ein Material fuer alle erzeugten Figuren (Forward+, PC).
 // UV2.x waehlt die Farbkennung (SLOTS in tools/asset-pipeline/figur.py), die Vertexfarbe schattiert,
-// Farben und Verblassen kommen je Figur als instance uniforms. 2 Texturzugriffe je Pixel.
+// Farben und Verblassen kommen je Figur als instance uniforms. 5 Texturzugriffe je Pixel.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -27,6 +27,8 @@ uniform sampler2D face_f : hint_default_black, filter_linear_mipmap, repeat_enab
 group_uniforms gewebe;
 uniform sampler2D weave : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+// tools/asset-pipeline/stoff.py: R Wolle, G Koeper, B Leinen, A Haarstraehnen
+uniform sampler2D cloth : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 
 // Feste Farben (linear); die ersten sechs Kennungen mit 0 kommen aus den instance uniforms
 const vec3 FIXED[12] = { vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0),
@@ -34,6 +36,11 @@ const vec3 FIXED[12] = { vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), 
 const float ROUGH[12] = { 0.88, 0.88, 0.88, 0.62, 0.55, 0.65, 0.42, 0.25, 0.12, 0.32, 0.28, 0.6 };
 const float BUMP[12] = { 0.55, 0.35, 0.55, 0.08, 0.5, 0.3, 0.25, 0.0, 0.0, 0.0, 0.0, 0.0 };
 const float TILE[12] = { 9.0, 14.0, 9.0, 22.0, 18.0, 14.0, 6.0, 9.0, 9.0, 9.0, 9.0, 9.0 };
+
+// Anteil je Kennung an den vier Kanaelen und Kachelung (UV in Metern)
+const vec4 WEAVE_MIX[12] = { vec4(0.55, 0.0, 0.0, 0.0), vec4(0.0, 0.0, 0.22, 0.0), vec4(0.0, 0.42, 0.0, 0.0), vec4(0.0),
+	vec4(0.0, 0.0, 0.0, 0.85), vec4(0.0, 0.3, 0.0, 0.0), vec4(0.3, 0.0, 0.0, 0.0), vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0), vec4(0.0) };
+const vec2 WEAVE_TILE[12] = { vec2(7.0), vec2(9.0), vec2(8.0), vec2(8.0), vec2(9.0, 5.0), vec2(10.0), vec2(5.0), vec2(8.0), vec2(8.0), vec2(8.0), vec2(8.0), vec2(8.0) };
 
 void fragment() {
 	// Schattenschritt: Raster statt Transparenz
@@ -53,6 +60,7 @@ void fragment() {
 	ALBEDO = mix(ALBEDO, vec3(dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))), desaturate) * night_tone;
 	ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.56, 0.54), paint.g) * (1.0 - 0.78 * paint.r);
 	ALBEDO = mix(ALBEDO, hair_color * COLOR.rgb * 0.6, paint.b);
+	ALBEDO *= 1.0 + dot(texture(cloth, UV * WEAVE_TILE[slot]) - 0.5, WEAVE_MIX[slot]);
 	ROUGHNESS = ROUGH[slot];
 	METALLIC = float(slot == 9 || slot == 10);
 	SPECULAR = 0.25 + 0.1 * float(slot == 3);
