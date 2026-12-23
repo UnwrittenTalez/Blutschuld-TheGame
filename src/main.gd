@@ -83,6 +83,8 @@ func _ready() -> void:
 		_perf(director)
 	elif "--bs-face-shots" in args:
 		_face_shots(director)
+	elif "--bs-fx-shots" in args:
+		_fx_shots(director)
 	elif "--bs-night-shots" in args:
 		_night_shots(director)
 	elif "--bs-city-shots" in args:
@@ -336,6 +338,53 @@ func _face_shots(director: NightDirector) -> void:
 				await get_tree().physics_frame
 			await _shot("p6_gesicht_%s_%s" % [place, mode])
 		print("BS_SHOT nachtsicht energie=", player.night_sight.light_energy, " reichweite=", player.night_sight.omni_range)
+	get_tree().quit()
+
+## Effektbilder: Schornsteinrauch, Schattenschritt, Schattengestalt, Pistole beim Laden (p7_*).
+func _fx_shots(director: NightDirector) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOT_DIR))
+	var game := player.game
+	game.new_campaign(BS.Imprint.HELFER, 1)
+	director.start_night()
+	director.banner_queue.clear()
+	director.banner_l = 0.0
+	director.game_minute = 22.5 * 60.0
+	for gift in ["schattenschritt", "schattengestalt"]:
+		if not game.campaign.bonus_gifts.has(gift):
+			game.campaign.bonus_gifts.append(gift)
+	game.campaign.pistol = true
+	game.campaign.pistol_loaded = false
+	game.campaign.bullets = 3
+	player.apply_look()
+	camera.make_current()
+	player.place_at(Vector2(1500, 3800), 0.0)
+	for i in 700:
+		await get_tree().process_frame
+	var head := WorldLayout.to_3d(player.pos2d(), 0.0)
+	_look(head + Vector3(0, 7, 0), head + Vector3(14, 11, 6))
+	await _shot("p7_rauch")
+	var f := player.facing2d()
+	var side := Vector3(f.y, 0.0, -f.x)
+	for step: String in ["schritt", "gestalt", "laden"]:
+		player.place_at(Vector2(1500, 3800), 0.0)
+		for i in 90:
+			await get_tree().physics_frame
+		var at := player.global_position
+		_look(at + side * 3.2 + Vector3(0, 1.0, 0), at + Vector3(0, 0.1, 0))
+		match step:
+			"schritt":
+				player.do_dash()
+			"gestalt":
+				player.use_gift("schattengestalt")
+			"laden":
+				player.schattengestalt_t = 0.05
+				for i in 120:
+					await get_tree().physics_frame
+				player.fire_pistol()
+		for i in (6 if step == "schritt" else 30):
+			await get_tree().physics_frame
+		print("BS_SHOT ", step, " dash=", player.dash_t, " gestalt=", player.schattengestalt_t, " laden=", player.reload_t)
+		await _shot("p7_" + step)
 	get_tree().quit()
 
 func _shot(n: String) -> void:

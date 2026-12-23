@@ -45,12 +45,17 @@ var _item: Node3D
 ## Haltungswuensche, je Takt vom Besitzer gesetzt.
 var guard := false
 var drinking := false
+## Pistole im Anschlag oder beim Laden (Spielfigur).
+var gun_aim := false
+var gun_load := false
 var bitten := false
 ## Leiche auf der Schulter (Besitzer) bzw. selbst getragen.
 var carrying := false
 var carried := false
 var _guard_w := 0.0
 var _drink_w := 0.0
+var _aim_w := 0.0
+var _load_w := 0.0
 var _bitten_w := 0.0
 var _flinch := 0.0
 ## 0 = steht, 1 = liegt.
@@ -313,6 +318,8 @@ func animate(dt: float, attack: bool, dazed: bool, down: bool, twist_deg: float)
 		_item.visible = not (down or carrying or drinking or bitten)
 	_guard_w = move_toward(_guard_w, 1.0 if guard else 0.0, dt * 9.0)
 	_drink_w = move_toward(_drink_w, 1.0 if drinking else 0.0, dt * 5.0)
+	_aim_w = move_toward(_aim_w, 1.0 if gun_aim else 0.0, dt * 8.0)
+	_load_w = move_toward(_load_w, 1.0 if gun_load else 0.0, dt * 5.0)
 	_bitten_w = move_toward(_bitten_w, 1.0 if bitten else 0.0, dt * 4.0)
 	_flinch = move_toward(_flinch, 0.0, dt * 3.5)
 	if carried:
@@ -459,6 +466,14 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		elbow = lerpf(elbow, 1.75, _guard_w)
 		spread = lerpf(spread, -out * 0.22, _guard_w)
 		grip = lerpf(grip, 1.45, maxf(_guard_w, _drink_w))
+		# Anschlag: rechter Arm gestreckt; Laden: beide Haende vor dem Bauch
+		if s == "R":
+			arm = lerpf(arm, 1.5, _aim_w)
+			elbow = lerpf(elbow, 0.1, _aim_w)
+		arm = lerpf(arm, 0.55, _load_w)
+		elbow = lerpf(elbow, 1.45 if s == "R" else 1.7, _load_w)
+		spread = lerpf(spread, -out * 0.2, _load_w)
+		grip = lerpf(grip, 1.45, maxf(_aim_w, _load_w))
 		# Trinken: das Opfer mit beiden Armen umfassen
 		arm = lerpf(arm, 1.25, _drink_w)
 		elbow = lerpf(elbow, 1.15, _drink_w)

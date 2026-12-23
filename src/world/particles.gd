@@ -9,7 +9,7 @@ const CAPACITY := 180
 ## Art -> [Farbe, Leuchtstaerke (0 = beleuchtet), Quader statt Kugel]
 const LOOKS := [
 	[Color(0.45, 0.0, 0.04), 0.0, false], [Color(0.46, 0.45, 0.44), 0.0, true], [Color8(255, 120, 30), 3.0, false],
-	[Color(0.14, 0.1, 0.22), 0.0, false], [Color8(170, 80, 255), 2.5, false], [Color8(255, 230, 170), 3.5, false],
+	[Color(0.09, 0.05, 0.17, 0.7), 0.0, false], [Color8(170, 80, 255), 2.5, false], [Color8(255, 230, 170), 3.5, false],
 	[Color(0.6, 0.6, 0.62, 0.45), 0.0, false], [Color(0.75, 0.76, 0.8, 0.22), 0.0, false], [Color(0.58, 0.55, 0.49, 0.4), 0.0, false],
 	[Color(0.81, 0.81, 0.79, 0.25), 0.0, false], [Color(0.77, 0.79, 0.81, 0.35), 0.0, false], [Color8(96, 70, 46), 0.0, true]]
 ## Schwerkraft je Art (m/s2).
@@ -59,12 +59,14 @@ func _init() -> void:
 			mat.albedo_texture = _puff()
 			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 			mat.billboard_keep_scale = true
+			mat.vertex_color_use_as_albedo = true
 		if float(look[1]) > 0.0:
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.albedo_color = col * float(look[1])
 		mesh.material = mat
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = col.a < 1.0
 		mm.mesh = mesh
 		mm.instance_count = CAPACITY
 		mm.visible_instance_count = 0
@@ -161,6 +163,9 @@ func _process(delta: float) -> void:
 				list.remove_at(i)
 		for i in list.size():
 			mm.set_instance_transform(i, _xf(t, list[i]))
+			if mm.use_colors:
+				# Schwaden verblassen im letzten Drittel, statt zu verschwinden
+				mm.set_instance_color(i, Color(1, 1, 1, clampf(list[i].t / list[i].life * 3.0, 0.0, 1.0)))
 		mm.visible_instance_count = list.size()
 
 func _step(t: int, q: Part, dt: float) -> bool:

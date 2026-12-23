@@ -348,6 +348,8 @@ func _animate_body(dt: float) -> void:
 		fig.guard = is_blocking()
 		fig.drinking = director != null and director.phase == BS.Phase.KISS
 		fig.carrying = carrying != null
+		fig.gun_aim = pistol_show_t > 0.0 and reload_t <= 0.0
+		fig.gun_load = reload_t > 0.0
 	body.animate(dt, attack_anim_t > 0.0 or heavy_wind_t > 0.0, stagger_t > 0.0, false, twist)
 
 # ---------------------------------------------------------------- Bewegung
@@ -1432,7 +1434,8 @@ func _tick_weapon_visual() -> void:
 	_weapon_root.global_transform = Transform3D(_ue_basis(pitch, yaw_w), loc)
 	if show_pistol:
 		var aim := reload_t <= 0.0
-		var ploc := global_position + fwd * 0.48 + Vector3(0, 1.17, 0) + right * 0.14 if aim else global_position + fwd * 0.3 + Vector3(0, 0.9, 0) + right * 0.1
+		# die Pistole liegt in der Hand (Anschlag bzw. Ladehaltung der Figur)
+		var ploc := hand + fwd * 0.03
 		_pistol_root.global_transform = Transform3D(_ue_basis(0.0 if aim else -40.0, yaw if aim else yaw + 30.0), ploc)
 
 ## UE-Richtung aus Nick- und Gierwinkel (Grad) als Godot-Vektor.
