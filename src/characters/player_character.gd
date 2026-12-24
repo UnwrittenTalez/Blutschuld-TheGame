@@ -1393,6 +1393,9 @@ func use_gift(id: String) -> bool:
 
 # ---------------------------------------------------------------- Waffe sichtbar
 
+## Grad, um die eine getragene Waffe je Meter Handausschlag kippt.
+const CARRY_SWAY_DEG := 55.0
+
 func _tick_weapon_visual() -> void:
 	if _weapon_root == null:
 		return
@@ -1411,8 +1414,10 @@ func _tick_weapon_visual() -> void:
 	var right := fwd.cross(Vector3.UP).normalized()
 	var hand := body.hand_world() if body != null else global_position + right * 0.25 + Vector3(0, 0.85, 0)
 	var loc := hand
-	var pitch := -65.0
-	var yaw_w := yaw + 12.0
+	# Die getragene Waffe pendelt mit dem Arm: vor dem Koerper hebt sich die Spitze, dahinter senkt sie sich
+	var sway := clampf((hand - global_position).dot(fwd), -0.35, 0.35)
+	var pitch := -65.0 + sway * CARRY_SWAY_DEG
+	var yaw_w := yaw + 12.0 - sway * CARRY_SWAY_DEG * 0.25
 	if swing_t > 0.0:
 		var a := 1.0 - swing_t / swing_len
 		var e := a * a * (3.0 - 2.0 * a)

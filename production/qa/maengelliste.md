@@ -4,13 +4,14 @@ Geprueft ueber Bildmodi (`--bs-city-shots`, `--bs-room-shots`, `--bs-motion-shot
 gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 
 ## Offen (sichtbar, klein)
-- Gartenblaetter blass; Waffen werden beim Gehen starr an der Hand gefuehrt.
-- Moebel, Karre, Bank, Leiter, Besen und Wandschirm sind gefaste Quader und Zylinder, keine eigenen Modelle.
+- Figuren bleiben stilisiert: Haar ohne einzelne Haare, Gesichter noch glatt und ernst (keine Mimik).
+- Schattenschritt und Schattengestalt sind schlichte dunkle Wolken; Schornsteinrauch ist im Bild nur schwach.
+- Ein Physiktakt braucht gelegentlich bis 23 ms (vermutlich neue Passanten); kein Bild ueber 40 ms.
 
 ## Noch nicht geprueft
-- Schornsteinrauch im Bild, Schattenschritt/Gabenleuchten an den neuen Figuren.
-- Naechte 2-5 und Gericht im Bild (nur Selbsttest).
-- Bildaufnahmen vom Schiessen/Nachladen mit der neuen Figur.
+- Gericht mit allen Beteiligten im Bild (erscheint erst ueber den Dialog an der Anklagebank; nur Selbsttest).
+- Naechte 4 und 5 im Bild (nur Selbsttest).
+- Waffenpendeln beim Gehen nur im Code, nicht im Bewegtbild beurteilt.
 
 ## Ausserhalb der Aufgabe (spaetere Phase)
 - HUD ist reiner Text (Phase 5 laut docs/PORTIERUNG.md).
@@ -26,4 +27,7 @@ gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
   Biss- und Tragehaltung, Gemaelde neu gemalt.
 - Noch sichtbar: Haar und Vollbart wirken modelliert; Haaransatz leicht gezackt; Gesichter bleiben puppenhaft; Rockschoss
   ist steif; Spielerjacke wirkt nachts blauer als auf dem Pruefstand.
-- Physikzeit-Anzeige in --bs-perf 85-104 ms: kann kein Mittelwert sein (Bildzeit 14-25 ms), vermutlich Spitze; offen.
+- 24.12.: Haar neu gefuehrt (Frau: vom Scheitel), Haaransatz, Lider, Kiefer, Nase, Ohren, Rockkragen, Muetzenschirm,
+  Rockschoss (Saum und Bewegung), blaue Stoffe nachts gedaempft, Gemaelde neu.
+- 24.12.: Ruckler bis 180 ms behoben (Wegsuche); --bs-perf meldet jetzt Ausreisser. Bildzeit 7-9 ms.
+- 24.12.: Bank, Karre, Leiter, Besen als echte Formen (turned_mesh.gd, tools/geraet_pruefstand.gd); Gartenblaetter gruener.

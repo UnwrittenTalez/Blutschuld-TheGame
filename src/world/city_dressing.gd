@@ -89,27 +89,44 @@ func _prop(kind: String, p: Vector2, yaw: float, size: Vector3, color: Color, co
 			for z in [0.08, 0.92]:
 				_part("box", "plain", p, yaw, 0, 0, up + h * z, Vector3(size.x + 3.0, size.y + 3.0, h * 0.12), color.darkened(0.3))
 		"bench":
-			_part("box", "plain", p, yaw, 0, 0, up + 44, Vector3(40, 150, 6), color)
-			_part("box", "plain", p, yaw, -20, 0, up + 74, Vector3(5, 150, 22), color)
-			for s in [-65.0, 65.0]:
-				_part("box", "plain", p, yaw, 0, s, up + 22, Vector3(38, 8, 44), color.darkened(0.2))
+			# Lattenbank: Sitzlatten, geneigte Lehne, geschwungene Seitenteile mit Armlehne
+			for f: float in [-11.0, 1.0, 13.0]:
+				_part("box", "plain", p, yaw, f, 0, up + 45, Vector3(10, 150, 4), color)
+			for z: float in [62.0, 76.0, 88.0]:
+				var lean := -18.0 - (z - 45.0) * 0.16
+				_part("box", "plain", p, yaw, lean, 0, up + z, Vector3(3, 150, 9), color.darkened(0.06), 10.0)
+			for s: float in [-68.0, 68.0]:
+				_part("leg", "plain", p, yaw, 15, s, up + 21, Vector3(9, 9, 42), color.darkened(0.3))
+				_part("box", "plain", p, yaw, -22, s, up + 45, Vector3(5, 7, 94), color.darkened(0.25), 9.0)
+				_part("box", "plain", p, yaw, -2, s, up + 40, Vector3(40, 6, 7), color.darkened(0.3))
+				_part("box", "plain", p, yaw, -1, s, up + 64, Vector3(42, 8, 4), color.darkened(0.12), 0.0)
+				_part("cyl", "plain", p, yaw, 16, s, up + 54, Vector3(5, 5, 19), color.darkened(0.25))
+			_part("box", "plain", p, yaw, -2, 0, up + 14, Vector3(4, 136, 4), color.darkened(0.35))
 		"sack":
 			_part("sack", "plain", p, yaw, 0, 0, up + h * 0.5, Vector3(size.x, size.y, h), color)
 			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.87, Vector3(size.x * 0.27, size.y * 0.27, 4), color.darkened(0.4))
 		"broom":
-			_part("cyl", "plain", p, yaw, 0, 0, up + h * 0.55, Vector3(4, 4, h * 0.85), color, 0.0, 0.0)
-			_part("box", "plain", p, yaw, 0, 0, up + 12, Vector3(14, 26, 24), Color(0.45, 0.36, 0.2))
+			# Stiel leicht an die Wand gelehnt, unten ein gebundenes Reisigbuendel
+			_part("cyl", "plain", p, yaw, -4, 0, up + h * 0.58, Vector3(4, 4, h * 0.84), color, -5.0)
+			_part("twigs", "plain", p, yaw, 1, 0, up + 22, Vector3(32, 36, 46), Color(0.45, 0.36, 0.2), -5.0)
 		"ladder":
-			for s in [-22.0, 22.0]:
-				_part("box", "plain", p, yaw, 0, s, up + h * 0.5, Vector3(5, 5, h), color)
-			for k in int(h / 40.0):
-				_part("box", "plain", p, yaw, 0, 0, up + 30.0 + k * 40.0, Vector3(4, 44, 4), color)
+			# zur Wand geneigt, Holme oben schmaler, runde Sprossen
+			for s: float in [-1.0, 1.0]:
+				_part("box", "plain", p, yaw, -14, s * 21.0, up + h * 0.5, Vector3(7, 4, h + 4), color, 6.0, s * 0.9)
+			for k in int((h - 30.0) / 34.0):
+				var z := 26.0 + k * 34.0
+				_part("cyl", "plain", p, yaw, -14.0 - (z - h * 0.5) * 0.105, 0, up + z, Vector3(3.6, 3.6, 44.0 - z / h * 9.0),
+					color.darkened(0.15), 0.0, 90.0)
 		"barrow":
-			_part("box", "plain", p, yaw, 0, 0, up + 45, Vector3(95, 60, 30), color)
-			_part("cyl", "iron", p, yaw, 62, 0, up + 24, Vector3(48, 48, 7), IRON, 0.0, 90.0)
-			for s in [-22.0, 22.0]:
-				_part("box", "plain", p, yaw, -75, s, up + 48, Vector3(60, 5, 5), color)
-				_part("box", "plain", p, yaw, -35, s, up + 18, Vector3(6, 6, 36), color)
+			# Mulde aus Brettern, Speichenrad vorn, durchgehende Holme und zwei Beine
+			_part("tray", "plain", p, yaw, -4, 0, up + 52, Vector3(84, 66, 30), color, -4.0)
+			_part("wheel", "plain", p, yaw, 50, 0, up + 25, Vector3(50, 7, 50), color.darkened(0.15))
+			_part("cyl", "iron", p, yaw, 50, 0, up + 25, Vector3(4, 4, 30), IRON, 0.0, 90.0)
+			for s: float in [-1.0, 1.0]:
+				_part("box", "plain", p, yaw, -18, s * 20.0, up + 34, Vector3(142, 6, 6), color.darkened(0.2), 7.0)
+				_part("cyl", "plain", p, yaw, -92, s * 20.0, up + 25, Vector3(5.5, 5.5, 20), color.darkened(0.4), 97.0)
+				_part("box", "plain", p, yaw, -40, s * 22.0, up + 15, Vector3(7, 6, 32), color.darkened(0.25), -8.0)
+				_part("box", "plain", p, yaw, 33, s * 13.0, up + 34, Vector3(7, 5, 22), color.darkened(0.25), 25.0)
 		"weed":
 			for k in 5:
 				var a := k * 72.0 + yaw
@@ -434,7 +451,7 @@ func _gardens() -> void:
 						continue
 					var sz := r.frand_range(0.7, 0.95)
 					var variant := r.rand_range(0, 2)
-					var head_col: Color = [Color(0.34, 0.46, 0.27), Color(0.42, 0.52, 0.33), Color(0.33, 0.16, 0.28)][variant]
+					var head_col: Color = [Color(0.31, 0.40, 0.17), Color(0.40, 0.47, 0.22), Color(0.30, 0.16, 0.22)][variant]
 					var turn := r.frand_range(0.0, 360.0)
 					_part("sphere", "plain", p, turn, 0, 0, 16, Vector3(17, 17, 15) * sz, head_col, 0.0, 0.0, 45.0)
 					for leaf in 7:
@@ -445,7 +462,7 @@ func _gardens() -> void:
 					var turn := r.frand_range(0.0, 360.0)
 					for leaf in 5:
 						_leaf(p, 6.0 + h * 0.6, turn + leaf * 72.0, 0.18 + 0.1 * float(leaf % 3), 4.0, h * 0.011,
-							Color(0.3, 0.47, 0.33), 0.28)
+							Color(0.29, 0.40, 0.19), 0.28)
 				else:
 					# abgeerntet: Grasbueschel und Stoppeln
 					if r.frand() < 0.6:
