@@ -75,6 +75,10 @@ func _make_rain() -> void:
 	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	dm.albedo_color = Color(0.55, 0.62, 0.75, 0.22)
 	dm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	# Tropfen direkt vor der Linse wuerden als dicke weisse Balken erscheinen
+	dm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	dm.distance_fade_min_distance = 1.5
+	dm.distance_fade_max_distance = 4.5
 	drop.material = dm
 	rain = GPUParticles3D.new()
 	rain.amount = 5000

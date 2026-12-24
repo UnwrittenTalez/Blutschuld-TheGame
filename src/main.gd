@@ -253,6 +253,18 @@ func _motion_shots(director: NightDirector) -> void:
 		for i in 30:
 			await get_tree().physics_frame
 		await _shot("p5_waffe_" + id)
+	# Gehen mit Saebel: zwei Bilder zu verschiedenen Schrittphasen
+	player.equip_weapon("saebel", false)
+	var step := player.facing2d() * 2.4
+	var walked := 0
+	for shot_at: int in [40, 69]:
+		while walked < shot_at:
+			player.place_at(player.pos2d() + step, player.yaw_ue())
+			await get_tree().physics_frame
+			walked += 1
+		view.call(1.4, 90.0, 2.8)
+		await _shot("p5_gang_saebel_%d" % shot_at)
+	player.place_at(Vector2(1500, 3800), 0.0)
 	player.press_block()
 	for i in 30:
 		await get_tree().physics_frame
@@ -342,8 +354,15 @@ func _face_shots(director: NightDirector) -> void:
 	director.banner_queue.clear()
 	director.banner_l = 0.0
 	director.game_minute = 22.5 * 60.0
-	player.apply_look()
 	camera.make_current()
+	# Jakob (1, Dateien p6_gesicht_*) und Johanne (0, p6_johanne_*)
+	for preset: int in [1, 0]:
+		player.game.campaign.appearance_preset = preset
+		player.apply_look()
+		await _face_shots_for(director, "p6_gesicht" if preset == 1 else "p6_johanne")
+	get_tree().quit()
+
+func _face_shots_for(director: NightDirector, prefix: String) -> void:
 	for place: String in ["strasse", "praxis"]:
 		if place == "praxis":
 			for rm in layout.rooms:
@@ -351,6 +370,7 @@ func _face_shots(director: NightDirector) -> void:
 					director.current_room = rm.id
 					player.place_at(rm.r.get_center(), 0.0)
 		else:
+			director.current_room = ""
 			player.place_at(Vector2(1500, 3800), 0.0)
 		var f := player.facing2d()
 		var head := WorldLayout.to_3d(player.pos2d(), 0.0) + Vector3(0, 1.55, 0)
@@ -359,9 +379,8 @@ func _face_shots(director: NightDirector) -> void:
 			player.night_sight.visible = mode == "normal"
 			for i in 40:
 				await get_tree().physics_frame
-			await _shot("p6_gesicht_%s_%s" % [place, mode])
+			await _shot("%s_%s_%s" % [prefix, place, mode])
 		print("BS_SHOT nachtsicht energie=", player.night_sight.light_energy, " reichweite=", player.night_sight.omni_range)
-	get_tree().quit()
 
 ## Effektbilder: Schornsteinrauch, Schattenschritt, Schattengestalt, Pistole beim Laden (p7_*).
 func _fx_shots(director: NightDirector) -> void:
@@ -593,4 +612,26 @@ func _night_shots(director: NightDirector) -> void:
 	for i in 60:
 		await get_tree().process_frame
 	await _shot("p3_03_ballhof")
+	# Vor die Anklagebank treten: das Gericht spricht
+	player.place_at(mk.p, 0.0)
+	for i in 90:
+		await get_tree().physics_frame
+	director.banner_queue.clear()
+	director.banner_l = 0.0
+	await _shot("p3_04_gericht")
+	director.close_dialog()
+	camera.make_current()
+	var here := WorldLayout.to_3d(mk.p, 0.0)
+	_look(here + Vector3(5.0, 2.6, 4.0), here + Vector3(0, 1.0, 0))
+	for i in 10:
+		await get_tree().process_frame
+	await _shot("p3_05_gericht_saal")
+	player.camera.make_current()
+	for night: int in [4, 5]:
+		director.current_room = ""
+		game.campaign.night = night
+		director.start_night()
+		for i in 60:
+			await get_tree().process_frame
+		await _shot("p3_0%d_nacht%d" % [night + 2, night])
 	get_tree().quit()

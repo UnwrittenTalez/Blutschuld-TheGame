@@ -4,14 +4,14 @@ Geprueft ueber Bildmodi (`--bs-city-shots`, `--bs-room-shots`, `--bs-motion-shot
 gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
 
 ## Offen (sichtbar, klein)
-- Figuren bleiben stilisiert: Haar ohne einzelne Haare, Gesichter noch glatt und ernst (keine Mimik).
+- Figuren bleiben stilisiert: Haar ohne einzelne Haare, Gesichter glatt und ernst (keine Mimik).
 - Schattenschritt und Schattengestalt sind schlichte dunkle Wolken; Schornsteinrauch ist im Bild nur schwach.
-- Ein Physiktakt braucht gelegentlich bis 23 ms (vermutlich neue Passanten); kein Bild ueber 40 ms.
+- Schrift "TRAU KEINEM HOF" an der Kapelle wird von Mauervorspruengen angeschnitten.
+- Ein Physiktakt braucht gelegentlich bis 23 ms (Ursache nur vermutet: neue Passanten); kein Bild ueber 40 ms.
 
 ## Noch nicht geprueft
-- Gericht mit allen Beteiligten im Bild (erscheint erst ueber den Dialog an der Anklagebank; nur Selbsttest).
-- Naechte 4 und 5 im Bild (nur Selbsttest).
-- Waffenpendeln beim Gehen nur im Code, nicht im Bewegtbild beurteilt.
+- Bank, Karre, Leiter und Besen an einer Hauswand im Spiel (nur Pruefstand).
+- Bewegungen nur in Einzelbildern beurteilt, nicht im Bewegtbild.
 
 ## Ausserhalb der Aufgabe (spaetere Phase)
 - HUD ist reiner Text (Phase 5 laut docs/PORTIERUNG.md).
@@ -31,3 +31,4 @@ gdUnit4 (77 gruen), Selbsttest und `--bs-perf`.
   Rockschoss (Saum und Bewegung), blaue Stoffe nachts gedaempft, Gemaelde neu.
 - 24.12.: Ruckler bis 180 ms behoben (Wegsuche); --bs-perf meldet jetzt Ausreisser. Bildzeit 7-9 ms.
 - 24.12.: Bank, Karre, Leiter, Besen als echte Formen (turned_mesh.gd, tools/geraet_pruefstand.gd); Gartenblaetter gruener.
+- 24.12.: Haaransatz der Frauen, Hemdbrust, Ohren, Vollbart, Sarg, Himmelbett, Pritsche, Ladehaltung, nahe Regentropfen.

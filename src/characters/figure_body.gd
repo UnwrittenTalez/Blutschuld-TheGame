@@ -489,9 +489,9 @@ func pose(phase: float, walk: float, run: float, attack: float, twist: float = 0
 		if s == "R":
 			arm = lerpf(arm, 1.5, _aim_w)
 			elbow = lerpf(elbow, 0.1, _aim_w)
-		arm = lerpf(arm, 0.55, _load_w)
-		elbow = lerpf(elbow, 1.45 if s == "R" else 1.7, _load_w)
-		spread = lerpf(spread, -out * 0.2, _load_w)
+		arm = lerpf(arm, 0.0 if s == "R" else 0.15, _load_w)
+		elbow = lerpf(elbow, 1.2 if s == "R" else 1.45, _load_w)
+		spread = lerpf(spread, -out * 0.6, _load_w)
 		grip = lerpf(grip, 1.45, maxf(_aim_w, _load_w))
 		# Trinken: das Opfer mit beiden Armen umfassen
 		arm = lerpf(arm, DRINK_POSE[0], _drink_w)
