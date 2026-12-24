@@ -113,7 +113,7 @@ func _prop(kind: String, p: Vector2, yaw: float, size: Vector3, color: Color, co
 			# zur Wand geneigt, Holme oben schmaler, runde Sprossen
 			for s: float in [-1.0, 1.0]:
 				_part("box", "plain", p, yaw, -14, s * 21.0, up + h * 0.5, Vector3(7, 4, h + 4), color, 6.0, s * 0.9)
-			for k in int((h - 30.0) / 34.0):
+			for k in int((h - 4.0) / 34.0):
 				var z := 26.0 + k * 34.0
 				_part("cyl", "plain", p, yaw, -14.0 - (z - h * 0.5) * 0.105, 0, up + z, Vector3(3.6, 3.6, 44.0 - z / h * 9.0),
 					color.darkened(0.15), 0.0, 90.0)

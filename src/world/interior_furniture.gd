@@ -82,15 +82,25 @@ static func build(k: InteriorKit, style: InteriorStyle, f: Dictionary) -> bool:
 	return true
 
 static func _coffin(m: Piece) -> void:
-	m.b(dark_wood(), 0, 0, m.sz * 0.375, m.sx, m.sy, m.sz * 0.75)
-	m.b(red_cloth(), 0, 0, m.sz * 0.75, m.sx - 14, m.sy - 14, 2)
-	m.b(linen(), -m.sx * 0.38, 0, m.sz * 0.76, 30, m.sy - 24, 8)
+	# Sechseckige Sargform mit Sockel, Beschlaegen und Griffen
+	var casket := "casket"
+	m.b(dark_wood(), 0, 0, 4, m.sx + 6, m.sy + 6, 8, Vector3.ZERO, casket)
+	m.b(dark_wood(), 0, 0, m.sz * 0.39, m.sx, m.sy, m.sz * 0.72, Vector3.ZERO, casket)
+	m.b(red_cloth(), 0, 0, m.sz * 0.75, m.sx - 14, m.sy - 14, 2, Vector3.ZERO, casket)
+	m.ball(linen(), -m.sx * 0.36, 0, m.sz * 0.77, 30, m.sy * 0.55, 11)
 	for s: float in [-1.0, 1.0]:
-		m.b(iron(), 0, s * (m.sy * 0.5 + 2), m.sz * 0.4, m.sx * 0.6, 3, 5)
-	if m.variant == 1:
-		m.b(dark_wood(), 0, m.sy * 0.5 + 22, m.sz * 0.55, m.sx, 8, m.sy + 6, Vector3(0, 0, -18))
-	else:
-		m.b(dark_wood(), 0, 0, m.sz * 0.75 + 4, m.sx + 4, m.sy + 4, 8)
+		for x: float in [-0.22, 0.16]:
+			m.cyl(iron(), m.sx * x, s * (m.sy * 0.46), m.sz * 0.42, 4, 4, 24, Vector3(90, 0, 0))
+			for e: float in [-11.0, 11.0]:
+				m.ball(brass(), m.sx * x + e, s * (m.sy * 0.46), m.sz * 0.42, 6, 8, 6)
+	var lid_y := m.sy * 0.5 + 22.0 if m.variant == 1 else 0.0
+	var lid_z := m.sz * 0.55 if m.variant == 1 else m.sz * 0.75 + 4.0
+	var lean := Vector3(0, 0, -68) if m.variant == 1 else Vector3.ZERO
+	m.b(dark_wood(), 0, lid_y, lid_z, m.sx + 4, m.sy + 4, 7, lean, casket)
+	m.b(wood(), 0, lid_y, lid_z + 5, m.sx * 0.86, m.sy * 0.74, 4, lean, casket)
+	if m.variant != 1:
+		m.b(brass(), -m.sx * 0.08, 0, lid_z + 8, m.sx * 0.3, 4, 1.5)
+		m.b(brass(), -m.sx * 0.14, 0, lid_z + 8, 4, m.sy * 0.34, 1.5)
 
 static func _sarcophagus(m: Piece) -> void:
 	m.b(stone(), 0, 0, m.sz * 0.4, m.sx, m.sy, m.sz * 0.8)
@@ -185,31 +195,64 @@ static func _pew(m: Piece) -> void:
 	m.b(dark_wood(), m.sx * 0.5 - 6, 0, 14, 12, m.sy, 8)
 
 static func _bed(m: Piece) -> void:
-	m.b(dark_wood(), 0, 0, 22, m.sx, m.sy, 36)
-	m.b(linen(), 0, 0, 48, m.sx - 10, m.sy - 10, 20)
-	m.b(red_cloth() if m.variant == 1 else _l("plain", 70, 62, 54), m.sx * 0.12, 0, 60, m.sx * 0.66, m.sy - 4, 6)
-	m.b(linen(), -m.sx * 0.5 + 26, 0, 62, 30, m.sy * 0.7, 14)
-	m.b(dark_wood(), -m.sx * 0.5 + 4, 0, 60, 8, m.sy, 110)
+	# Gestell mit gedrechselten Fuessen, gerundete Matratze, Decke mit Umschlag, Kissen
+	for a: float in [-1.0, 1.0]:
+		for c: float in [-1.0, 1.0]:
+			m.b(dark_wood(), a * (m.sx * 0.5 - 7), c * (m.sy * 0.5 - 7), 14, 13, 13, 28, Vector3.ZERO, "leg")
+		m.b(dark_wood(), 0, a * (m.sy * 0.5 - 4), 32, m.sx - 8, 7, 14)
+	m.b(linen(), 0, 0, 48, m.sx - 12, m.sy - 18, 18)
+	var cover := red_cloth() if m.variant == 1 else _l("plain", 70, 62, 54)
+	for c: float in [-1.0, 1.0]:
+		m.cyl(linen(), 0, c * (m.sy * 0.5 - 9), 48, 18, 18, m.sx - 12, Vector3(90, 0, 0))
+		m.cyl(cover, m.sx * 0.14, c * (m.sy * 0.5 - 7), 52, 16, 16, m.sx * 0.66, Vector3(90, 0, 0))
+		m.b(cover, m.sx * 0.14, c * (m.sy * 0.5 + 1), 40, m.sx * 0.66, 2, 24)
+	m.b(cover, m.sx * 0.14, 0, 58, m.sx * 0.66, m.sy - 14, 6)
+	m.cyl(linen(), m.sx * 0.14 - m.sx * 0.33, 0, 59, 12, 12, m.sy - 12, Vector3(0, 0, 90))
+	m.ball(linen(), -m.sx * 0.5 + 27, 0, 63, 34, m.sy * 0.74, 17)
+	# Kopfbrett mit gerundetem Abschluss
+	m.b(dark_wood(), -m.sx * 0.5 + 4, 0, 62, 7, m.sy - 14, 82)
+	m.cyl(dark_wood(), -m.sx * 0.5 + 4, 0, 103, 9, 9, m.sy - 14, Vector3(0, 0, 90))
+	for c: float in [-1.0, 1.0]:
+		m.b(dark_wood(), -m.sx * 0.5 + 4, c * (m.sy * 0.5 - 5), 60, 12, 12, 118, Vector3.ZERO, "leg")
 	if m.variant != 1:
 		return
 	for a: float in [-1.0, 1.0]:
 		for c: float in [-1.0, 1.0]:
-			m.b(polished(), a * (m.sx * 0.5 - 5), c * (m.sy * 0.5 - 5), 120, 10, 10, 240)
-	m.b(red_cloth(), 0, 0, 242, m.sx + 6, m.sy + 6, 10)
+			m.b(polished(), a * (m.sx * 0.5 - 5), c * (m.sy * 0.5 - 5), 120, 11, 11, 240, Vector3.ZERO, "leg")
+			m.ball(brass(), a * (m.sx * 0.5 - 5), c * (m.sy * 0.5 - 5), 254, 10, 10, 14)
+	# Himmel: Rahmen, Stoffdecke mit Volant aus Boegen, gefaltete Vorhaenge am Kopfende
+	m.b(red_cloth(), 0, 0, 244, m.sx - 4, m.sy - 4, 3)
 	for c: float in [-1.0, 1.0]:
-		m.b(red_cloth(), -m.sx * 0.3, c * (m.sy * 0.5 + 2), 150, m.sx * 0.4, 2, 180)
+		m.b(polished(), 0, c * m.sy * 0.5, 242, m.sx, 5, 7)
+		m.b(polished(), c * m.sx * 0.5, 0, 242, 5, m.sy, 7)
+		for i in 11:
+			m.ball(red_cloth(), -m.sx * 0.45 + i * m.sx * 0.09, c * (m.sy * 0.5 + 1), 236, m.sx * 0.095, 3, 26)
+		for i in 7:
+			m.ball(red_cloth(), c * (m.sx * 0.5 + 1), -m.sy * 0.42 + i * m.sy * 0.14, 236, 3, m.sy * 0.15, 26)
+		for i in 7:
+			var x := -m.sx * 0.5 + 8.0 + i * 7.0
+			m.cyl(red_cloth(), x, c * (m.sy * 0.5 + 1 + (i % 2) * 3), 148, 9, 9, 178 - (i % 3) * 4)
+		m.cyl(brass(), -m.sx * 0.5 + 29, c * (m.sy * 0.5 + 3), 108, 12, 12, 52, Vector3(90, 0, 0))
 
 static func _cot(m: Piece) -> void:
 	if m.variant == 1:
-		m.b(_l("plain", 168, 138, 80), 0, 0, 12, m.sx, m.sy, 24)
+		# Strohsack: bauchige Polster nebeneinander
+		var straw := _l("plain", 168, 138, 80)
+		for i in 4:
+			m.ball(straw, -m.sx * 0.36 + i * m.sx * 0.24, 0, 11, m.sx * 0.34, m.sy + 4, 26 - (i % 2) * 4)
 	else:
-		m.b(wood(), 0, 0, m.sz - 5, m.sx, m.sy, 8)
-		for a: float in [-1.0, 1.0]:
-			for c: float in [-1.0, 1.0]:
-				m.b(dark_wood(), a * (m.sx * 0.5 - 5), c * (m.sy * 0.5 - 5), (m.sz - 8) * 0.5, 6, 6, m.sz - 8)
-	var top := 24.0 if m.variant == 1 else m.sz
-	m.b(_l("plain", 92, 72, 52), m.sx * 0.1, 0, top + 3, m.sx * 0.7, m.sy + 6, 6, Vector3(0, 0, 2))
-	m.b(linen(), -m.sx * 0.38, 0, top + 6, 30, m.sy * 0.6, 10)
+		m.b(wood(), 0, 0, m.sz - 5, m.sx, m.sy, 6)
+		for c: float in [-1.0, 1.0]:
+			m.cyl(dark_wood(), 0, c * (m.sy * 0.5 - 3), m.sz - 3, 7, 7, m.sx + 8, Vector3(90, 0, 0))
+			for a: float in [-1.0, 1.0]:
+				m.cyl(dark_wood(), a * (m.sx * 0.5 - 14), c * (m.sy * 0.5 - 6), (m.sz - 8) * 0.5, 5, 5, m.sz - 2, Vector3(a * 14.0, 0, 0))
+	var top := 22.0 if m.variant == 1 else m.sz
+	var blanket := _l("plain", 92, 72, 52)
+	m.b(blanket, m.sx * 0.1, 0, top + 2, m.sx * 0.66, m.sy - 6, 5, Vector3(0, 2, 0))
+	for c: float in [-1.0, 1.0]:
+		m.cyl(blanket, m.sx * 0.1, c * (m.sy * 0.5 - 3), top + 1, 7, 7, m.sx * 0.66, Vector3(90, 2, 0))
+	m.cyl(blanket, m.sx * 0.45, 0, top + 6, 14, 14, m.sy - 2, Vector3(0, 0, 90))
+	m.ball(linen(), -m.sx * 0.37, 0, top + 7, 32, m.sy * 0.68, 14)
 
 static func _shelf(m: Piece) -> void:
 	for c: float in [-1.0, 1.0]:

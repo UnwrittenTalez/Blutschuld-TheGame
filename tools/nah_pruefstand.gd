@@ -67,7 +67,7 @@ func _build() -> void:
 		_world.add_child(f)
 		f.setup_look(FigureBody.npc_look(BS.NPCKind.ALLY, _woman, 1, false, {"dress": _woman, "long_hair": "heldin" in OS.get_cmdline_user_args(), "coat": "2c3646", "shirt": "c4beb0",
 			"skin": "deb89c", "hair": "3a2616", "pants": "26242a", "accent": "6a1c22", "long_coat": not _woman, "hat": _hat()}))
-		var spread := 0.95 if kind == "ganz" else 0.36
+		var spread := 0.95 if kind != "kopf" else 0.36
 		f.position.x = (i - (turns.size() - 1) * 0.5) * spread
 		f.rotation_degrees.y = turns[i]
 		_figures.append(f)

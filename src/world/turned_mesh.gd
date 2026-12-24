@@ -170,3 +170,18 @@ static func _tube(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float,
 		var p := u * cos(TAU * i / 6.0) + v * sin(TAU * i / 6.0)
 		var q := u * cos(TAU * (i + 1) / 6.0) + v * sin(TAU * (i + 1) / 6.0)
 		_face(st, [a + p * ra, a + q * ra, b + q * rb, b + p * rb], p + q, shade)
+
+## Sargform: an den Schultern breit, zu Kopf und Fuss schmaler; die Laenge liegt entlang z.
+static func casket() -> ArrayMesh:
+	if _cache.has("casket"):
+		return _cache["casket"]
+	var st := _begin()
+	# [z, halbe Breite] vom Kopfende (+z = hinten) zum Fussende
+	var outline := [[0.5, 0.33], [0.22, 0.5], [-0.5, 0.27]]
+	for i in outline.size() - 1:
+		var a: Array = outline[i]
+		var b: Array = outline[i + 1]
+		_hexa(st, [Vector3(-a[1] * 0.86, -0.5, a[0]), Vector3(a[1] * 0.86, -0.5, a[0]), Vector3(b[1] * 0.86, -0.5, b[0]),
+			Vector3(-b[1] * 0.86, -0.5, b[0]), Vector3(-a[1], 0.5, a[0]), Vector3(a[1], 0.5, a[0]), Vector3(b[1], 0.5, b[0]),
+			Vector3(-b[1], 0.5, b[0])], 1.0)
+	return _end("casket", st)

@@ -117,8 +117,9 @@ def _paint(p, female, variant, hairline):
         hair += 0.62 * _ns((x - 0.062) / 0.006) * _ns((z - 1.628) / 0.014) * _ns((1.700 - z) / 0.01) * _ng(y, 0.022, 0.016) * (0.7 + 0.6 * grain)
     # weicher Haaransatz unter dem modellierten Haar
     h = hairline(p, female)
-    reach = 0.012 if female else 0.019
-    hair += (0.70 if female else 0.82) * _ns((h + reach) / (reach + 0.004)) * (0.94 + 0.12 * grain)
+    reach = 0.004 if female else 0.012
+    ear = _ng(x, 0.078, 0.012) * _ng(y, -0.008, 0.024) * _ng(z, 1.655, 0.030)
+    hair += (0.70 if female else 0.82) * _ns((h + reach) / (reach + 0.004)) * (0.94 + 0.12 * grain) * (1.0 - _ns(ear * 2.5))
     if not female and variant == 3:
         # Bartansatz: laeuft ueber die Kante des modellierten Vollbarts hinaus
         edge = np.where(x < 0.040, 1.6150 - 1.5 * x * x, 1.6126 + (x - 0.040) * 1.4)

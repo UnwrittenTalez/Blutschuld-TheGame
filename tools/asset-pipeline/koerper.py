@@ -146,7 +146,7 @@ def hair_uv(female):
     return lambda p: np.stack(_flow(p, female), axis=1)
 
 
-def make_hair(part, female, bun):
+def make_hair(part, head, female, bun):
     f = Form()
     grow = 0.006
     f.add(ellipsoid((0, -0.009, 1.694), (0.078 + grow, 0.096 + grow, 0.088 + grow)), H)
@@ -168,6 +168,9 @@ def make_hair(part, female, bun):
         inside = _ns(h / 0.022)
         d = d + (0.0062 if female else 0.0075) * (1.0 - inside) - (0.0017 * _locks(p, female) + 0.0004 * _strands(p, female)) * inside
         if female:
+            # vorn immer deutlich ueber der Stirn, sonst stoesst die Haut durch und bildet eine eckige Kante
+            front = _ns((p[:, 1] - 0.015) / 0.025)
+            d = np.where(front * _ns(h / 0.008) > 0.0, np.minimum(d, head.field(p) - 0.0050 * front * _ns(h / 0.008) + 0.02 * (1.0 - _ns(h / 0.004) * front)), d)
             d = d + 0.004 * _ng(p[:, 0], 0.0, 0.0030) * _ns((p[:, 2] - 1.72) / 0.02)
         return np.maximum(d, -h * 0.6)
     f.folds.append(shell)
@@ -189,6 +192,7 @@ def make_beard(part, head, full):
             d = base - (0.0105 * t - 0.0012) - 0.0010 * np.sin(p[:, 0] * 500 + z * 90) * t
             d = np.maximum(d, (z - edge) * 0.7)
             d = _smax(d, (1.558 + 2.0 * x * x - z) * 0.8, 0.008)
+            d = np.maximum(d, (x - 0.058) * 0.8)
             return np.maximum(d, 0.020 - p[:, 1])
         arch = 1.6140 - 14.0 * x * x
         t = _ns((0.0290 - x) / 0.010)
@@ -203,7 +207,7 @@ def make_head(part, female, bun=True, variant=0):
     form, _ = head_form(female, v)
     emit(part, form, "face_f" if female else "face_m", 0.0022, 9000, None, 0.40, uv=face_uv(variant))
     eyes(part)
-    make_hair(part, female, bun)
+    make_hair(part, form, female, bun)
     if not female and variant in (1, 3):
         make_beard(part, form, variant == 3)
     for p in part.verts:
@@ -352,7 +356,7 @@ def make_coat(part, sh, torso_w, neck=1.0, narrow=1.0, waist=False):
     emit(part, form, "coat", 0.0052, 6500, None, 0.55)
 
     def half(z):
-        return min(max((z - 1.150) * 0.225, 0.0015), 0.056)
+        return min(max((z - 1.150) * 0.225, 0.0015), 0.056) - max(z - 1.425, 0.0) * 0.26
 
     def chest_w(z):
         return torso_w(Vector((0, 0, z)))

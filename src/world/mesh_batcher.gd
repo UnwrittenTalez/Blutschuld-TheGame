@@ -36,6 +36,7 @@ func _init(world_materials: WorldMaterials) -> void:
 	_meshes["pump"] = TurnedMesh.pump()
 	_meshes["leg"] = TurnedMesh.leg()
 	_meshes["wheel"] = TurnedMesh.wheel()
+	_meshes["casket"] = TurnedMesh.casket()
 	_meshes["tray"] = TurnedMesh.tray()
 	_meshes["twigs"] = TurnedMesh.twigs()
 
